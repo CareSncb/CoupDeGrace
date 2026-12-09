@@ -1,0 +1,305 @@
+{
+ "id": "titan",
+ "name": "Titan Oduya",
+ "nickname": "Titan",
+ "origin": "Port de Lagune",
+ "circuit": "platine",
+ "record": "40 V – 0 D",
+ "quote": "Frappe. Je t’attends.",
+ "bio": "Ancien docker, il déchargeait les conteneurs à mains nues. Rien ne l’arrête quand il s’élance : ses poings brillent comme de l’acier.",
+ "weaknessText": "Quand ses poings brillent comme l’acier, tes coups ne l’arrêtent pas : esquive, ou casse son blindage avec un COUP DE GRÂCE. Son Séisme ne s’esquive pas : reste en GARDE.",
+ "health": 145,
+ "weakness": {
+  "head": 1,
+  "body": 0.9
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 70,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 10,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 24,
+  "stunFrames": 90,
+  "riposte": "poussee"
+ },
+ "getup": {
+  "counts": [
+   6,
+   8,
+   9
+  ],
+  "restore": [
+   0.6,
+   0.4,
+   0.25
+  ]
+ },
+ "moves": {
+  "poussee": {
+   "id": "poussee",
+   "label": "Poussée",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "grue": {
+   "id": "grue",
+   "label": "Grue",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 40,
+   "active": 4,
+   "recovery": 60,
+   "recoveryOnHit": 16,
+   "damage": 18,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "armored": true,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "conteneur": {
+   "id": "conteneur",
+   "label": "Conteneur",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 48,
+   "active": 5,
+   "recovery": 80,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "seisme": {
+   "id": "seisme",
+   "label": "Séisme",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 42,
+   "active": 5,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 16,
+   "avoid": [],
+   "blockable": true,
+   "quake": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "stomp"
+  },
+  "cale": {
+   "id": "cale",
+   "label": "Cale",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 28,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Chargement",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 44
+      },
+      {
+       "move": "grue"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 44
+      },
+      {
+       "move": "seisme"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "poussee"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "cale"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "conteneur"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 60,
+       "say": "C’est tout ?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tempête au port",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "seisme"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "grue"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "conteneur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "seisme",
+       "at": 22
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "grue"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "taunt": 50,
+       "say": "Je ne recule pas."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#6b4530",
+  "skinShade": "#4a2d1e",
+  "hair": "#16100c",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#1a0f08",
+  "shorts": "#3a4a5a",
+  "trim": "#f08a24",
+  "gloves": "#5a6878",
+  "gloveTrim": "#f08a24",
+  "shoulders": 1.25,
+  "height": 1.12,
+  "belly": 0.2,
+  "neck": 1.35,
+  "headScale": 1.12,
+  "acc": [
+   "beard",
+   "earrings"
+  ]
+ },
+ "lines": {
+  "intro": "Vas-y. Frappe.",
+  "win": "Déchargé."
+ }
+}

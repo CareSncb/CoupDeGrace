@@ -1,0 +1,311 @@
+{
+ "id": "kazimir",
+ "name": "Kazimir Gel",
+ "nickname": "Banquise",
+ "origin": "Toundra Blanche",
+ "circuit": "or",
+ "record": "27 V – 2 D",
+ "quote": "…",
+ "bio": "Il a grandi sur la glace, où celui qui montre ce qu’il pense ne passe pas l’hiver. Personne ne l’a jamais vu sourire, ni froncer les sourcils.",
+ "weaknessText": "Aucun signal visuel : écoute son souffle glacé avant chaque attaque. Un coup gelé ralentit tes poings. Après sa Stalactite, il reste figé longtemps.",
+ "stoic": true,
+ "health": 115,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 90,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 22,
+  "stunFrames": 80,
+  "riposte": "givre"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "givre": {
+   "id": "givre",
+   "label": "Givre",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "none",
+   "sound": "breath"
+  },
+  "blizzard": {
+   "id": "blizzard",
+   "label": "Blizzard",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 28,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 14,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "chill": 150,
+   "cue": "none",
+   "sound": "breath"
+  },
+  "congere": {
+   "id": "congere",
+   "label": "Congère",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 28,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "none",
+   "sound": "breath"
+  },
+  "stalactite": {
+   "id": "stalactite",
+   "label": "Stalactite",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 80,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "chill": 200,
+   "cue": "none",
+   "sound": "breath"
+  }
+ },
+ "phases": [
+  {
+   "name": "Calme plat",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "givre"
+      },
+      {
+       "wait": 24
+      },
+      {
+       "move": "blizzard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 44
+      },
+      {
+       "move": "congere"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "stalactite"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "givre"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "givre"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "congere"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 60,
+       "say": "Hhhhh…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tempête blanche",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 12,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "blizzard"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "blizzard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "stalactite",
+       "at": 18
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "stalactite"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "givre"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "congere"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "blizzard"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 50,
+       "say": "Hhhhh…"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f4e4dc",
+  "skinShade": "#c9b2a8",
+  "hair": "#e8f4ff",
+  "hairStyle": "buzz",
+  "brows": "flat",
+  "eyes": "#8fd8ff",
+  "shorts": "#eaf6ff",
+  "trim": "#4aa8d8",
+  "gloves": "#9fdcff",
+  "gloveTrim": "#ffffff",
+  "shoulders": 1.1,
+  "height": 1.1,
+  "belly": 0.1,
+  "neck": 1.2,
+  "headScale": 1.2,
+  "acc": [
+   "beard"
+  ]
+ },
+ "lines": {
+  "intro": "…",
+  "win": "…"
+ }
+}

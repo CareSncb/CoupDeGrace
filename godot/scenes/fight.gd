@@ -1,0 +1,350 @@
+extends Node2D
+## A real fight: the combat core runs at a fixed 60 Hz, the animation system and the effects read
+## its state and events. Command line (after --): --opp=<id> chooses the opponent, --demo lets the
+## scripted bot play the player.
+##
+## Keyboard: arrows left/right dodge, down guard, up held aims at the face, Space duck,
+## X left punch, C right punch, V Coup de grace. Gamepad: d-pad or stick, L1/R1 dodge, Y or L2 duck,
+## X/A punches, B or R2 Coup de grace.
+
+const STEP := 1.0 / 60.0
+const OPP_POS := Vector2(960, 690)
+const OPP_SCALE := 1.22
+const PL_POS := Vector2(960, 1150)
+const PL_SCALE := 1.28
+
+var m: Match
+var demo := false
+var opp_id := "metronome"
+var acc := 0.0
+var frame_i := 0
+var dilate := 1.0         # render slow motion (perfect counters)
+var dilate_t := 0.0
+var trauma := 0.0         # camera shake amount, decays
+var zoom_kick := 0.0
+var memo := {"hitN": 0, "hitDir": 1.0, "hitHigh": true, "pHit": "head", "pHitDir": 1.0, "pHitN": 0, "last": null}
+var pressed := {}
+var held := {}
+
+var cam: Camera2D
+var ring: Ring
+var referee: Referee
+var opp_view: BoxerView
+var pl_view: BoxerView
+var fx: Fx
+var hud: Hud
+var anim_o: BoxAnimator
+var anim_p: BoxAnimator
+var flash_rect: ColorRect
+# capture for visual checks (--still=path --at=frame, or --sheet=path --from=frame --every=n)
+var cap := {}
+var sheet: Image
+var sheet_n := 0
+var render_frame := 0
+var seen := {}  # event types and states met so far (capture triggers)
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--demo": demo = true
+		elif a.begins_with("--opp="): opp_id = a.substr(6)
+		elif a.begins_with("--") and a.contains("="): cap[a.substr(2, a.find("=") - 2)] = a.substr(a.find("=") + 1)
+	if cap.has("seed"): seed(int(cap.seed))
+	var def := GameData.opponent(opp_id)
+	var look: Dictionary = def.look.duplicate(true)
+	look["jaw"] = Styles.of(opp_id).get("jaw", "square")
+	look["nose"] = Styles.of(opp_id).get("nose", "")
+	m = Match.new(GameData.tuning(), def, GameData.difficulty("normal"), int(cap.get("seed", Time.get_ticks_usec() % 100000)) + 1)
+	cam = Camera2D.new()
+	cam.position = Vector2(960, 540)
+	add_child(cam)
+	ring = Ring.new()
+	var circ := {"id": "bronze", "color": "#d08a4c"}
+	for c in GameData.circuits():
+		if (c.opponents as Array).has(opp_id): circ = c
+	ring.set_circuit(String(circ.id), Color(circ.color))
+	add_child(ring)
+	referee = Referee.new()
+	add_child(referee)
+	opp_view = BoxerView.new()
+	opp_view.view = "front"
+	opp_view.rim = ring.rim_color()
+	opp_view.set_look(look)
+	add_child(opp_view)
+	pl_view = BoxerView.new()
+	pl_view.view = "back"
+	pl_view.rim = ring.rim_color()
+	pl_view.set_look({"skin": "#c98a62", "skinShade": "#93603f", "hair": "#2a1c14", "hairStyle": "short", "shorts": "#0f8f7a", "trim": "#f4f1e8",
+		"gloves": "#16b59a", "shoulders": 1.1, "neck": 1.1, "headScale": 1.0, "arms": 1.05})
+	add_child(pl_view)
+	fx = Fx.new()
+	add_child(fx)
+	anim_o = BoxAnimator.new("front")
+	anim_p = BoxAnimator.new("back")
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	flash_rect = ColorRect.new()
+	flash_rect.size = Vector2(1920, 1080)
+	flash_rect.color = Color(1, 1, 1, 0)
+	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(flash_rect)
+	hud = Hud.new()
+	hud.m = m
+	layer.add_child(hud)
+	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
+	_update_views(0.0)
+
+
+# ---------------------------------------------------------------- input
+
+const KEYS := {KEY_LEFT: "left", KEY_RIGHT: "right", KEY_DOWN: "down", KEY_UP: "up", KEY_SPACE: "duck", KEY_X: "punchL", KEY_C: "punchR", KEY_V: "super"}
+const PAD := {JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", JOY_BUTTON_LEFT_SHOULDER: "left", JOY_BUTTON_RIGHT_SHOULDER: "right",
+	JOY_BUTTON_DPAD_DOWN: "down", JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_Y: "duck", JOY_BUTTON_X: "punchL", JOY_BUTTON_A: "punchR", JOY_BUTTON_B: "super"}
+
+
+func _input(e: InputEvent) -> void:
+	var act = null
+	var down := false
+	if e is InputEventKey and not e.echo:
+		act = KEYS.get(e.physical_keycode)
+		down = e.pressed
+	elif e is InputEventJoypadButton:
+		act = PAD.get(e.button_index)
+		down = e.pressed
+	elif e is InputEventJoypadMotion:
+		var ax := {JOY_AXIS_TRIGGER_LEFT: "duck", JOY_AXIS_TRIGGER_RIGHT: "super"}
+		if ax.has(e.axis):
+			act = ax[e.axis]
+			down = e.axis_value > 0.5
+		elif e.axis == JOY_AXIS_LEFT_X:
+			_axis("left", e.axis_value < -0.6)
+			_axis("right", e.axis_value > 0.6)
+		elif e.axis == JOY_AXIS_LEFT_Y:
+			_axis("up", e.axis_value < -0.6)
+			_axis("down", e.axis_value > 0.6)
+	if act != null: _axis(act, down)
+
+
+func _axis(act: String, down: bool) -> void:
+	if down and not held.get(act, false): pressed[act] = true
+	held[act] = down
+
+
+func _collect() -> Dictionary:
+	if demo: return Bot.input(m, frame_i)
+	var inp := {"down": held.get("down", false), "up": held.get("up", false)}
+	for a in pressed: inp[a] = true
+	pressed = {}
+	return inp
+
+
+# ---------------------------------------------------------------- loop
+
+func _process(delta: float) -> void:
+	delta = minf(delta, 0.1)
+	dilate_t = maxf(0.0, dilate_t - delta)
+	var target_dilate := 0.3 if dilate_t > 0.0 else 1.0
+	dilate = move_toward(dilate, target_dilate, delta * (12.0 if target_dilate < dilate else 3.0))
+	var scale_t := m.time_scale() * dilate
+	if m.phase != "over":
+		acc += delta * scale_t
+		var guard := 0
+		while acc >= STEP and guard < 8:
+			m.step(_collect())
+			frame_i += 1
+			_events(m.drain_events())
+			acc -= STEP
+			guard += 1
+	# hit-stop freezes the bodies on the impact frame; effects and camera keep living
+	var anim_dt := 0.0 if m.freeze > 0 else delta * scale_t
+	_update_views(anim_dt)
+	_camera(delta)
+	ring.dark = move_toward(ring.dark, 1.0 if m.opp.dark > 0 else 0.0, delta * 3.0)
+	flash_rect.color.a = maxf(0.0, flash_rect.color.a - delta * 4.0)
+	var lb := 1.0 if m.phase == "intro" or m.phase == "roundBreak" or m.phase == "over" else 0.0
+	hud.letterbox = move_toward(hud.letterbox, lb, delta * 2.5)
+	_capture()
+	hud.title = "ROUND %d" % m.round if m.phase == "intro" else ("" if m.phase != "over" else ("VICTOIRE !" if m.result.winner == "player" else "DÉFAITE"))
+
+
+func _update_views(dt: float) -> void:
+	var px := anim_p.value("x")
+	var to := BoxAnimator.opponent_target(m.opp, anim_o.time, px, memo)
+	if m.phase == "over" and m.result.winner == "opp": to = BoxAnimator.opponent_target(_fake_state("victory"), anim_o.time, px, memo)
+	anim_o.update(dt, to)
+	var po := anim_o.pose()
+	po["sx"] = OPP_POS.x
+	po["sy"] = OPP_POS.y
+	po["scale"] = OPP_SCALE
+	opp_view.pose = po
+	opp_view.glow = to.get("glow")
+	opp_view.opacity = to.get("alpha", 1.0)
+	var gauge := 0.0
+	if m.down != null and m.down.who == "player": gauge = float(m.down.gauge) / float(m.down.need)
+	var tp := BoxAnimator.player_target(m.player, m.t, anim_p.time, m.phase, memo, gauge)
+	if m.phase == "over" and m.result.winner == "player": tp = {"id": "victory", "pose": BoxAnimator.with(BoxAnimator.base_pose("back"), {"gLy": -460.0, "gRy": -460.0, "gLx": -90.0, "gRx": 90.0, "y": -absf(sin(anim_p.time * 6.0)) * 14.0}), "blend": 0.1, "mood": "focus"}
+	anim_p.update(dt, tp)
+	var pp := anim_p.pose()
+	pp["sx"] = PL_POS.x
+	pp["sy"] = PL_POS.y
+	pp["scale"] = PL_SCALE
+	pl_view.pose = pp
+
+
+## A stand-in opponent state for end-of-fight poses that the core does not model.
+func _fake_state(st: String) -> OpponentAI:
+	var o := m.opp
+	o.state = st
+	return o
+
+
+func _camera(delta: float) -> void:
+	trauma = maxf(0.0, trauma - delta * 2.2)
+	zoom_kick = move_toward(zoom_kick, 0.0, delta * 0.5)
+	var sh := trauma * trauma
+	var t := Time.get_ticks_msec() * 0.001
+	cam.offset = Vector2(sin(t * 61.0) + sin(t * 37.0) * 0.6, cos(t * 53.0) + sin(t * 29.0) * 0.6) * 22.0 * sh
+	cam.rotation = sin(t * 43.0) * 0.012 * sh
+	# a slow breathing drift, a little toward the player's dodge side, and impact zooms
+	var drift := Vector2(anim_p.value("x") * 0.06 + sin(t * 0.4) * 6.0, sin(t * 0.33) * 4.0)
+	var focus := Vector2(960, 540) + drift
+	var z := 1.0 + zoom_kick
+	if m.phase == "count" and m.down != null and m.down.who == "opp":
+		focus = focus.lerp(OPP_POS + Vector2(0, -60), 0.35)
+		z += 0.12
+	cam.position = cam.position.lerp(focus, minf(1.0, delta * 6.0))
+	cam.zoom = cam.zoom.lerp(Vector2(z, z), minf(1.0, delta * 10.0))
+
+
+func _opp_head_screen() -> Vector2:
+	return OPP_POS + Vector2(anim_o.value("headX"), -300.0 + anim_o.value("headY") + anim_o.value("crouch") * 0.5) * OPP_SCALE * Vector2(1, float(m.opp.def.look.get("height", 1.0)))
+
+
+func _events(evs: Array) -> void:
+	seen[m.opp.state] = true
+	seen[m.phase] = true
+	for e in evs:
+		seen[e.type] = true
+		match e.type:
+			"hit":
+				if e.by == "player":
+					var dir := 1.0 if e.hand == "L" else -1.0
+					memo.hitN += 1
+					memo.hitDir = dir
+					memo.hitHigh = e.high
+					memo.last = "hurt"
+					var at := _opp_head_screen() if e.high else OPP_POS + Vector2(0, -110 * OPP_SCALE)
+					at += Vector2(-dir * 30, 10)
+					anim_o.flash = 1.0
+					var kind := "light"
+					if e.super:
+						kind = "critical"
+						trauma = 0.9; zoom_kick = 0.08
+						flash_rect.color.a = 0.6
+						ring.hype = 1.0
+						hud.popup("COUP DE GRÂCE !", Color("#ffd23a"), Vector2(960, 330), true)
+					elif e.counter:
+						kind = "counter"
+						trauma = 0.6; zoom_kick = 0.06; dilate_t = 0.3
+						ring.hype = minf(1.0, ring.hype + 0.5)
+						hud.popup("CONTRE !", Color("#ffd23a"), Vector2(960, 330), true)
+					elif e.armor:
+						kind = "blocked"
+						hud.popup("BLINDÉ", Color("#cfd8e6"), Vector2(960, 330))
+					elif e.riposte or e.combo >= 3:
+						kind = "strong"; trauma = 0.35
+						if e.riposte: hud.popup("RIPOSTE !", Color("#7fffd4"), Vector2(960, 330))
+					else:
+						trauma = maxf(trauma, 0.18)
+					fx.add(kind, at, dir)
+					# secondary motion: the head snaps, the body squashes
+					anim_o.impulse("headRot", dir * (6.0 if e.high else 1.5))
+					anim_o.impulse("squish", 3.0 if e.high else -2.0)
+				else:
+					var mv := _move(e.move)
+					var anim: String = mv.get("anim", "jab")
+					memo.pHit = "jaw" if anim == "uppercut" else ("body" if anim == "body" else "head")
+					memo.pHitDir = -1.0 if e.hand == "L" else 1.0
+					memo.pHitN += 1
+					memo.last = "landed"
+					trauma = 0.55 if e.dmg > 12 else 0.4
+					zoom_kick = 0.03
+					anim_p.flash = 1.0
+					fx.add("hurt", PL_POS + Vector2(memo.pHitDir * -20, -330 * PL_SCALE), 1.0)
+					anim_p.impulse("headX", memo.pHitDir * 900.0)
+			"blocked":
+				if e.by == "opp":
+					fx.add("blocked", _opp_head_screen() + Vector2(0, 60 if e.high else 260), 1.0)
+					memo.last = "blocked"
+					trauma = maxf(trauma, 0.12)
+				else:
+					fx.add("blocked", PL_POS + Vector2(0, -360 * PL_SCALE), 1.0)
+					memo.last = "blocked"
+					trauma = maxf(trauma, 0.2)
+			"whiff":
+				fx.add("whiff", OPP_POS + Vector2(0, -250), 1.0 if m.player.punch != null and m.player.punch.hand == "L" else -1.0)
+			"dodge":
+				memo.last = "dodged"
+				if e.perfect:
+					hud.popup("PARFAIT !", Color("#7fffd4"), Vector2(960, 330))
+					dilate_t = 0.18
+			"stunned":
+				hud.popup("SONNÉ !", Color("#ffb02e"), Vector2(960, 330), true)
+			"parried":
+				hud.popup("PARÉ !", Color("#ffd84a"), Vector2(960, 330), true)
+				trauma = 0.3
+			"armorBroken":
+				hud.popup("BLINDAGE BRISÉ !", Color("#cfd8e6"), Vector2(960, 330), true)
+				trauma = 0.7
+			"knockdown":
+				trauma = 1.0
+				ring.hype = 1.0
+				flash_rect.color.a = 0.5
+				hud.popup("K.-O. !" if e.tko else "AU TAPIS !", Color("#ff5a4a"), Vector2(960, 400), true)
+				referee.enter()
+			"bell":
+				ring.hype = 0.6
+				hud.popup("BOXE !" if e.start else "GONG !", Color.WHITE, Vector2(960, 420), true)
+			"count":
+				referee.count()
+				hud.popup(str(e.get("n", "")), Color.WHITE, Vector2(1290, 420), true)
+			"getup":
+				referee.leave()
+			"matchEnd":
+				if String(e.method).contains("KO"): referee.stop_fight()
+				else: referee.leave()
+			"telegraph":
+				pass
+
+
+func _move(id) -> Dictionary:
+	for mv in m.opp.def.moves:
+		if mv is Dictionary and mv.get("id") == id: return mv
+	if m.opp.def.moves is Dictionary and m.opp.def.moves.has(id): return m.opp.def.moves[id]
+	return {}
+
+
+func _capture() -> void:
+	render_frame += 1
+	if render_frame % 120 == 0 and not cap.is_empty(): print("frame ", render_frame, " ", m.phase, " ", m.opp.state)
+	if render_frame > 60 * 400: get_tree().quit()  # safety: a trigger that never comes
+	if cap.has("on") and not cap.has("from") and seen.has(cap.on):
+		cap["from"] = str(render_frame + int(cap.get("delay", "0")))
+	if cap.has("still") and (cap.has("from") or not cap.has("on")) and render_frame == int(cap.get("from", cap.get("at", "120"))):
+		get_viewport().get_texture().get_image().save_png(cap.still)
+		get_tree().quit()
+	if cap.has("on") and not cap.has("from") and seen.has(cap.on):
+		cap["from"] = str(render_frame + int(cap.get("delay", "0")))
+	if cap.has("sheet") and (cap.has("from") or not cap.has("on")):
+		var from := int(cap.get("from", "120"))
+		var every := int(cap.get("every", "4"))
+		if render_frame >= from and (render_frame - from) % every == 0:
+			if sheet == null: sheet = Image.create(1920, 1080, false, Image.FORMAT_RGBA8)
+			var img := get_viewport().get_texture().get_image()
+			img.convert(Image.FORMAT_RGBA8)
+			img.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+			sheet.blit_rect(img, Rect2i(0, 0, 480, 270), Vector2i((sheet_n % 4) * 480, (sheet_n / 4) * 270))
+			sheet_n += 1
+			if sheet_n == 16:
+				sheet.save_png(cap.sheet)
+				get_tree().quit()

@@ -1,0 +1,323 @@
+{
+ "id": "notaire",
+ "name": "Hilaire Cachet",
+ "nickname": "Le Notaire",
+ "origin": "Grand-Duché de Paraphe",
+ "circuit": "or",
+ "record": "30 V – 3 D",
+ "quote": "Tout est consigné. Tout.",
+ "bio": "Notaire le jour, boxeur le soir. Il tient un registre de chacun de tes gestes et frappe exactement là où tu as l’habitude d’aller.",
+ "weaknessText": "Il note de quel côté tu esquives et y envoie son crochet, en l’annonçant. Lis son article : esquive de l’autre côté, ou baisse-toi. Son Tampon le laisse ouvert.",
+ "health": 110,
+ "weakness": {
+  "head": 1,
+  "body": 1.2
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 60,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.8,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "signature"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "signature": {
+   "id": "signature",
+   "label": "Signature",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "articleG": {
+   "id": "articleG",
+   "label": "Article (gauche)",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "stamp"
+  },
+  "articleD": {
+   "id": "articleD",
+   "label": "Article (droite)",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "stamp"
+  },
+  "tampon": {
+   "id": "tampon",
+   "label": "Tampon",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "stamp"
+  },
+  "alinea": {
+   "id": "alinea",
+   "label": "Alinéa",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Lecture",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "predict": {
+        "L": "articleG",
+        "R": "articleD"
+       },
+       "say": {
+        "L": "Article 1 : tu esquives à gauche.",
+        "R": "Article 2 : tu esquives à droite."
+       }
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "signature"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "alinea"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "tampon"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 60,
+       "say": "Veuillez parapher ici."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Jurisprudence",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "predict": {
+        "L": "articleG",
+        "R": "articleD"
+       },
+       "say": {
+        "L": "Alinéa 3 : à gauche, encore.",
+        "R": "Alinéa 4 : à droite, encore."
+       }
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "signature"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "signature"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "predict": {
+        "L": "articleG",
+        "R": "articleD"
+       }
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "tampon",
+       "at": 20
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "tampon"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 50,
+       "say": "Lu et approuvé."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#ecd0b8",
+  "skinShade": "#bf9f88",
+  "hair": "#8b8b95",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#2a2a33",
+  "moustache": true,
+  "shorts": "#1f1f2a",
+  "trim": "#b89b4a",
+  "gloves": "#3a2a1f",
+  "gloveTrim": "#b89b4a",
+  "shoulders": 0.9,
+  "height": 1.1,
+  "belly": 0.15,
+  "neck": 0.85,
+  "headScale": 1.3,
+  "acc": [
+   "monocle",
+   "bowtie"
+  ]
+ },
+ "lines": {
+  "intro": "Séance ouverte.",
+  "win": "Affaire classée."
+ }
+}

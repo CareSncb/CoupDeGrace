@@ -1,0 +1,302 @@
+class_name Match
+extends RefCounted
+## One fight: clock, damage, meter, knockdowns, rounds, decision and statistics. Port of
+## src/core/match.js. Call step(input) 60 times per second; read drain_events() for sound and visuals.
+## Phases: intro, fight, count, roundBreak, over.
+
+var t: Dictionary
+var diff: Dictionary
+var def: Dictionary
+var rng: Rng
+var player: Player
+var opp: OpponentAI
+var round := 1
+var time_left: int
+var phase := "intro"
+var pf := 0
+var freeze := 0
+var slow := 0
+var events: Array = []
+var round_kd := {"player": 0, "opp": 0}
+var down = null  # Dictionary or null
+var result = null  # Dictionary or null
+var score = null
+var frame := 0
+var stats := {
+	"thrown": 0, "landed": 0, "blocked": 0, "counters": 0, "supers": 0, "dodges": 0, "perfectDodges": 0,
+	"taken": 0, "guarded": 0, "ripostes": 0, "combo": 0, "maxCombo": 0, "kdInflicted": 0, "kdSuffered": 0,
+	"damageDealt": 0.0, "frames": 0,
+}
+
+
+func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, seed_value: int = 1) -> void:
+	t = tuning; diff = difficulty; def = opponent
+	rng = Rng.new(seed_value)
+	player = Player.new(t)
+	opp = OpponentAI.new(def, rng, diff)
+	time_left = int(t.match.roundSeconds) * 60
+	events.append({"type": "intro", "round": 1})
+
+
+## Events since the last call.
+func drain_events() -> Array:
+	var e := events
+	events = []
+	return e
+
+
+## Speed the main loop should run logic at (slow motion).
+func time_scale() -> float:
+	return float(t.slowmo.scale) if slow > 0 else 1.0
+
+
+## Advances one logic frame.
+func step(inp: Dictionary = {}) -> void:
+	frame += 1
+	if phase == "fight": player.read_input(inp, freeze > 0)
+	if freeze > 0:
+		freeze -= 1
+		return
+	if slow > 0: slow -= 1
+	pf += 1
+	match phase:
+		"intro":
+			if pf >= t.match.introFrames:
+				phase = "fight"; pf = 0; events.append({"type": "bell", "start": true})
+		"fight": fight_step()
+		"count": count_step(inp)
+		"roundBreak":
+			if pf >= t.match.breakFrames: start_round(round + 1)
+
+
+func fight_step() -> void:
+	var p := player
+	var o := opp
+	var ev := events
+	stats.frames += 1
+	time_left -= 1
+	if time_left <= 0:
+		end_round()
+		return
+	var n0 := ev.size()
+	var punch = p.tick(ev)
+	for i in range(n0, ev.size()):
+		if ev[i].type == "punch" or ev[i].type == "super": stats.thrown += 1
+		if ev[i].type == "super": stats.supers += 1
+	o.memory.guardFrames = o.memory.guardFrames + 1 if p.state == "block" else 0
+	if p.state == "dodge" and p.f == 0:
+		o.memory["dodge" + p.dodge_dir] += 1
+		o.memory.lastDodges.append(p.dodge_dir)
+		if o.memory.lastDodges.size() > 6: o.memory.lastDodges.pop_front()
+	if p.state == "duck" and p.f == 0: o.memory.duck += 1
+	if punch != null: resolve_punch(punch)
+	if phase != "fight": return
+	var attack = o.tick(ev)
+	if attack != null: resolve_attack(attack)
+
+
+func resolve_punch(pu: Dictionary) -> void:
+	var T := t
+	var p := player
+	var o := opp
+	var s := stats
+	var ev := events
+	var lvl = T.super.levels[pu.level - 1] if pu.super else null
+	var v := o.vulnerability()
+	if lvl != null and lvl.guardBreak and v.guard != "immune":
+		v.guard = "none"; v["parry"] = false  # a charged Coup de grace goes through the guard
+	if not pu.super:
+		o.memory.lastZones.append("high" if pu.high else "low")
+		if o.memory.lastZones.size() > 6: o.memory.lastZones.pop_front()
+	if v.get("parry", false):
+		# thrown into a parry stance: turned aside, and the answer comes at once
+		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
+		p.spend_stamina(T.stamina.blocked, ev); s.combo = 0
+		o.parried(ev)
+		freeze = int(T.hitstop.counter)
+		return
+	var r := HitResolve.punch_on_opponent(pu, v)
+	if r.result == "whiff":
+		p.spend_stamina(T.stamina.whiff, ev); ev.append({"type": "whiff"})
+		return
+	if r.result == "blocked":
+		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
+		p.spend_stamina(T.stamina.blocked, ev)
+		s.blocked += 1; s.combo = 0
+		o.on_punched("blocked", ev)
+		ev.append({"type": "blocked", "by": "opp", "hand": pu.hand, "high": pu.high, "super": pu.super})
+		freeze = int(T.hitstop.blocked)
+		return
+	var counter: bool = r.result == "counter"
+	var zone: float = def.weakness.head if pu.high else def.weakness.body
+	var base: float
+	if pu.super: base = T.super.damage * lvl.mult / lvl.hits
+	else: base = T.punch.dmgHead if pu.high else T.punch.dmgBody
+	var riposte: bool = not pu.super and p.riposte > 0
+	if riposte: p.riposte = 0
+	var counter_mult: float = 1.0
+	if counter: counter_mult = float(o.move.get("counterMult", T.counter.mult)) if o.move != null else float(T.counter.mult)
+	var armor: bool = v.get("armor", false)
+	var armor_mult: float = float(T.armor.chipMult) if armor and not pu.super else 1.0  # an armoured wind-up only takes a scratch
+	var dmg: float = base * r.mult * counter_mult * armor_mult * (float(T.counter.riposteMult) if riposte else 1.0) * zone * float(diff.playerDamage)
+	o.health -= dmg; p.landed = true
+	if not pu.super: p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
+	s.landed += 1; s.damageDealt += dmg; s.combo += 1; s.maxCombo = maxi(s.maxCombo, s.combo)
+	if counter: s.counters += 1
+	if riposte: s.ripostes += 1
+	ev.append({"type": "hit", "by": "player", "dmg": dmg, "counter": counter, "riposte": riposte,
+		"armor": armor and not pu.super, "super": pu.super, "level": pu.get("level"), "blow": pu.get("blow"),
+		"high": pu.high, "hand": pu.hand, "combo": s.combo})
+	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter else T.hitstop.hit))
+	if o.health <= 0:
+		o.health = 0.0
+		knockdown("opp")
+		return
+	if armor:
+		if pu.super: o.armor_break(ev)  # only a Coup de grace stops him
+		return
+	o.on_punched("counter" if counter else "hit", ev)
+
+
+func resolve_attack(m: Dictionary) -> void:
+	var T := t
+	var p := player
+	var o := opp
+	var s := stats
+	var ev := events
+	var defense := p.defense()
+	var r := HitResolve.attack_on_player(m, defense)
+	var dmg: float = float(m.damage) * float(diff.oppDamage)
+	if r.result == "avoided" and m.get("dodgeWindow", 0) and defense != "duck" and p.f - T.dodge.invulnFrom > m.dodgeWindow:
+		r.result = "hit"; r.mult = 1.0; ev.append({"type": "early"})  # dodged too soon: he followed
+	if r.result == "avoided":
+		var perfect: bool = defense != "duck" and p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin
+		if perfect: p.riposte = int(T.counter.riposteFrames)
+		if m.get("whiffOpen", 0):
+			o.recover_frames = int(m.whiffOpen); ev.append({"type": "crash", "say": m.get("whiffSay")})
+		p.add_meter(T.meter.onPerfectDodge if perfect else T.meter.onDodge)
+		if perfect:
+			o.recover_frames += int(T.counter.perfectDodgeOpening); s.perfectDodges += 1
+		s.dodges += 1
+		ev.append({"type": "dodge", "kind": defense, "perfect": perfect, "move": m.id})
+		return
+	if r.result == "blocked":
+		p.health -= dmg * T.block.damageMult
+		p.spend_stamina(T.block.staminaCost, ev)
+		o.recover_frames = OpponentAI.jround(o.recover_frames * 0.5)
+		s.guarded += 1
+		ev.append({"type": "blocked", "by": "player", "move": m.id})
+		freeze = int(T.hitstop.blocked)
+		if p.health <= 0:
+			p.health = 0.0; knockdown("player")
+		return
+	var mult: float = r.mult * (1.25 if p.committed() else 1.0)
+	p.health -= dmg * mult
+	p.add_meter(-T.meter.lossOnHit)
+	p.spend_stamina(T.stamina.onHitTaken, ev)
+	p.set_state("hit", int(T.hitstun)); p.buffer = null
+	if m.get("chill", 0):
+		p.chill = int(m.chill); ev.append({"type": "chill"})  # frozen gloves: slower punches for a while
+	if m.get("drain", 0) and p.meter > 0:
+		p.add_meter(-float(m.drain)); ev.append({"type": "drain"})  # steals the super meter
+	o.recover_frames = int(m.recoveryOnHit) if m.has("recoveryOnHit") else OpponentAI.jround(m.recovery * 0.5)
+	s.taken += 1; s.combo = 0
+	ev.append({"type": "hit", "by": "opp", "dmg": dmg * mult, "move": m.id, "hand": m.hand})
+	freeze = int(T.hitstop.playerHit)
+	if p.health <= 0:
+		p.health = 0.0; knockdown("player")
+
+
+func knockdown(who: String) -> void:
+	var T := t
+	phase = "count"; pf = 0
+	freeze = int(T.hitstop.knockdown); slow = int(T.slowmo.knockdownFrames)
+	round_kd[who] += 1
+	var tko: bool = round_kd[who] >= T.match.tkoKnockdowns
+	if who == "opp":
+		opp.knock_down(); stats.kdInflicted += 1
+		var n := opp.knockdowns
+		var g: Dictionary = def.getup
+		var at: int = int(g.counts[n - 1] - diff.getupBonus) if n <= g.counts.size() else 99
+		down = {"who": who, "count": 0, "getupAt": 99 if tko else at,
+			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko}
+		player.set_state("idle"); player.buffer = null
+	else:
+		player.knockdowns += 1; stats.kdSuffered += 1
+		player.set_state("down"); player.buffer = null
+		var n := player.knockdowns
+		down = {"who": who, "count": 0, "gauge": 0.0, "need": float(T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1)), "tko": tko}
+		opp.queue = []; opp.set_state("guard", 9999)
+	events.append({"type": "knockdown", "who": who, "tko": tko})
+
+
+func count_step(inp: Dictionary) -> void:
+	var T := t
+	var d: Dictionary = down
+	opp.f += 1; player.f += 1  # the fighter on the floor keeps animating
+	if d.tko and pf >= T.match.fallFrames + 60:
+		finish("player" if d.who == "opp" else "opp", "KO technique")
+		return
+	if pf > T.match.fallFrames and (pf - int(T.match.fallFrames)) % 60 == 0:
+		d.count += 1
+		events.append({"type": "count", "n": d.count, "who": d.who})
+	if d.who == "player" and not d.tko:
+		if inp.get("punchL", false) or inp.get("punchR", false) or inp.get("super", false): d.gauge += T.getup.mashPerPress
+		d.gauge = maxf(0.0, d.gauge - T.getup.decayPerFrame)
+		if d.gauge >= d.need and pf > T.match.fallFrames:
+			var restore: Array = T.getup.restore
+			player.health = T.player.health * restore[mini(player.knockdowns, restore.size()) - 1]
+			player.reset_state()
+			opp.set_state("guard", 50)
+			phase = "fight"; down = null
+			events.append({"type": "getup", "who": "player"})
+			return
+	if d.who == "opp" and d.count >= d.getupAt:
+		opp.get_up(d.restore)
+		phase = "fight"; down = null
+		events.append({"type": "getup", "who": "opp"})
+		return
+	if d.count >= 10: finish("player" if d.who == "opp" else "opp", "KO")
+
+
+func end_round() -> void:
+	var T := t
+	events.append({"type": "bell", "start": false})
+	if round >= T.match.rounds:
+		decide()
+		return
+	phase = "roundBreak"; pf = 0
+	player.health = minf(T.player.health, player.health + T.player.health * T.match.betweenRoundHeal)
+	opp.health = minf(float(def.health), opp.health + float(def.health) * T.match.betweenRoundHeal)
+	events.append({"type": "roundEnd", "round": round})
+
+
+func start_round(n: int) -> void:
+	round = n; time_left = int(t.match.roundSeconds) * 60
+	round_kd = {"player": 0, "opp": 0}
+	player.reset_state(); player.stamina = float(t.stamina.max)
+	opp.reset_for_round()
+	phase = "intro"; pf = 0
+	events.append({"type": "intro", "round": n})
+
+
+## Points decision at the end of the last round.
+func decide() -> void:
+	var s := stats
+	var mine: float = s.landed + 2 * s.counters + 10 * s.kdInflicted
+	var theirs: float = 2 * s.taken + s.guarded * 0.5 + 10 * s.kdSuffered
+	score = {"player": OpponentAI.jround(mine), "opp": OpponentAI.jround(theirs)}
+	finish("player" if mine >= theirs else "opp", "Décision")
+
+
+func finish(winner: String, method: String) -> void:
+	phase = "over"; pf = 0
+	result = {"winner": winner, "method": method, "round": round, "seconds": OpponentAI.jround(stats.frames / 60.0)}
+	if winner == "player":
+		opp.set_state("ko"); player.set_state("victory")
+	else:
+		opp.set_state("victory")
+		if player.state != "down": player.set_state("ko")
+	var e: Dictionary = result.duplicate()
+	e["type"] = "matchEnd"
+	events.append(e)

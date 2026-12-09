@@ -1,0 +1,35 @@
+import { METRONOME } from './opponents/metronome.js';
+import { PIA, BRIOCHE, IXCHEL } from './opponents/bronze.js';
+import { VOLT, MIRELA, TORO, CONSTANCE } from './opponents/argent.js';
+import { KAZIMIR, LULU, NOTAIRE, AMARU } from './opponents/or.js';
+import { HANA, TITAN, VESPER, IMPERIA } from './opponents/platine.js';
+
+/**
+ * Circuits and their opponents, in fight order. A new boxer = a new definition plus one line here.
+ * `upcoming` lists planned boxers not built yet (shown as "bientôt").
+ */
+export const CIRCUITS = [
+  { id: 'bronze', name: 'Circuit Bronze', color: '#d08a4c', opponents: [METRONOME, PIA, BRIOCHE, IXCHEL] },
+  { id: 'argent', name: 'Circuit Argent', color: '#c9d2dc', opponents: [VOLT, MIRELA, TORO, CONSTANCE] },
+  { id: 'or', name: 'Circuit Or', color: '#f2c14e', opponents: [KAZIMIR, LULU, NOTAIRE, AMARU] },
+  { id: 'platine', name: 'Circuit Platine', color: '#b8f0ff', opponents: [HANA, TITAN, VESPER, IMPERIA] },
+];
+
+/** @returns {object|undefined} the opponent with this id */
+export function findOpponent(id) {
+  for (const c of CIRCUITS) for (const o of c.opponents) if (o.id === id) return o;
+  return undefined;
+}
+
+/** A circuit opens when every boxer of the previous one is beaten. */
+export function circuitUnlocked(index, beaten) {
+  if (index === 0) return true;
+  const prev = CIRCUITS[index - 1];
+  return prev.opponents.length > 0 && prev.opponents.every((o) => beaten[o.id]);
+}
+
+/** Inside an open circuit, a boxer opens when the one before is beaten. */
+export function opponentUnlocked(ci, oi, beaten) {
+  if (!circuitUnlocked(ci, beaten)) return false;
+  return oi === 0 || !!beaten[CIRCUITS[ci].opponents[oi - 1].id];
+}

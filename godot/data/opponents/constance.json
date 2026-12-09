@@ -1,0 +1,295 @@
+{
+ "id": "constance",
+ "name": "Constance Ferrand",
+ "nickname": "La Parade",
+ "origin": "Montroc",
+ "circuit": "argent",
+ "record": "25 V – 0 D",
+ "champion": true,
+ "quote": "Attaque. Je t’attends.",
+ "bio": "Ancienne championne d’escrime, invaincue sur le circuit Argent. Elle ne frappe presque jamais la première : elle pare, puis elle punit.",
+ "weaknessText": "Sa garde est presque parfaite et elle riposte à chaque coup bloqué. Reste en garde : elle s’impatiente et attaque. Esquive, puis punis. Quand elle salue, elle est ouverte.",
+ "health": 105,
+ "weakness": {
+  "head": 1.1,
+  "body": 1.1
+ },
+ "guard": {
+  "mode": "all"
+ },
+ "react": {
+  "hitstun": 14,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.95,
+  "coverFrames": 18,
+  "stunFrames": 80,
+  "riposte": "riposte"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "fleche": {
+   "id": "fleche",
+   "label": "Flèche",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 30,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "blade"
+  },
+  "coupe": {
+   "id": "coupe",
+   "label": "Coupé",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 50,
+   "recoveryOnHit": 16,
+   "damage": 16,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "blade"
+  },
+  "estocade": {
+   "id": "estocade",
+   "label": "Estocade",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blade"
+  },
+  "riposte": {
+   "id": "riposte",
+   "label": "Riposte",
+   "hand": "R",
+   "anim": "jab",
+   "telegraph": 8,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0,
+   "cue": "white",
+   "sound": "blade"
+  }
+ },
+ "phases": [
+  {
+   "name": "En garde",
+   "speed": 1,
+   "jitter": 0,
+   "patterns": [
+    {
+     "w": 4,
+     "steps": [
+      {
+       "wait": 30
+      }
+     ]
+    },
+    {
+     "w": 100,
+     "if": {
+      "playerGuarding": 45
+     },
+     "steps": [
+      {
+       "wait": 6
+      },
+      {
+       "move": "fleche"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "coupe"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 50,
+       "say": "En garde."
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "fleche"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Touche",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.15,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      }
+     ]
+    },
+    {
+     "w": 100,
+     "if": {
+      "playerGuarding": 35
+     },
+     "steps": [
+      {
+       "wait": 4
+      },
+      {
+       "move": "fleche"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "coupe"
+      },
+      {
+       "wait": 24
+      },
+      {
+       "move": "estocade"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "feint": "coupe",
+       "at": 14
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "fleche"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "estocade"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "taunt": 40,
+       "say": "Touché ? Pas encore."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f0d0b8",
+  "skinShade": "#c4a088",
+  "hair": "#c9c9d2",
+  "hairStyle": "bun",
+  "brows": "arched",
+  "eyes": "#33445c",
+  "shorts": "#f4f4f4",
+  "trim": "#1d2a4a",
+  "gloves": "#1d2a4a",
+  "gloveTrim": "#f4f4f4",
+  "top": "#f4f4f4",
+  "shoulders": 0.92,
+  "height": 1.08,
+  "belly": 0,
+  "neck": 0.9,
+  "headScale": 1.25,
+  "acc": [
+   "headband"
+  ]
+ },
+ "lines": {
+  "intro": "Saluez.",
+  "win": "Touché."
+ }
+}

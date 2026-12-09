@@ -1,0 +1,7 @@
+/** Difficulty levels: multipliers applied by the combat engine, never by opponent data. */
+export const DIFFICULTY = {
+  facile: { label: 'Facile', oppSpeed: 0.85, oppDamage: 0.7, playerDamage: 1.2, recoveryMult: 1.25, getupBonus: 1 },
+  normal: { label: 'Normal', oppSpeed: 1, oppDamage: 1, playerDamage: 1, recoveryMult: 1, getupBonus: 0 },
+  difficile: { label: 'Difficile', oppSpeed: 1.15, oppDamage: 1.3, playerDamage: 0.9, recoveryMult: 0.85, getupBonus: -1 },
+};
+export const DIFFICULTY_ORDER = ['facile', 'normal', 'difficile'];

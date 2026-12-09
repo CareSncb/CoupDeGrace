@@ -1,0 +1,21 @@
+{
+  "name": "coup-de-grace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jeu de boxe arcade original — prototype",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"tests/unit/**/*.test.mjs\"",
+    "build": "node tools/build-single.mjs",
+    "android:web": "node tools/build-single.mjs && node tools/build-android-web.mjs && npx cap sync android",
+    "android:apk": "npm run android:web && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

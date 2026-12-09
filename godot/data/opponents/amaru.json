@@ -1,0 +1,353 @@
+{
+ "id": "amaru",
+ "name": "Amaru Quispe",
+ "nickname": "Cóndor",
+ "origin": "Altiplano",
+ "circuit": "or",
+ "record": "31 V – 1 D",
+ "champion": true,
+ "quote": "Regarde en l’air. Trop tard.",
+ "bio": "Il a appris à boxer à quatre mille mètres d’altitude, là où l’air manque. Champion du circuit Or, il bondit plus haut que les cordes.",
+ "weaknessText": "Quand il s’envole, il est hors de portée : ne frappe pas, BAISSE-TOI. Son Piqué ne s’esquive pas sur les côtés. À l’atterrissage, il est ouvert longtemps.",
+ "health": 120,
+ "weakness": {
+  "head": 1,
+  "body": 1.1
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 45,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.65,
+  "coverFrames": 20,
+  "stunFrames": 85,
+  "riposte": "garra"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "garra": {
+   "id": "garra",
+   "label": "Garra",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "ala": {
+   "id": "ala",
+   "label": "Ala",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 42,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "tock"
+  },
+  "rafaga": {
+   "id": "rafaga",
+   "label": "Ráfaga",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "picado": {
+   "id": "picado",
+   "label": "Piqué",
+   "hand": "R",
+   "anim": "dive",
+   "telegraph": 52,
+   "active": 5,
+   "recovery": 95,
+   "recoveryOnHit": 24,
+   "damage": 24,
+   "avoid": [
+    "duck"
+   ],
+   "blockable": false,
+   "airborne": true,
+   "cue": "red",
+   "sound": "wind"
+  }
+ },
+ "phases": [
+  {
+   "name": "Vol plané",
+   "speed": 1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "garra"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "ala"
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "picado"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "rafaga"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "garra"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "ala"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "taunt": 55,
+       "say": "Le vent des Andes…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Haute altitude",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "picado"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "ala"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "picado",
+       "at": 26
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "ala"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "garra"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "garra"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "picado"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cime",
+   "when": {
+    "healthBelow": 0.25,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.2,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "picado"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "picado"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "feint": "picado",
+       "at": 26
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "rafaga"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "ala"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "taunt": 45,
+       "say": "¡Más alto!"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#b07a52",
+  "skinShade": "#80522f",
+  "hair": "#14110f",
+  "hairStyle": "long",
+  "brows": "flat",
+  "eyes": "#1d120a",
+  "shorts": "#1f6b5a",
+  "trim": "#e8c14a",
+  "gloves": "#e8c14a",
+  "gloveTrim": "#1f6b5a",
+  "shoulders": 1.05,
+  "height": 1.06,
+  "belly": 0,
+  "neck": 1,
+  "headScale": 1.22,
+  "acc": [
+   "headband",
+   "feather"
+  ]
+ },
+ "lines": {
+  "intro": "Lève les yeux.",
+  "win": "Le ciel est à moi."
+ }
+}

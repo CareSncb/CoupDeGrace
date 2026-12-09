@@ -1,0 +1,344 @@
+{
+ "id": "lulu",
+ "name": "Lulu Wattle",
+ "nickname": "Boomerang",
+ "origin": "Outback Rouge",
+ "circuit": "or",
+ "record": "23 V – 4 D",
+ "quote": "Tout ce qui part revient, mon chou !",
+ "bio": "Championne de lancer de boomerang avant de monter sur le ring. Elle frappe large, et ses crochets reviennent toujours par l’autre côté.",
+ "weaknessText": "Son Boomerang revient de l’autre côté juste après : esquive une fois, puis de l’autre côté. Si tu évites l’aller ET le retour, elle reste ouverte longtemps.",
+ "health": 105,
+ "weakness": {
+  "head": 1.1,
+  "body": 1.1
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 50,
+  "first": "low",
+  "second": "high"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "pichenette"
+ },
+ "getup": {
+  "counts": [
+   4,
+   6,
+   8
+  ],
+  "restore": [
+   0.7,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "pichenette": {
+   "id": "pichenette",
+   "label": "Pichenette",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 6,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "boomerang": {
+   "id": "boomerang",
+   "label": "Boomerang",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 20,
+   "recoveryOnHit": 14,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "chain": "retour",
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "retour": {
+   "id": "retour",
+   "label": "Retour",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 80,
+   "recoveryOnHit": 16,
+   "damage": 12,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "lancer": {
+   "id": "lancer",
+   "label": "Double lancer",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 20,
+   "recoveryOnHit": 14,
+   "damage": 11,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "chain": "retourVite",
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "retourVite": {
+   "id": "retourVite",
+   "label": "Retour",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 20,
+   "recoveryOnHit": 16,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "chain": "retourFinal",
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "retourFinal": {
+   "id": "retourFinal",
+   "label": "Re-retour",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 100,
+   "recoveryOnHit": 16,
+   "damage": 11,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "kangourou": {
+   "id": "kangourou",
+   "label": "Kangourou",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Aller",
+   "speed": 1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "boomerang"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "kangourou"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "boomerang"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 55,
+       "say": "Salut, mon chou !"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Retour",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "lancer"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "boomerang",
+       "at": 14
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "boomerang"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "kangourou"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "boomerang"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 45,
+       "say": "Il revient toujours !"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f2c9a8",
+  "skinShade": "#c99a78",
+  "hair": "#d9542b",
+  "hairStyle": "afro",
+  "brows": "arched",
+  "eyes": "#3d6a3a",
+  "shorts": "#e0862b",
+  "trim": "#3a1f12",
+  "gloves": "#e0862b",
+  "gloveTrim": "#3a1f12",
+  "top": "#e0862b",
+  "shoulders": 0.92,
+  "height": 1,
+  "belly": 0,
+  "neck": 0.85,
+  "headScale": 1.28,
+  "acc": [
+   "freckles"
+  ]
+ },
+ "lines": {
+  "intro": "On va s’amuser !",
+  "win": "Revenu à l’envoyeur !"
+ }
+}

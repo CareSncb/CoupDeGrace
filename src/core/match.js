@@ -1,0 +1,258 @@
+import { Rng } from './rng.js';
+import { Player } from './player.js';
+import { Opponent } from './opponent-ai.js';
+import { resolveAttackOnPlayer, resolvePunchOnOpponent } from './hit-resolve.js';
+
+/**
+ * One fight: clock, damage, meter, knockdowns, rounds, decision and statistics.
+ * Call step(input) 60 times per second; read drainEvents() for sound and visuals.
+ * Phases: intro, fight, count, roundBreak, over.
+ */
+export class Match {
+  /**
+   * @param {{tuning:object, opponent:object, difficulty:object, seed?:number}} cfg
+   */
+  constructor({ tuning, opponent, difficulty, seed = 1 }) {
+    this.t = tuning; this.diff = difficulty; this.def = opponent;
+    this.rng = new Rng(seed);
+    this.player = new Player(tuning);
+    this.opp = new Opponent(opponent, this.rng, difficulty);
+    this.round = 1;
+    this.timeLeft = tuning.match.roundSeconds * 60;
+    this.phase = 'intro'; this.pf = 0;
+    this.freeze = 0; this.slow = 0;
+    this.events = [];
+    this.roundKD = { player: 0, opp: 0 };
+    this.down = null; this.result = null; this.frame = 0;
+    this.stats = {
+      thrown: 0, landed: 0, blocked: 0, counters: 0, supers: 0, dodges: 0, perfectDodges: 0,
+      taken: 0, guarded: 0, ripostes: 0, combo: 0, maxCombo: 0, kdInflicted: 0, kdSuffered: 0, damageDealt: 0, frames: 0,
+    };
+    this.events.push({ type: 'intro', round: 1 });
+  }
+
+  /** @returns {object[]} events since the last call */
+  drainEvents() { const e = this.events; this.events = []; return e; }
+
+  /** @returns {number} speed the main loop should run logic at (slow motion) */
+  get timeScale() { return this.slow > 0 ? this.t.slowmo.scale : 1; }
+
+  /** Advances one logic frame. */
+  step(inp = {}) {
+    this.frame++;
+    if (this.phase === 'fight') this.player.readInput(inp, this.freeze > 0);
+    if (this.freeze > 0) { this.freeze--; return; }
+    if (this.slow > 0) this.slow--;
+    this.pf++;
+    switch (this.phase) {
+      case 'intro':
+        if (this.pf >= this.t.match.introFrames) { this.phase = 'fight'; this.pf = 0; this.events.push({ type: 'bell', start: true }); }
+        break;
+      case 'fight': this.fightStep(); break;
+      case 'count': this.countStep(inp); break;
+      case 'roundBreak':
+        if (this.pf >= this.t.match.breakFrames) this.startRound(this.round + 1);
+        break;
+    }
+  }
+
+  fightStep() {
+    const p = this.player, o = this.opp, ev = this.events;
+    this.stats.frames++;
+    if (--this.timeLeft <= 0) { this.endRound(); return; }
+    const n0 = ev.length;
+    const punch = p.tick(ev);
+    for (let i = n0; i < ev.length; i++) {
+      if (ev[i].type === 'punch' || ev[i].type === 'super') this.stats.thrown++;
+      if (ev[i].type === 'super') this.stats.supers++;
+    }
+    o.memory.guardFrames = p.state === 'block' ? o.memory.guardFrames + 1 : 0;
+    if (p.state === 'dodge' && p.f === 0) {
+      o.memory['dodge' + p.dodgeDir]++;
+      o.memory.lastDodges.push(p.dodgeDir); if (o.memory.lastDodges.length > 6) o.memory.lastDodges.shift();
+    }
+    if (p.state === 'duck' && p.f === 0) o.memory.duck++;
+    if (punch) this.resolvePunch(punch);
+    if (this.phase !== 'fight') return;
+    const attack = o.tick(ev);
+    if (attack) this.resolveAttack(attack);
+  }
+
+  resolvePunch(pu) {
+    const T = this.t, p = this.player, o = this.opp, s = this.stats, ev = this.events;
+    const lvl = pu.super ? T.super.levels[pu.level - 1] : null;
+    const v = o.vulnerability();
+    if (lvl?.guardBreak && v.guard !== 'immune') { v.guard = 'none'; v.parry = false; } // a charged Coup de grâce goes through the guard
+    if (!pu.super) { o.memory.lastZones.push(pu.high ? 'high' : 'low'); if (o.memory.lastZones.length > 6) o.memory.lastZones.shift(); }
+    if (v.parry) {
+      // thrown into a parry stance: turned aside, and the answer comes at once
+      p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
+      p.spendStamina(T.stamina.blocked, ev); s.combo = 0;
+      o.parried(ev);
+      this.freeze = T.hitstop.counter;
+      return;
+    }
+    const r = resolvePunchOnOpponent(pu, v);
+    if (r.result === 'whiff') { p.spendStamina(T.stamina.whiff, ev); ev.push({ type: 'whiff' }); return; }
+    if (r.result === 'blocked') {
+      p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
+      p.spendStamina(T.stamina.blocked, ev);
+      s.blocked++; s.combo = 0;
+      o.onPunched('blocked', ev);
+      ev.push({ type: 'blocked', by: 'opp', hand: pu.hand, high: pu.high, super: pu.super });
+      this.freeze = T.hitstop.blocked;
+      return;
+    }
+    const counter = r.result === 'counter';
+    const zone = pu.high ? this.def.weakness.head : this.def.weakness.body;
+    const base = pu.super ? T.super.damage * lvl.mult / lvl.hits : pu.high ? T.punch.dmgHead : T.punch.dmgBody;
+    const riposte = !pu.super && p.riposte > 0;
+    if (riposte) p.riposte = 0;
+    const counterMult = counter ? (o.move?.counterMult ?? T.counter.mult) : 1;
+    const armorMult = v.armor && !pu.super ? T.armor.chipMult : 1; // an armoured wind-up only takes a scratch
+    const dmg = base * r.mult * counterMult * armorMult * (riposte ? T.counter.riposteMult : 1) * zone * this.diff.playerDamage;
+    o.health -= dmg; p.landed = true;
+    if (!pu.super) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
+    s.landed++; s.damageDealt += dmg; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
+    if (counter) s.counters++;
+    if (riposte) s.ripostes++;
+    ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo });
+    this.freeze = pu.super ? T.hitstop.super : counter ? T.hitstop.counter : T.hitstop.hit;
+    if (o.health <= 0) { o.health = 0; this.knockdown('opp'); return; }
+    if (v.armor) { if (pu.super) o.armorBreak(ev); return; } // only a Coup de grâce stops him
+    o.onPunched(counter ? 'counter' : 'hit', ev);
+  }
+
+  resolveAttack(m) {
+    const T = this.t, p = this.player, o = this.opp, s = this.stats, ev = this.events;
+    const defense = p.defense();
+    const r = resolveAttackOnPlayer(m, defense);
+    const dmg = m.damage * this.diff.oppDamage;
+    if (r.result === 'avoided' && m.dodgeWindow && defense !== 'duck' && p.f - T.dodge.invulnFrom > m.dodgeWindow) {
+      r.result = 'hit'; r.mult = 1; ev.push({ type: 'early' }); // dodged too soon: he followed
+    }
+    if (r.result === 'avoided') {
+      const perfect = defense !== 'duck' && p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin;
+      if (perfect) p.riposte = T.counter.riposteFrames;
+      if (m.whiffOpen) { o.recoverFrames = m.whiffOpen; ev.push({ type: 'crash', say: m.whiffSay }); }
+      p.addMeter(perfect ? T.meter.onPerfectDodge : T.meter.onDodge);
+      if (perfect) { o.recoverFrames += T.counter.perfectDodgeOpening; s.perfectDodges++; }
+      s.dodges++;
+      ev.push({ type: 'dodge', kind: defense, perfect, move: m.id });
+      return;
+    }
+    if (r.result === 'blocked') {
+      p.health -= dmg * T.block.damageMult;
+      p.spendStamina(T.block.staminaCost, ev);
+      o.recoverFrames = Math.round(o.recoverFrames * 0.5);
+      s.guarded++;
+      ev.push({ type: 'blocked', by: 'player', move: m.id });
+      this.freeze = T.hitstop.blocked;
+      if (p.health <= 0) { p.health = 0; this.knockdown('player'); }
+      return;
+    }
+    const mult = r.mult * (p.committed ? 1.25 : 1);
+    p.health -= dmg * mult;
+    p.addMeter(-T.meter.lossOnHit);
+    p.spendStamina(T.stamina.onHitTaken, ev);
+    p.setState('hit', T.hitstun); p.buffer = null;
+    if (m.chill) { p.chill = m.chill; ev.push({ type: 'chill' }); } // frozen gloves: slower punches for a while
+    if (m.drain && p.meter > 0) { p.addMeter(-m.drain); ev.push({ type: 'drain' }); } // steals the super meter
+    o.recoverFrames = m.recoveryOnHit ?? Math.round(m.recovery * 0.5);
+    s.taken++; s.combo = 0;
+    ev.push({ type: 'hit', by: 'opp', dmg: dmg * mult, move: m.id, hand: m.hand });
+    this.freeze = T.hitstop.playerHit;
+    if (p.health <= 0) { p.health = 0; this.knockdown('player'); }
+  }
+
+  knockdown(who) {
+    const T = this.t, ev = this.events;
+    this.phase = 'count'; this.pf = 0;
+    this.freeze = T.hitstop.knockdown; this.slow = T.slowmo.knockdownFrames;
+    this.roundKD[who]++;
+    const tko = this.roundKD[who] >= T.match.tkoKnockdowns;
+    if (who === 'opp') {
+      this.opp.knockDown(); this.stats.kdInflicted++;
+      const n = this.opp.knockdowns, g = this.def.getup;
+      const at = n <= g.counts.length ? g.counts[n - 1] - this.diff.getupBonus : 99;
+      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko };
+      this.player.setState('idle'); this.player.buffer = null;
+    } else {
+      this.player.knockdowns++; this.stats.kdSuffered++;
+      this.player.setState('down'); this.player.buffer = null;
+      const n = this.player.knockdowns;
+      this.down = { who, count: 0, gauge: 0, need: T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1), tko };
+      this.opp.queue = []; this.opp.setState('guard', 9999);
+    }
+    ev.push({ type: 'knockdown', who, tko });
+  }
+
+  countStep(inp) {
+    const T = this.t, d = this.down, ev = this.events;
+    this.opp.f++; this.player.f++; // the fighter on the floor keeps animating
+    if (d.tko && this.pf >= T.match.fallFrames + 60) {
+      this.finish(d.who === 'opp' ? 'player' : 'opp', 'KO technique');
+      return;
+    }
+    if (this.pf > T.match.fallFrames && (this.pf - T.match.fallFrames) % 60 === 0) {
+      d.count++;
+      ev.push({ type: 'count', n: d.count, who: d.who });
+    }
+    if (d.who === 'player' && !d.tko) {
+      if (inp.punchL || inp.punchR || inp.super) d.gauge += T.getup.mashPerPress;
+      d.gauge = Math.max(0, d.gauge - T.getup.decayPerFrame);
+      if (d.gauge >= d.need && this.pf > T.match.fallFrames) {
+        const r = T.getup.restore[Math.min(this.player.knockdowns, T.getup.restore.length) - 1];
+        this.player.health = T.player.health * r;
+        this.player.resetState();
+        this.opp.setState('guard', 50);
+        this.phase = 'fight'; this.down = null;
+        ev.push({ type: 'getup', who: 'player' });
+        return;
+      }
+    }
+    if (d.who === 'opp' && d.count >= d.getupAt) {
+      this.opp.getUp(d.restore);
+      this.phase = 'fight'; this.down = null;
+      ev.push({ type: 'getup', who: 'opp' });
+      return;
+    }
+    if (d.count >= 10) this.finish(d.who === 'opp' ? 'player' : 'opp', 'KO');
+  }
+
+  endRound() {
+    const T = this.t, ev = this.events;
+    ev.push({ type: 'bell', start: false });
+    if (this.round >= T.match.rounds) { this.decide(); return; }
+    this.phase = 'roundBreak'; this.pf = 0;
+    this.player.health = Math.min(T.player.health, this.player.health + T.player.health * T.match.betweenRoundHeal);
+    this.opp.health = Math.min(this.def.health, this.opp.health + this.def.health * T.match.betweenRoundHeal);
+    ev.push({ type: 'roundEnd', round: this.round });
+  }
+
+  startRound(n) {
+    this.round = n; this.timeLeft = this.t.match.roundSeconds * 60;
+    this.roundKD = { player: 0, opp: 0 };
+    this.player.resetState(); this.player.stamina = this.t.stamina.max;
+    this.opp.resetForRound();
+    this.phase = 'intro'; this.pf = 0;
+    this.events.push({ type: 'intro', round: n });
+  }
+
+  /** Points decision at the end of the last round. */
+  decide() {
+    const s = this.stats;
+    const mine = s.landed + 2 * s.counters + 10 * s.kdInflicted;
+    const theirs = 2 * s.taken + s.guarded * 0.5 + 10 * s.kdSuffered;
+    this.score = { player: Math.round(mine), opp: Math.round(theirs) };
+    this.finish(mine >= theirs ? 'player' : 'opp', 'Décision');
+  }
+
+  finish(winner, method) {
+    this.phase = 'over'; this.pf = 0;
+    this.result = { winner, method, round: this.round, seconds: Math.round(this.stats.frames / 60) };
+    if (winner === 'player') { this.opp.setState('ko'); this.player.setState('victory'); }
+    else { this.opp.setState('victory'); if (this.player.state !== 'down') this.player.setState('ko'); }
+    this.events.push({ type: 'matchEnd', ...this.result });
+  }
+}

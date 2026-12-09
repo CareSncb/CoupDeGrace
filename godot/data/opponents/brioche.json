@@ -1,0 +1,289 @@
+{
+ "id": "brioche",
+ "name": "Gaëtan Brioche",
+ "nickname": "Pâtissier",
+ "origin": "Bourg-Fondant",
+ "circuit": "bronze",
+ "record": "11 V – 6 D – 2 N",
+ "quote": "Tu veux une part ? Viens la chercher.",
+ "bio": "Champion de Bourg-Fondant et pâtissier le reste du temps. Il boxe lourd, et il a toujours un goûter dans le short.",
+ "weaknessText": "Son ventre absorbe les coups : vise le visage. Quand il s’arrête pour goûter, frappe-le avant qu’il ne reprenne des forces.",
+ "health": 120,
+ "weakness": {
+  "head": 1.35,
+  "body": 0.5
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 70,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 16,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.4,
+  "coverFrames": 26,
+  "stunFrames": 95,
+  "riposte": "tape"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.6,
+   0.4,
+   0.25
+  ]
+ },
+ "moves": {
+  "rouleau": {
+   "id": "rouleau",
+   "label": "Rouleau",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 44,
+   "active": 5,
+   "recovery": 60,
+   "recoveryOnHit": 24,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "fermata"
+  },
+  "fourchette": {
+   "id": "fourchette",
+   "label": "Fourchette",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 26,
+   "active": 3,
+   "recovery": 30,
+   "recoveryOnHit": 14,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "tape": {
+   "id": "tape",
+   "label": "Tape",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "petrin": {
+   "id": "petrin",
+   "label": "Pétrin",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 16,
+   "damage": 16,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "tock"
+  }
+ },
+ "phases": [
+  {
+   "name": "Pâte",
+   "speed": 0.9,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 60
+      },
+      {
+       "move": "tape"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 50
+      },
+      {
+       "move": "fourchette"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "petrin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "taunt": 120,
+       "heal": 14,
+       "say": "Pause goûter… miam !"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Four chaud",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.05,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "tape"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "tape"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "feint": "rouleau",
+       "at": 20
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "petrin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "taunt": 100,
+       "heal": 18,
+       "say": "Un petit éclair au café…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "rouleau"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#efc39c",
+  "skinShade": "#c08f68",
+  "hair": "#5a3a22",
+  "hairStyle": "short",
+  "brows": "flat",
+  "eyes": "#3b2a1e",
+  "shorts": "#f2e6cf",
+  "trim": "#c9473b",
+  "gloves": "#d98a2b",
+  "gloveTrim": "#fff3dc",
+  "shoulders": 1.15,
+  "height": 0.95,
+  "belly": 1.1,
+  "neck": 1.3,
+  "headScale": 1.25,
+  "acc": [
+   "toque",
+   "beard"
+  ]
+ },
+ "lines": {
+  "intro": "Ça sent le roussi pour toi.",
+  "win": "Encore une part ?",
+  "healBroken": "MON GOÛTER !"
+ }
+}

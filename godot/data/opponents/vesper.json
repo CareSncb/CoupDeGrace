@@ -1,0 +1,312 @@
+{
+ "id": "vesper",
+ "name": "Vesper",
+ "nickname": "Vesper",
+ "origin": "Cité Nocturne",
+ "circuit": "platine",
+ "record": "33 V – 3 D",
+ "quote": "Chut. Écoute le noir.",
+ "bio": "Personne ne connaît son vrai nom. Elle combat masquée, et quand la salle plonge dans le noir, on ne voit plus que ses gants phosphorescents.",
+ "weaknessText": "Dans le noir, seuls ses gants brillent : leur hauteur montre sa garde, et le halo rouge son attaque. Son Éclipse vole ta jauge de grâce : dépense-la avant !",
+ "health": 120,
+ "weakness": {
+  "head": 1.1,
+  "body": 1.1
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 55,
+  "first": "low",
+  "second": "high"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "murmure"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "murmure": {
+   "id": "murmure",
+   "label": "Murmure",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 15,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "hush"
+  },
+  "eclipse": {
+   "id": "eclipse",
+   "label": "Éclipse",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 14,
+   "damage": 13,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 100,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "crepuscule": {
+   "id": "crepuscule",
+   "label": "Crépuscule",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 14,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 100,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "nocturne": {
+   "id": "nocturne",
+   "label": "Nocturne",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "hush"
+  },
+  "minuit": {
+   "id": "minuit",
+   "label": "Minuit",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 75,
+   "recoveryOnHit": 18,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "hush"
+  }
+ },
+ "phases": [
+  {
+   "name": "Crépuscule",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "dark": 420,
+       "say": "Bonne nuit."
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "murmure"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "eclipse"
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "nocturne"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "crepuscule"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "minuit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Nuit noire",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "dark": 540,
+       "say": "Plus de lumière."
+      },
+      {
+       "move": "eclipse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "crepuscule"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "eclipse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "minuit",
+       "at": 20
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "minuit"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 45,
+       "say": "Chhh…"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e6c4b0",
+  "skinShade": "#b8937e",
+  "hair": "#0e0b18",
+  "hairStyle": "long",
+  "brows": "arched",
+  "eyes": "#c8a8ff",
+  "shorts": "#1a1428",
+  "trim": "#7df9c8",
+  "gloves": "#7df9c8",
+  "gloveTrim": "#1a1428",
+  "top": "#1a1428",
+  "shoulders": 0.92,
+  "height": 1.06,
+  "belly": 0,
+  "neck": 0.85,
+  "headScale": 1.22,
+  "acc": [
+   "mask"
+  ],
+  "glowGloves": true
+ },
+ "lines": {
+  "intro": "Éteignez.",
+  "win": "Dors bien."
+ }
+}

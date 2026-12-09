@@ -1,0 +1,8 @@
+{
+  "appId": "com.coupdegrace.boxe",
+  "appName": "Coup de Grâce",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#05040a"
+  }
+}

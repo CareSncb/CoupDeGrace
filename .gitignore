@@ -1,0 +1,5 @@
+dist/
+node_modules/
+www/
+godot/.godot/
+production/session-logs/

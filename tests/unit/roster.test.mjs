@@ -1,0 +1,314 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Match } from '../../src/core/match.js';
+import { TUNING } from '../../src/data/tuning.js';
+import { DIFFICULTY } from '../../src/data/difficulty.js';
+import { CIRCUITS, circuitUnlocked, opponentUnlocked } from '../../src/data/roster.js';
+import { PIA, BRIOCHE, IXCHEL } from '../../src/data/opponents/bronze.js';
+import { VOLT, MIRELA, TORO, CONSTANCE } from '../../src/data/opponents/argent.js';
+import { KAZIMIR, LULU, NOTAIRE, AMARU } from '../../src/data/opponents/or.js';
+import { HANA, TITAN, VESPER, IMPERIA } from '../../src/data/opponents/platine.js';
+
+const ALL = CIRCUITS.flatMap((c) => c.opponents);
+const DEFENSES = ['dodgeL', 'dodgeR', 'duck'];
+const ANIMS = ['jab', 'hook', 'body', 'uppercut', 'overhead', 'charge', 'dive'];
+
+function fightingMatch(def, seed = 5) {
+  const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.normal, seed });
+  while (m.phase !== 'fight') m.step({});
+  m.drainEvents();
+  m.opp.setState('guard', 100000);
+  return m;
+}
+const run = (m, n, inp = {}) => { for (let i = 0; i < n; i++) m.step(inp); return m.drainEvents(); };
+
+/** A competent bot: reads cues, dodges on time, punishes openings, varies targets. */
+function bot(m, i) {
+  const o = m.opp, inp = {};
+  if (m.phase === 'count') return i % 4 === 0 ? { punchL: true } : {};
+  if ((o.state === 'telegraph') && o.move) {
+    const left = o.dur - o.f, lead = o.move.dodgeWindow ? 4 : 6;
+    if (left === lead) {
+      const d = o.move.avoid.find((a) => a.startsWith('dodge'));
+      if ((!o.move.blockable || o.move.cue !== 'white') && o.move.avoid.length) { if (d === 'dodgeL') inp.left = true; else if (d === 'dodgeR') inp.right = true; else inp.duck = true; }
+    }
+    inp.down = o.move.blockable && (o.move.cue === 'white' || !o.move.avoid.length) && left < 12;
+  }
+  const open = ['recover', 'taunt', 'stunned', 'hit'].includes(o.state);
+  if (open && i % 7 === 0) { inp.punchL = true; inp.up = (i / 7) % 2 === 0; }
+  if (m.player.charges >= 1 && (o.state === 'stunned' || (o.move?.armored && o.state === 'telegraph'))) inp.super = true;
+  return inp;
+}
+
+test('every opponent definition is complete and consistent', () => {
+  assert.equal(ALL.length, 16);
+  const ids = new Set();
+  for (const d of ALL) {
+    assert.ok(!ids.has(d.id), `duplicate id ${d.id}`); ids.add(d.id);
+    for (const k of ['name', 'nickname', 'origin', 'quote', 'bio', 'weaknessText', 'look', 'react', 'getup']) assert.ok(d[k], `${d.id}.${k}`);
+    assert.ok(d.moves[d.react.riposte], `${d.id}: riposte move exists`);
+    if (d.react.parryRiposte) assert.ok(d.moves[d.react.parryRiposte], `${d.id}: parry riposte exists`);
+    for (const [id, mv] of Object.entries(d.moves)) {
+      assert.equal(mv.id, id, `${d.id}.${id} id`);
+      assert.ok(ANIMS.includes(mv.anim), `${d.id}.${id} anim`);
+      assert.ok(mv.avoid.every((a) => DEFENSES.includes(a)), `${d.id}.${id} avoid`);
+      assert.ok(mv.avoid.length > 0 || mv.blockable, `${d.id}.${id} can be avoided or blocked`);
+      if (mv.chain) assert.ok(d.moves[mv.chain], `${d.id}.${id} chains to an existing move`);
+    }
+    for (const ph of d.phases) {
+      assert.ok(ph.patterns.some((p) => !p.if), `${d.id} ${ph.name}: an unconditional pattern exists`);
+      for (const p of ph.patterns) for (const s of p.steps) {
+        for (const ref of [s.move, s.feint, s.mirror?.high, s.mirror?.low, s.predict?.L, s.predict?.R]) if (ref) assert.ok(d.moves[ref], `${d.id}: step uses ${ref}`);
+      }
+    }
+  }
+});
+
+test('progression: circuits and boxers open in order', () => {
+  assert.equal(circuitUnlocked(0, {}), true);
+  assert.equal(circuitUnlocked(1, {}), false);
+  assert.equal(opponentUnlocked(0, 1, {}), false);
+  assert.equal(opponentUnlocked(0, 1, { metronome: true }), true);
+  const bronze = Object.fromEntries(CIRCUITS[0].opponents.map((o) => [o.id, true]));
+  assert.equal(circuitUnlocked(1, bronze), true);
+  assert.equal(opponentUnlocked(1, 0, bronze), true);
+});
+
+test('Pia: random guard is deterministic per seed', () => {
+  const a = fightingMatch(PIA, 9), b = fightingMatch(PIA, 9);
+  const seq = (m) => { const out = []; for (let i = 0; i < 400; i++) { m.opp.clock = i; out.push(m.opp.guardZone()); } return out.join(); };
+  assert.equal(seq(a), seq(b));
+  assert.ok(seq(a).includes('high') && seq(a).includes('low'));
+});
+
+test('Brioche: hitting him during his snack stuns him; leaving him heals him', () => {
+  let m = fightingMatch(BRIOCHE);
+  m.opp.health = 60; m.opp.queue = [{ taunt: 120, heal: 14, say: 'x' }]; m.opp.next(m.events);
+  run(m, 120);
+  assert.ok(m.opp.health > 70, 'healed');
+  m = fightingMatch(BRIOCHE);
+  m.opp.health = 60; m.opp.queue = [{ taunt: 120, heal: 14, say: 'x' }]; m.opp.next(m.events);
+  run(m, 20); m.step({ punchL: true, up: true });
+  const ev = run(m, 8);
+  assert.ok(ev.some((e) => e.type === 'healBroken'));
+  assert.equal(m.opp.state, 'stunned');
+});
+
+test('Brioche: his belly absorbs body blows', () => {
+  const m = fightingMatch(BRIOCHE);
+  m.opp.setState('recover', 200);
+  m.step({ punchL: true }); run(m, 8);
+  assert.ok(Math.abs(m.opp.health - (120 - TUNING.punch.dmgBody * 0.5)) < 1e-9);
+});
+
+test('Ixchel: feints are flagged so they can stay silent', () => {
+  const m = fightingMatch(IXCHEL);
+  m.opp.queue = [{ feint: 'vuelta', at: 18 }]; m.opp.next(m.events);
+  const ev = m.drainEvents();
+  assert.ok(ev.some((e) => e.type === 'telegraph' && e.feint));
+  assert.equal(IXCHEL.feintsSilent, true);
+});
+
+test('Doc Volt: countering the charged Décharge deals the big multiplier', () => {
+  const m = fightingMatch(VOLT);
+  m.opp.startMove('decharge', m.events);
+  run(m, 50); // still inside the 85 % window
+  m.step({ punchL: true, up: true });
+  const ev = run(m, 8);
+  const hit = ev.find((e) => e.type === 'hit' && e.counter);
+  assert.ok(hit, 'counter');
+  assert.ok(Math.abs(hit.dmg - TUNING.punch.dmgHead * 3.5) < 1e-9);
+});
+
+test('Mirela: guards where you aimed and throws your punch back', () => {
+  const m = fightingMatch(MIRELA);
+  for (let i = 0; i < 3; i++) { m.opp.setState('recover', 200); m.step({ punchL: true }); run(m, 30); }
+  m.opp.setState('guard', 100000);
+  assert.equal(m.opp.guardZone(), 'low');
+  m.opp.queue = [{ mirror: { high: 'echoHaut', low: 'echoBas' } }]; m.opp.next(m.events);
+  assert.equal(m.opp.move.id, 'echoBas');
+});
+
+test('Toro: an early dodge fails, a last-moment dodge sends him into the ropes', () => {
+  let m = fightingMatch(TORO);
+  let t = (m.opp.startMove('charge', m.events), m.opp.dur);
+  run(m, t - 14); m.step({ right: true });
+  let ev = run(m, 16);
+  assert.ok(ev.some((e) => e.type === 'early'), 'too early');
+  assert.ok(m.player.health < 100);
+  m = fightingMatch(TORO);
+  t = (m.opp.startMove('charge', m.events), m.opp.dur);
+  run(m, t - 5); m.step({ right: true });
+  ev = run(m, 8);
+  assert.ok(ev.some((e) => e.type === 'crash'), 'into the ropes');
+  assert.equal(m.player.health, 100);
+});
+
+test('Constance: she only attacks once you stay in guard', () => {
+  let m = new Match({ tuning: TUNING, opponent: CONSTANCE, difficulty: DIFFICULTY.normal, seed: 2 });
+  let attacks = 0;
+  for (let i = 0; i < 600; i++) { m.step({}); attacks += m.drainEvents().filter((e) => e.type === 'telegraph' && !e.feint).length; }
+  const idle = attacks;
+  m = new Match({ tuning: TUNING, opponent: CONSTANCE, difficulty: DIFFICULTY.normal, seed: 2 });
+  attacks = 0;
+  for (let i = 0; i < 600; i++) { m.step({ down: true }); attacks += m.drainEvents().filter((e) => e.type === 'telegraph' && !e.feint).length; }
+  assert.ok(attacks > idle * 2, `guarding provokes her (${idle} → ${attacks})`);
+});
+
+test('Coup de grâce levels: 3 charges break the guard in four blows', () => {
+  const m = fightingMatch(CONSTANCE); // guard: all
+  m.player.meter = 300;
+  m.step({ super: true });
+  const ev = run(m, 80);
+  const hits = ev.filter((e) => e.type === 'hit' && e.by === 'player' && e.super);
+  assert.equal(hits.length, 4);
+  assert.equal(m.player.meter, 0);
+});
+
+test('riposte: the punch right after a perfect dodge hits harder', () => {
+  const m = fightingMatch(PIA);
+  const t = (m.opp.startMove('grain', m.events), m.opp.dur);
+  run(m, t - 3); m.step({ left: true }); run(m, 3);
+  assert.ok(m.player.riposte > 0);
+  m.opp.setState('recover', 100); run(m, 14);
+  m.step({ punchL: true, up: true });
+  const ev = run(m, 8);
+  const hit = ev.find((e) => e.type === 'hit' && e.riposte);
+  assert.ok(hit);
+  assert.ok(Math.abs(hit.dmg - TUNING.punch.dmgHead * TUNING.counter.riposteMult * PIA.weakness.head) < 1e-9);
+});
+
+test('Kazimir: no visual cue, and his frozen blow slows your punches', () => {
+  assert.ok(Object.values(KAZIMIR.moves).every((mv) => mv.cue === 'none'));
+  const m = fightingMatch(KAZIMIR);
+  m.opp.startMove('blizzard', m.events);
+  const ev = run(m, m.opp.dur + 2);
+  assert.ok(ev.some((e) => e.type === 'chill'));
+  run(m, 40);
+  m.step({ punchL: true });
+  assert.equal(m.player.dur, TUNING.punch.startup + TUNING.punch.active + TUNING.punch.recovery + TUNING.punch.chillRecovery);
+});
+
+test('Lulu: the boomerang comes back from the other side', () => {
+  const m = fightingMatch(LULU);
+  m.opp.startMove('boomerang', m.events);
+  let t = m.opp.dur;
+  run(m, t - 4); m.step({ left: true });
+  run(m, 8);
+  assert.equal(m.player.health, 100, 'first dodge works');
+  assert.equal(m.opp.move.id, 'retour');
+  t = m.opp.dur - m.opp.f;
+  run(m, t - 4); m.step({ left: true }); // same side again: caught
+  run(m, 8);
+  assert.ok(m.player.health < 100, 'dodging the same side twice gets caught');
+});
+
+test('Lulu: dodging both ways leaves her wide open', () => {
+  const m = fightingMatch(LULU);
+  m.opp.startMove('boomerang', m.events);
+  run(m, m.opp.dur - 4); m.step({ left: true }); run(m, 8);
+  run(m, m.opp.dur - m.opp.f - 4); m.step({ right: true }); run(m, 12);
+  assert.equal(m.player.health, 100);
+  assert.equal(m.opp.state, 'recover');
+  assert.ok(m.opp.dur >= 80);
+});
+
+test('Le Notaire: aims at your favourite dodge side and says so', () => {
+  const m = fightingMatch(NOTAIRE);
+  m.opp.memory.lastDodges = ['L', 'L', 'R', 'L'];
+  m.opp.queue = [{ predict: { L: 'articleG', R: 'articleD' }, say: { L: 'gauche', R: 'droite' } }]; m.opp.next(m.events);
+  assert.equal(m.opp.move.id, 'articleG');
+  assert.equal(m.opp.say, 'gauche');
+  assert.ok(!m.opp.move.avoid.includes('dodgeL'), 'dodging left again gets caught');
+  m.opp.memory.lastDodges = ['R', 'R'];
+  m.opp.queue = [{ predict: { L: 'articleG', R: 'articleD' } }]; m.opp.next(m.events);
+  assert.equal(m.opp.move.id, 'articleD');
+});
+
+test('Cóndor: out of reach in the air, only ducking avoids the dive', () => {
+  let m = fightingMatch(AMARU);
+  m.opp.startMove('picado', m.events);
+  run(m, 10);
+  assert.equal(m.opp.vulnerability().guard, 'immune');
+  run(m, m.opp.dur - m.opp.f - 4); m.step({ left: true }); run(m, 8);
+  assert.ok(m.player.health < 100, 'a side dodge fails');
+  m = fightingMatch(AMARU);
+  m.opp.startMove('picado', m.events);
+  run(m, m.opp.dur - 4); m.step({ duck: true }); run(m, 8);
+  assert.equal(m.player.health, 100, 'ducking works');
+  assert.equal(m.opp.state, 'recover');
+});
+
+for (const def of ALL) {
+  test(`a full bot fight against ${def.nickname} ends cleanly`, () => {
+    const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.normal, seed: 11 });
+    for (let i = 0; i < 60 * 60 * 10 && m.phase !== 'over'; i++) { m.step(bot(m, i)); m.drainEvents(); }
+    assert.equal(m.phase, 'over');
+    assert.ok(Number.isFinite(m.opp.health) && Number.isFinite(m.player.health));
+    test.diagnostic?.(`${def.nickname}: ${m.result.winner} by ${m.result.method} in round ${m.result.round}`);
+    console.log(`  [bot] ${def.nickname}: ${m.result.winner} — ${m.result.method}, round ${m.result.round}, ${m.result.seconds}s`);
+  });
+}
+
+test('Hana: out of reach while vanished, back in sight at the end of her wind-up', () => {
+  const m = fightingMatch(HANA);
+  m.opp.startMove('raiG', m.events);
+  run(m, 5);
+  assert.equal(m.opp.vulnerability().guard, 'immune');
+  run(m, Math.ceil(m.opp.dur * 0.6) - m.opp.f + 1);
+  assert.notEqual(m.opp.vulnerability().guard, 'immune');
+  run(m, m.opp.dur - m.opp.f - 6); m.step({ left: true }); run(m, 10);
+  assert.equal(m.player.health, 100, 'dodging after she reappears works');
+});
+
+test('Titan: punches only scratch his armoured wind-up; a Coup de grâce breaks it', () => {
+  let m = fightingMatch(TITAN);
+  m.opp.startMove('grue', m.events);
+  const h = m.opp.health;
+  m.step({ punchL: true }); run(m, 10);
+  assert.ok(m.opp.health < h && h - m.opp.health < 2, 'chip damage only');
+  assert.equal(m.opp.state, 'telegraph', 'he keeps coming');
+  m = fightingMatch(TITAN);
+  m.player.meter = 100;
+  m.opp.startMove('grue', m.events);
+  m.step({ super: true }); const ev = run(m, 14);
+  assert.ok(ev.some((e) => e.type === 'armorBroken'));
+  assert.equal(m.opp.state, 'stunned');
+});
+
+test('Titan: the quake cannot be dodged, only guarded', () => {
+  let m = fightingMatch(TITAN);
+  m.opp.startMove('seisme', m.events);
+  run(m, m.opp.dur - 5); m.step({ left: true }); run(m, 8);
+  assert.ok(m.player.health <= 84, 'a dodge fails');
+  m = fightingMatch(TITAN);
+  m.opp.startMove('seisme', m.events);
+  run(m, m.opp.dur - 8, { down: true }); run(m, 8, { down: true });
+  assert.ok(m.player.health > 95, 'guarding takes a quarter');
+});
+
+test('Vesper: puts the lights out and steals the super meter', () => {
+  const m = fightingMatch(VESPER);
+  m.opp.queue = [{ dark: 300 }]; m.opp.setState('guard', 1);
+  run(m, 3);
+  assert.ok(m.opp.dark > 0);
+  m.player.meter = 250;
+  m.opp.startMove('eclipse', m.events);
+  const ev = run(m, m.opp.dur + 3);
+  assert.ok(ev.some((e) => e.type === 'drain'));
+  assert.equal(m.player.meter, 250 - 100 - TUNING.meter.lossOnHit);
+});
+
+test('Imperia: a punch into her parry stance is answered at once; waiting opens her', () => {
+  let m = fightingMatch(IMPERIA);
+  m.opp.queue = [{ parry: 60, open: 40 }]; m.opp.setState('guard', 1); run(m, 3);
+  assert.equal(m.opp.state, 'parry');
+  m.step({ punchL: true }); const ev = run(m, 8);
+  assert.ok(ev.some((e) => e.type === 'parried'));
+  assert.equal(m.opp.move.id, 'sentence');
+  assert.equal(m.player.state, 'recoil');
+  m = fightingMatch(IMPERIA);
+  m.opp.queue = [{ parry: 30, open: 40 }]; m.opp.setState('guard', 1); run(m, 35);
+  assert.equal(m.opp.state, 'recover');
+  assert.equal(m.opp.vulnerability().open, true);
+});

@@ -1,0 +1,30 @@
+// Builds dist/coup-de-grace.html: the whole game in one file that opens by double-click (no server).
+// It concatenates the ES modules in dependency order and removes import/export keywords.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ORDER = [
+  'core/rng.js', 'core/hit-resolve.js', 'core/player.js', 'core/opponent-ai.js', 'core/match.js',
+  'data/tuning.js', 'data/difficulty.js', 'data/opponents/metronome.js', 'data/opponents/bronze.js', 'data/opponents/argent.js', 'data/opponents/or.js', 'data/opponents/platine.js', 'data/roster.js', 'data/player-look.js',
+  'render/rig.js', 'render/animator.js', 'render/arena.js', 'render/fx.js', 'render/renderer.js',
+  'ui/hud.js', 'ui/screens.js', 'input/input.js', 'audio/sfx.js', 'save/save.js', 'main.js',
+];
+
+const names = new Map();
+let js = '';
+for (const f of ORDER) {
+  let src = await readFile(join(root, 'src', f), 'utf8');
+  src = src.replace(/^import .*?;\s*$/gm, '').replace(/^export /gm, '');
+  for (const m of src.matchAll(/^(?:const|let|class|function) ([A-Za-z_$][\w$]*)/gm)) {
+    if (names.has(m[1])) throw new Error(`Name clash: ${m[1]} in ${f} and ${names.get(m[1])}`);
+    names.set(m[1], f);
+  }
+  js += `\n// ---- ${f} ----\n${src}`;
+}
+const html = (await readFile(join(root, 'index.html'), 'utf8'))
+  .replace('<script type="module" src="src/main.js"></script>', () => `<script>\n(() => {\n'use strict';\n${js}\n})();\n</script>`);
+await mkdir(join(root, 'dist'), { recursive: true });
+await writeFile(join(root, 'dist', 'coup-de-grace.html'), html);
+console.log(`dist/coup-de-grace.html (${Math.round(html.length / 1024)} Kio, ${ORDER.length} modules)`);

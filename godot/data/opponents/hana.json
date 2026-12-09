@@ -1,0 +1,319 @@
+{
+ "id": "hana",
+ "name": "Hana Shiden",
+ "nickname": "Éclair",
+ "origin": "Monts du Tonnerre",
+ "circuit": "platine",
+ "record": "34 V – 2 D",
+ "quote": "Tu as cligné des yeux ?",
+ "bio": "On dit qu’elle s’entraîne pendant les orages, à frapper entre l’éclair et le tonnerre. Quand elle prend son élan, elle disparaît.",
+ "weaknessText": "Elle disparaît pendant son élan : ne bouge pas trop tôt. Attends qu’elle réapparaisse, le halo dit de quel côté. Après un éclair esquivé, elle reste ouverte.",
+ "health": 115,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "guard": {
+  "mode": "random",
+  "period": 40,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.7,
+  "coverFrames": 18,
+  "stunFrames": 80,
+  "riposte": "etincelle"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "etincelle": {
+   "id": "etincelle",
+   "label": "Étincelle",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 12,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 10,
+   "damage": 6,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "zap"
+  },
+  "raiG": {
+   "id": "raiG",
+   "label": "Éclair (gauche)",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 50,
+   "active": 4,
+   "recovery": 60,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "vanish": 0.6,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "raiD": {
+   "id": "raiD",
+   "label": "Éclair (droite)",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 50,
+   "active": 4,
+   "recovery": 60,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "vanish": 0.6,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "tonnerre": {
+   "id": "tonnerre",
+   "label": "Tonnerre",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 54,
+   "active": 4,
+   "recovery": 80,
+   "recoveryOnHit": 18,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "duckPunish": 1.5,
+   "vanish": 0.6,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "averse": {
+   "id": "averse",
+   "label": "Averse",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "zap"
+  }
+ },
+ "phases": [
+  {
+   "name": "Orage lointain",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "raiG"
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "raiD"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "etincelle"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "etincelle"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "averse"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "tonnerre"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 50,
+       "say": "Trop lent."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Foudre",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "raiG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "raiD"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "etincelle"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "tonnerre"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "raiD",
+       "at": 20
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "raiG"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "taunt": 40,
+       "say": "Ici. Non, là."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f1d3b8",
+  "skinShade": "#c6a588",
+  "hair": "#1c1630",
+  "hairStyle": "ponytail",
+  "brows": "arched",
+  "eyes": "#5a3aa8",
+  "shorts": "#5b2ea8",
+  "trim": "#ffd84a",
+  "gloves": "#7d4dff",
+  "gloveTrim": "#ffd84a",
+  "top": "#5b2ea8",
+  "shoulders": 0.9,
+  "height": 1.02,
+  "belly": 0,
+  "neck": 0.85,
+  "headScale": 1.25,
+  "acc": [
+   "headband"
+  ]
+ },
+ "lines": {
+  "intro": "Ne cligne pas des yeux.",
+  "win": "Tu n’as rien vu venir."
+ }
+}

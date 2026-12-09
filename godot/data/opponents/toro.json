@@ -1,0 +1,272 @@
+{
+ "id": "toro",
+ "name": "Idriss Bakkali",
+ "nickname": "Toro",
+ "origin": "Plateau d’Ouarzir",
+ "circuit": "argent",
+ "record": "19 V – 1 D",
+ "quote": "Je ne contourne rien. Je traverse.",
+ "bio": "Ancien porteur de pierres des carrières d’Ouarzir. Il charge tête baissée et ne s’arrête que contre les cordes.",
+ "weaknessText": "Sa Charge traverse la garde : esquive au DERNIER moment, sinon il corrige sa course. Ratée, elle l’envoie dans les cordes, sans défense. Sa garde est toujours haute : le corps est ouvert.",
+ "health": 130,
+ "weakness": {
+  "head": 1,
+  "body": 0.85
+ },
+ "guard": {
+  "mode": "high"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 4,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 24,
+  "stunFrames": 90,
+  "riposte": "coup"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "charge": {
+   "id": "charge",
+   "label": "Charge",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 46,
+   "active": 5,
+   "recovery": 20,
+   "recoveryOnHit": 18,
+   "damage": 24,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "dodgeWindow": 7,
+   "whiffOpen": 110,
+   "whiffSay": "DANS LES CORDES !",
+   "cue": "red",
+   "sound": "stomp"
+  },
+  "corne": {
+   "id": "corne",
+   "label": "Coup de corne",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 50,
+   "recoveryOnHit": 18,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "tock"
+  },
+  "coup": {
+   "id": "coup",
+   "label": "Coup de tête… de gant",
+   "hand": "R",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "sabot": {
+   "id": "sabot",
+   "label": "Sabot",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Arène",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 50
+      },
+      {
+       "move": "coup"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "coup"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "charge"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "sabot"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "corne"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "charge"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Furie",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "charge"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "charge"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "charge",
+       "at": 26
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "charge"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "coup"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "corne"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#a8683f",
+  "skinShade": "#7a4527",
+  "hair": "#121212",
+  "hairStyle": "buzz",
+  "brows": "flat",
+  "eyes": "#1a0e08",
+  "shorts": "#7a1f1f",
+  "trim": "#e8b04a",
+  "gloves": "#7a1f1f",
+  "gloveTrim": "#e8b04a",
+  "shoulders": 1.25,
+  "height": 1.08,
+  "belly": 0.25,
+  "neck": 1.4,
+  "headScale": 1.15,
+  "acc": [
+   "beard",
+   "scar"
+  ]
+ },
+ "lines": {
+  "intro": "Écarte-toi… ou pas.",
+  "win": "Traversé."
+ }
+}

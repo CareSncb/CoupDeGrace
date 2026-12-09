@@ -1,0 +1,283 @@
+{
+ "id": "mirela",
+ "name": "Mirela Saphir",
+ "nickname": "Reflet",
+ "origin": "Port-Corail",
+ "circuit": "argent",
+ "record": "22 V – 3 D",
+ "quote": "Tout ce que tu fais, je le fais mieux.",
+ "bio": "Elle étudie ses adversaires comme un miroir : elle protège ce que tu vises et te renvoie ton propre coup.",
+ "weaknessText": "Elle garde la zone que tu as frappée le plus souvent et imite ton dernier coup. Alterne visage et corps : tu sauras aussi quel coup elle va te renvoyer.",
+ "health": 100,
+ "weakness": {
+  "head": 1,
+  "body": 1
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.75,
+  "coverFrames": 20,
+  "stunFrames": 75,
+  "riposte": "echo"
+ },
+ "getup": {
+  "counts": [
+   4,
+   6,
+   8
+  ],
+  "restore": [
+   0.7,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "echoHaut": {
+   "id": "echoHaut",
+   "label": "Écho haut",
+   "hand": "R",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "glass"
+  },
+  "echoBas": {
+   "id": "echoBas",
+   "label": "Écho bas",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "glass"
+  },
+  "eclat": {
+   "id": "eclat",
+   "label": "Éclat",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 28,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "glass"
+  },
+  "echo": {
+   "id": "echo",
+   "label": "Riposte",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 10,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 10,
+   "damage": 6,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0,
+   "cue": "white",
+   "sound": "glass"
+  }
+ },
+ "phases": [
+  {
+   "name": "Tain",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 24
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "eclat"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "eclat"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Brisure",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.15,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 10
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "eclat"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "eclat",
+       "at": 14
+      },
+      {
+       "wait": 8
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "taunt": 55,
+       "say": "Regarde-toi…"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#8d5a3b",
+  "skinShade": "#64391f",
+  "hair": "#1a1530",
+  "hairStyle": "long",
+  "brows": "arched",
+  "eyes": "#1a1530",
+  "shorts": "#2bc4c4",
+  "trim": "#e9f7ff",
+  "gloves": "#5fd0f0",
+  "gloveTrim": "#ffffff",
+  "top": "#2bc4c4",
+  "shoulders": 0.9,
+  "height": 1.04,
+  "belly": 0,
+  "neck": 0.85,
+  "headScale": 1.25,
+  "acc": [
+   "earrings"
+  ]
+ },
+ "lines": {
+  "intro": "Montre-moi qui tu es.",
+  "win": "Joli reflet."
+ }
+}

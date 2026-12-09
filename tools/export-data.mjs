@@ -1,0 +1,17 @@
+// Exports the game data (tuning, difficulty, circuits and opponents) from the web modules to JSON
+// for the Godot version (godot/data/*.json). Run: node tools/export-data.mjs
+import { writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { TUNING } from '../src/data/tuning.js';
+import { DIFFICULTY, DIFFICULTY_ORDER } from '../src/data/difficulty.js';
+import { CIRCUITS } from '../src/data/roster.js';
+
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'data');
+await mkdir(out, { recursive: true });
+const write = (name, data) => writeFile(join(out, name), JSON.stringify(data, null, 1) + '\n');
+await write('tuning.json', TUNING);
+await write('difficulty.json', { order: DIFFICULTY_ORDER, levels: DIFFICULTY });
+await write('circuits.json', CIRCUITS.map((c) => ({ ...c, opponents: c.opponents.map((o) => o.id) })));
+for (const c of CIRCUITS) for (const o of c.opponents) await write(`opponents/${o.id}.json`, o);
+console.log('godot/data written');
