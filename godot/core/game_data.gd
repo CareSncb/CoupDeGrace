@@ -3,6 +3,9 @@ extends RefCounted
 ## Loads the game data (JSON in res://data, exported from the web version by tools/export-data.mjs).
 
 static var _cache := {}
+## The opponent chosen in the menu for the next fight, and the last one fought (menu cursor).
+static var next_opp := ""
+static var last_opp := ""
 
 
 static func load_json(path: String):

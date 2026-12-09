@@ -5,7 +5,8 @@ extends Node2D
 ##
 ## Keyboard: arrows left/right dodge, down guard, up held aims at the face, Space duck,
 ## X left punch, C right punch, V Coup de grace. Gamepad: d-pad or stick, L1/R1 dodge, Y or L2 duck,
-## X/A punches, B or R2 Coup de grace.
+## X/A punches, B or R2 Coup de grace. Phones: on-screen buttons (render/touch_pad.gd).
+## Escape / Start goes back to the opponent select; so does any press once the fight is over.
 
 const STEP := 1.0 / 60.0
 const OPP_POS := Vector2(960, 690)
@@ -42,6 +43,8 @@ var sheet: Image
 var sheet_n := 0
 var render_frame := 0
 var seen := {}  # event types and states met so far (capture triggers)
+var touch: TouchPad
+var over_t := 0.0  # seconds since the fight ended
 
 
 func _ready() -> void:
@@ -49,6 +52,8 @@ func _ready() -> void:
 		if a == "--demo": demo = true
 		elif a.begins_with("--opp="): opp_id = a.substr(6)
 		elif a.begins_with("--") and a.contains("="): cap[a.substr(2, a.find("=") - 2)] = a.substr(a.find("=") + 1)
+	if GameData.next_opp != "" and not Array(OS.get_cmdline_user_args()).any(func(a): return String(a).begins_with("--opp=")):
+		opp_id = GameData.next_opp
 	if cap.has("seed"): seed(int(cap.seed))
 	var def := GameData.opponent(opp_id)
 	var look: Dictionary = def.look.duplicate(true)
@@ -95,6 +100,10 @@ func _ready() -> void:
 	hud.accent = Color(circ.color)
 	layer.add_child(hud)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
+	touch = TouchPad.new()
+	touch.sink = _axis
+	layer.add_child(touch)
+	if "--touch" in OS.get_cmdline_user_args(): touch.active = true  # to check the layout in captures
 	_update_views(0.0)
 
 
@@ -106,6 +115,12 @@ const PAD := {JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", JOY_
 
 
 func _input(e: InputEvent) -> void:
+	var leave: bool = (e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START)
+	if m.phase == "over" and over_t > 2.0 and not demo and e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventJoypadButton or e is InputEventScreenTouch or e is InputEventMouseButton):
+		leave = true
+	if leave and cap.is_empty():
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+		return
 	var act = null
 	var down := false
 	if e is InputEventKey and not e.echo:
@@ -167,6 +182,9 @@ func _process(delta: float) -> void:
 	var lb := 1.0 if m.phase == "intro" or m.phase == "roundBreak" or m.phase == "over" else 0.0
 	hud.letterbox = move_toward(hud.letterbox, lb, delta * 2.5)
 	_capture()
+	over_t = over_t + delta if m.phase == "over" else 0.0
+	touch.ready_glow = m.player.charges() > 0
+	hud.gauge_at = Vector2(46, 196) if touch.active else Vector2(46, 930)
 	hud.title = "ROUND %d" % m.round if m.phase == "intro" else ("" if m.phase != "over" else ("VICTOIRE !" if m.result.winner == "player" else "DÉFAITE"))
 
 

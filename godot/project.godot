@@ -5,7 +5,8 @@ config_version=5
 
 config/name="Coup de Grâce"
 config/description="Jeu de boxe arcade original"
-run/main_scene="res://scenes/fight.tscn"
+run/main_scene="res://scenes/menu.tscn"
+config/icon="res://icon.png"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [display]
@@ -18,5 +19,11 @@ window/handheld/orientation=0
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
+
 renderer/rendering_method="mobile"
 anti_aliasing/quality/msaa_2d=2
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false

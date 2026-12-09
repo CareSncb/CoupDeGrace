@@ -3,3 +3,5 @@ node_modules/
 www/
 godot/.godot/
 production/session-logs/
+godot/.export_templates/
+build/

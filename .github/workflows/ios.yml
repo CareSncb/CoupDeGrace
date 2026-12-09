@@ -1,0 +1,93 @@
+name: Build iOS IPA
+
+# Exports the Godot version for iOS on a GitHub Mac, compiles it without signing,
+# and publishes the IPA as the "ipa-latest" release (sign it before installing, e.g. with Sideloadly).
+
+on:
+  push:
+    branches: [master]
+    paths: ["godot/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot and its export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-ios
+
+      - name: Download Godot and the iOS template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSL -o godot.zip "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q godot.zip && rm godot.zip
+          curl -sSL -o templates.tpz "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          T="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$T"
+          unzip -q -j templates.tpz templates/ios.zip templates/version.txt -d "$T"
+          rm templates.tpz
+          ls -l "$T"
+
+      - name: Export the Xcode project
+        run: |
+          GODOT=~/godot/Godot.app/Contents/MacOS/Godot
+          mkdir -p build/ios
+          $GODOT --headless --path godot --import || true
+          $GODOT --headless --path godot --export-release "iOS" ../build/ios/CoupDeGrace.ipa
+          ls build/ios
+
+      - name: Compile without signing
+        run: |
+          PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
+          SCHEME=$(basename "$PROJ" .xcodeproj)
+          xcodebuild archive \
+            -project "$PROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/CoupDeGrace.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package the IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/CoupDeGrace.xcarchive/Products/Applications/*.app Payload/
+          zip -qry CoupDeGrace-unsigned.ipa Payload
+          ls -lh CoupDeGrace-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoupDeGrace-unsigned-ipa
+          path: CoupDeGrace-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish the IPA as a direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ipa-latest >/dev/null 2>&1 || \
+            gh release create ipa-latest --target "$GITHUB_SHA" --prerelease \
+              --title "Coup de Grace - derniere compilation iOS" \
+              --notes "IPA non signe. A signer avant installation sur iPhone (par exemple avec Sideloadly)."
+          gh release upload ipa-latest CoupDeGrace-unsigned.ipa --clobber

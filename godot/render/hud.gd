@@ -28,6 +28,7 @@ var time := 0.0
 var bars := {}              # side -> damage trail, hold, flash, shake, heal glow
 var gauge := {"last": 0.0, "gain": 0.0, "loss": 0.0}
 var weak_flash := 0.0
+var gauge_at := Vector2(46, 930)  # moved up when the touch buttons take the bottom corners
 var _font: Font
 var _bold: FontVariation
 var _portraits := {}        # side -> Part (cached face, repainted when the expression changes)
@@ -284,7 +285,7 @@ func _gauge() -> void:
 	var per: float = m.t.meter.perCharge
 	var levels: Array = m.t.super.levels
 	var ch := p.charges()
-	var origin: Vector2 = Vector2(46, 930) + Vector2(sin(time * 80.0), 0) * float(gauge.loss) * 6.0
+	var origin: Vector2 = gauge_at + Vector2(sin(time * 80.0), 0) * float(gauge.loss) * 6.0
 	# backing plate
 	var plate := _slant(Rect2(origin, Vector2(500, 124)), 24)
 	_vgrad(plate, Color(0.1, 0.06, 0.14, 0.88), Color(0.03, 0.01, 0.05, 0.88))
