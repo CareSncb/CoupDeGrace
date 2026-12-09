@@ -138,19 +138,28 @@ func resolve_punch(pu: Dictionary) -> void:
 	if counter: counter_mult = float(o.move.get("counterMult", T.counter.mult)) if o.move != null else float(T.counter.mult)
 	var armor: bool = v.get("armor", false)
 	var armor_mult: float = float(T.armor.chipMult) if armor and not pu.super else 1.0  # an armoured wind-up only takes a scratch
-	var dmg: float = base * r.mult * counter_mult * armor_mult * (float(T.counter.riposteMult) if riposte else 1.0) * zone * float(diff.playerDamage)
+	var ws: Dictionary = def.get("weakSpot", {})
+	var weak: bool = not ws.is_empty() and HitResolve.is_weak_spot(ws, pu, o, counter, v)
+	var dmg: float = base * r.mult * counter_mult * (1.0 if weak else armor_mult) * (float(T.counter.riposteMult) if riposte else 1.0) * zone * (float(T.weakSpot.mult) if weak else 1.0) * float(diff.playerDamage)
 	o.health -= dmg; p.landed = true
 	if not pu.super: p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
+	if weak: p.add_meter(T.weakSpot.meter)
 	s.landed += 1; s.damageDealt += dmg; s.combo += 1; s.maxCombo = maxi(s.maxCombo, s.combo)
 	if counter: s.counters += 1
 	if riposte: s.ripostes += 1
 	ev.append({"type": "hit", "by": "player", "dmg": dmg, "counter": counter, "riposte": riposte,
 		"armor": armor and not pu.super, "super": pu.super, "level": pu.get("level"), "blow": pu.get("blow"),
-		"high": pu.high, "hand": pu.hand, "combo": s.combo})
-	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter else T.hitstop.hit))
+		"high": pu.high, "hand": pu.hand, "combo": s.combo, "weak": weak})
+	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter or weak else T.hitstop.hit))
 	if o.health <= 0:
 		o.health = 0.0
 		knockdown("opp")
+		return
+	if weak:
+		# the third exploit floors him at once; he gets up with no more health than he had
+		var ratio: float = o.health / float(def.health)
+		if o.exploit_weak_spot(ws, T.weakSpot, ev):
+			knockdown("opp"); down.restore = minf(float(down.restore), ratio)
 		return
 	if armor:
 		if pu.super: o.armor_break(ev)  # only a Coup de grace stops him
@@ -173,7 +182,7 @@ func resolve_attack(m: Dictionary) -> void:
 		var perfect: bool = defense != "duck" and p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin
 		if perfect: p.riposte = int(T.counter.riposteFrames)
 		if m.get("whiffOpen", 0):
-			o.recover_frames = int(m.whiffOpen); ev.append({"type": "crash", "say": m.get("whiffSay")})
+			o.recover_frames = int(m.whiffOpen); o.crashed = true; ev.append({"type": "crash", "say": m.get("whiffSay")})
 		p.add_meter(T.meter.onPerfectDodge if perfect else T.meter.onDodge)
 		if perfect:
 			o.recover_frames += int(T.counter.perfectDodgeOpening); s.perfectDodges += 1

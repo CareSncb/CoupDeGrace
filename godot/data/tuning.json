@@ -75,6 +75,13 @@
    }
   ]
  },
+ "weakSpot": {
+  "mult": 1.5,
+  "meter": 40,
+  "dazeFrames": 110,
+  "extraHits": 4,
+  "knockdownAt": 3
+ },
  "counter": {
   "mult": 2,
   "stunFrames": 80,

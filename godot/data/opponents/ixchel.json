@@ -15,6 +15,14 @@
   "head": 1.1,
   "body": 1.1
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "remate"
+  ],
+  "zone": "head",
+  "label": "CONTRE-PIED"
+ },
  "guard": {
   "mode": "alternate",
   "period": 30,

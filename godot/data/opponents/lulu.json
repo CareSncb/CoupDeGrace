@@ -13,6 +13,14 @@
   "head": 1.1,
   "body": 1.1
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "lancer"
+  ],
+  "zone": "head",
+  "label": "PRISE AU VOL"
+ },
  "guard": {
   "mode": "alternate",
   "period": 50,

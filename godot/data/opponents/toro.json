@@ -13,6 +13,11 @@
   "head": 1,
   "body": 0.85
  },
+ "weakSpot": {
+  "on": "crash",
+  "zone": "body",
+  "label": "DANS LES CORDES"
+ },
  "guard": {
   "mode": "high"
  },

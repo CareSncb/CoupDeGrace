@@ -14,6 +14,8 @@ export class Opponent {
   constructor(def, rng, diff) {
     this.def = def; this.rng = rng; this.diff = diff;
     this.health = def.health; this.knockdowns = 0;
+    this.weakHits = 0; // weak-spot exploits since his last weak-spot knockdown
+    this.crashed = false; // in the opening after a missed charge
     this.clock = 0; this.phase = 0;
     /** Player habits, for adaptive opponents (phase 5). */
     this.memory = { dodgeL: 0, dodgeR: 0, duck: 0, block: 0, lastZones: [], lastDodges: [], guardFrames: 0 };
@@ -184,7 +186,7 @@ export class Opponent {
         if (this.healing) this.health = Math.min(this.def.health, this.health + this.healing);
         if (this.f >= this.dur) { this.hitsInRow = 0; this.healing = 0; this.setState('guard', 8); }
         break;
-      case 'recover': if (this.f >= this.dur) { this.hitsInRow = 0; this.setState('guard', 8); } break;
+      case 'recover': if (this.f >= this.dur) { this.hitsInRow = 0; this.crashed = false; this.setState('guard', 8); } break;
       case 'parry': if (this.f >= this.dur) { this.say = null; this.setState('recover', this.parryOpen); events.push({ type: 'parryEnd' }); } break;
       case 'hit':
         if (this.f >= this.dur) {
@@ -218,7 +220,7 @@ export class Opponent {
       }
       return;
     }
-    this.queue = []; this.say = null;
+    this.queue = []; this.say = null; this.crashed = false;
     if (this.state === 'taunt' && this.healing) {
       // interrupted while recovering strength: long opening
       this.healing = 0; this.hitsInRow = 1;
@@ -239,6 +241,20 @@ export class Opponent {
     this.setState('hit', R.hitstun);
   }
 
+  /**
+   * His weak spot was hit: dazed for a long flurry, or floored on the knockdownAt-th time.
+   * @returns {boolean} true when he must go down now
+   */
+  exploitWeakSpot(ws, W, events) {
+    this.weakHits++; this.queue = []; this.say = null; this.healing = 0; this.crashed = false;
+    const down = this.weakHits >= W.knockdownAt;
+    events.push({ type: 'weakSpot', label: ws.label, n: this.weakHits, of: W.knockdownAt, down });
+    if (down) { this.weakHits = 0; return true; }
+    this.hitsInRow = 1 - W.extraHits; // dazed: more hits land before he covers up
+    this.setState('stunned', W.dazeFrames);
+    return false;
+  }
+
   /** A punch met the parry stance: he turns it aside and answers at once. */
   parried(events) {
     this.queue = [];
@@ -254,7 +270,7 @@ export class Opponent {
     events.push({ type: 'armorBroken' });
   }
 
-  knockDown() { this.dark = 0; this.knockdowns++; this.queue = []; this.move = null; this.say = null; this.setState('down'); }
+  knockDown() { this.crashed = false; this.dark = 0; this.knockdowns++; this.queue = []; this.move = null; this.say = null; this.setState('down'); }
 
   getUp(healthRatio) {
     this.health = this.def.health * healthRatio; this.hitsInRow = 0;

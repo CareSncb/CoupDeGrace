@@ -22,6 +22,7 @@ export const METRONOME = {
   weaknessText: 'Corps fragile. Ouvert après sa mesure de trois. Frappé pendant son appel, il perd le tempo.',
   health: 100,
   weakness: { head: 1.0, body: 1.25 },
+  weakSpot: { on: 'counter', moves: ['tac'], zone: 'body', label: 'CONTRETEMPS' },
   guard: { mode: 'alternate', period: 40, first: 'high', second: 'low' },
   react: { hitstun: 14, maxCombo: 3, stunBonusHits: 3, counterOnBlock: 0.55, coverFrames: 22, stunFrames: 80, riposte: 'riposte' },
   getup: { counts: [4, 6, 8], restore: [0.7, 0.45, 0.25] },

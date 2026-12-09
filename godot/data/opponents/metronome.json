@@ -13,6 +13,14 @@
   "head": 1,
   "body": 1.25
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "tac"
+  ],
+  "zone": "body",
+  "label": "CONTRETEMPS"
+ },
  "guard": {
   "mode": "alternate",
   "period": 40,

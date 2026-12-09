@@ -20,6 +20,8 @@ var memory := {"dodgeL": 0, "dodgeR": 0, "duck": 0, "block": 0, "lastZones": [],
 var random_guard := ""
 var random_guard_idx := -1
 var healing := 0.0
+var weak_hits := 0      # weak-spot exploits since his last weak-spot knockdown
+var crashed := false    # in the opening after a missed charge
 
 var queue: Array = []
 var move = null  # Dictionary or null
@@ -228,7 +230,7 @@ func tick(events: Array):
 				hits_in_row = 0; healing = 0.0; set_state("guard", 8)
 		"recover":
 			if f >= dur:
-				hits_in_row = 0; set_state("guard", 8)
+				hits_in_row = 0; crashed = false; set_state("guard", 8)
 		"parry":
 			if f >= dur:
 				say = null; set_state("recover", parry_open); events.append({"type": "parryEnd"})
@@ -262,7 +264,7 @@ func on_punched(result: String, events: Array) -> void:
 			set_state("block", 10)
 			pending_riposte = rng.next() < r.counterOnBlock
 		return
-	queue = []; say = null
+	queue = []; say = null; crashed = false
 	if state == "taunt" and healing:
 		# interrupted while recovering strength: long opening
 		healing = 0.0; hits_in_row = 1
@@ -282,6 +284,20 @@ func on_punched(result: String, events: Array) -> void:
 	set_state("hit", int(r.hitstun))
 
 
+## His weak spot was hit: dazed for a long flurry, or floored on the knockdownAt-th time.
+## Returns true when he must go down now.
+func exploit_weak_spot(ws: Dictionary, w: Dictionary, events: Array) -> bool:
+	weak_hits += 1; queue = []; say = null; healing = 0.0; crashed = false
+	var down: bool = weak_hits >= int(w.knockdownAt)
+	events.append({"type": "weakSpot", "label": ws.label, "n": weak_hits, "of": int(w.knockdownAt), "down": down})
+	if down:
+		weak_hits = 0
+		return true
+	hits_in_row = 1 - int(w.extraHits)  # dazed: more hits land before he covers up
+	set_state("stunned", int(w.dazeFrames))
+	return false
+
+
 ## A punch met the parry stance: turned aside and answered at once.
 func parried(events: Array) -> void:
 	queue = []
@@ -298,7 +314,7 @@ func armor_break(events: Array) -> void:
 
 
 func knock_down() -> void:
-	dark = 0; knockdowns += 1; queue = []; move = null; say = null; set_state("down")
+	crashed = false; dark = 0; knockdowns += 1; queue = []; move = null; say = null; set_state("down")
 
 
 func get_up(health_ratio: float) -> void:

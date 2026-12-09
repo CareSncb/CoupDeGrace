@@ -1,7 +1,7 @@
 import { Rng } from './rng.js';
 import { Player } from './player.js';
 import { Opponent } from './opponent-ai.js';
-import { resolveAttackOnPlayer, resolvePunchOnOpponent } from './hit-resolve.js';
+import { resolveAttackOnPlayer, resolvePunchOnOpponent, isWeakSpot } from './hit-resolve.js';
 
 /**
  * One fight: clock, damage, meter, knockdowns, rounds, decision and statistics.
@@ -110,15 +110,24 @@ export class Match {
     if (riposte) p.riposte = 0;
     const counterMult = counter ? (o.move?.counterMult ?? T.counter.mult) : 1;
     const armorMult = v.armor && !pu.super ? T.armor.chipMult : 1; // an armoured wind-up only takes a scratch
-    const dmg = base * r.mult * counterMult * armorMult * (riposte ? T.counter.riposteMult : 1) * zone * this.diff.playerDamage;
+    const ws = this.def.weakSpot;
+    const weak = ws ? isWeakSpot(ws, pu, o, counter, v) : false;
+    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
     o.health -= dmg; p.landed = true;
     if (!pu.super) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
+    if (weak) p.addMeter(T.weakSpot.meter);
     s.landed++; s.damageDealt += dmg; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
     if (counter) s.counters++;
     if (riposte) s.ripostes++;
-    ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo });
-    this.freeze = pu.super ? T.hitstop.super : counter ? T.hitstop.counter : T.hitstop.hit;
+    ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak });
+    this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
     if (o.health <= 0) { o.health = 0; this.knockdown('opp'); return; }
+    if (weak) {
+      // the third exploit floors him at once; he gets up with no more health than he had
+      const ratio = o.health / this.def.health;
+      if (o.exploitWeakSpot(ws, T.weakSpot, ev)) { this.knockdown('opp'); this.down.restore = Math.min(this.down.restore, ratio); }
+      return;
+    }
     if (v.armor) { if (pu.super) o.armorBreak(ev); return; } // only a Coup de grâce stops him
     o.onPunched(counter ? 'counter' : 'hit', ev);
   }
@@ -134,7 +143,7 @@ export class Match {
     if (r.result === 'avoided') {
       const perfect = defense !== 'duck' && p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin;
       if (perfect) p.riposte = T.counter.riposteFrames;
-      if (m.whiffOpen) { o.recoverFrames = m.whiffOpen; ev.push({ type: 'crash', say: m.whiffSay }); }
+      if (m.whiffOpen) { o.recoverFrames = m.whiffOpen; o.crashed = true; ev.push({ type: 'crash', say: m.whiffSay }); }
       p.addMeter(perfect ? T.meter.onPerfectDodge : T.meter.onDodge);
       if (perfect) { o.recoverFrames += T.counter.perfectDodgeOpening; s.perfectDodges++; }
       s.dodges++;

@@ -13,6 +13,14 @@
   "head": 1,
   "body": 1.15
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "decharge"
+  ],
+  "zone": "any",
+  "label": "COURT-CIRCUIT"
+ },
  "guard": {
   "mode": "alternate",
   "period": 45,

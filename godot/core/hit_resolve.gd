@@ -33,3 +33,17 @@ static func punch_on_opponent(punch: Dictionary, v: Dictionary) -> Dictionary:
 	if v.get("stunned", false):
 		return {"result": "hit", "mult": 1.25}
 	return {"result": "hit", "mult": 1.0}
+
+
+## Whether a landed punch exploits the opponent's weak spot (see src/core/hit-resolve.js).
+## on: "counter" (a counter during one of ws.moves), "taunt", "heal" (a taunt that heals),
+## "crash" (the opening after a missed charge) or "armor" (a Coup de grace into an armoured wind-up).
+static func is_weak_spot(ws: Dictionary, punch: Dictionary, o: OpponentAI, counter: bool, v: Dictionary) -> bool:
+	if ws.zone != "any" and (ws.zone == "head") != bool(punch.high): return false
+	match String(ws.on):
+		"counter": return counter and not punch.super and o.move != null and (ws.moves as Array).has(o.move.id)
+		"taunt": return o.state == "taunt" and not punch.super
+		"heal": return o.state == "taunt" and o.healing > 0 and not punch.super
+		"crash": return o.state == "recover" and o.crashed and not punch.super
+		"armor": return v.get("armor", false) and punch.super
+	return false

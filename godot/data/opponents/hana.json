@@ -13,6 +13,14 @@
   "head": 1.1,
   "body": 1
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "averse"
+  ],
+  "zone": "head",
+  "label": "FOUDRE RENVOYÉE"
+ },
  "guard": {
   "mode": "random",
   "period": 40,

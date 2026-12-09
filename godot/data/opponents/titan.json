@@ -13,6 +13,11 @@
   "head": 1,
   "body": 0.9
  },
+ "weakSpot": {
+  "on": "armor",
+  "zone": "any",
+  "label": "BLINDAGE FENDU"
+ },
  "guard": {
   "mode": "alternate",
   "period": 70,

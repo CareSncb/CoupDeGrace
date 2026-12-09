@@ -13,6 +13,14 @@
   "head": 1.1,
   "body": 1.1
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "minuit"
+  ],
+  "zone": "head",
+  "label": "LEVER DU JOUR"
+ },
  "guard": {
   "mode": "alternate",
   "period": 55,

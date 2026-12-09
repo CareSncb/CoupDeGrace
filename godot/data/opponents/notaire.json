@@ -13,6 +13,14 @@
   "head": 1,
   "body": 1.2
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "tampon"
+  ],
+  "zone": "head",
+  "label": "VICE DE FORME"
+ },
  "guard": {
   "mode": "alternate",
   "period": 60,

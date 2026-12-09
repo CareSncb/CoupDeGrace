@@ -90,7 +90,7 @@ test('Brioche: hitting him during his snack stuns him; leaving him heals him', (
   m.opp.health = 60; m.opp.queue = [{ taunt: 120, heal: 14, say: 'x' }]; m.opp.next(m.events);
   run(m, 20); m.step({ punchL: true, up: true });
   const ev = run(m, 8);
-  assert.ok(ev.some((e) => e.type === 'healBroken'));
+  assert.ok(ev.some((e) => e.type === 'weakSpot'), 'his snack is his weak spot');
   assert.equal(m.opp.state, 'stunned');
 });
 
@@ -117,7 +117,8 @@ test('Doc Volt: countering the charged Décharge deals the big multiplier', () =
   const ev = run(m, 8);
   const hit = ev.find((e) => e.type === 'hit' && e.counter);
   assert.ok(hit, 'counter');
-  assert.ok(Math.abs(hit.dmg - TUNING.punch.dmgHead * 3.5) < 1e-9);
+  assert.ok(hit.weak, 'the Décharge is his weak spot');
+  assert.ok(Math.abs(hit.dmg - TUNING.punch.dmgHead * 3.5 * TUNING.weakSpot.mult) < 1e-9);
 });
 
 test('Mirela: guards where you aimed and throws your punch back', () => {
@@ -272,8 +273,28 @@ test('Titan: punches only scratch his armoured wind-up; a Coup de grâce breaks 
   m.player.meter = 100;
   m.opp.startMove('grue', m.events);
   m.step({ super: true }); const ev = run(m, 14);
-  assert.ok(ev.some((e) => e.type === 'armorBroken'));
+  assert.ok(ev.some((e) => e.type === 'weakSpot'), 'breaking the armour is his weak spot');
   assert.equal(m.opp.state, 'stunned');
+});
+
+test('Toro: the opening after a missed Charge is his weak spot, the body only', () => {
+  for (const [up, weak] of [[false, true], [true, false]]) {
+    const m = fightingMatch(TORO);
+    m.opp.startMove('charge', m.events);
+    run(m, m.opp.dur - 3); m.step({ left: true }); run(m, 12);
+    assert.ok(m.opp.crashed, 'crashed into the ropes');
+    m.step({ punchL: true, up }); const ev = run(m, 8);
+    assert.equal(ev.some((e) => e.type === 'weakSpot'), weak);
+  }
+});
+
+test('every opponent has a weak spot that names real moves', () => {
+  for (const c of CIRCUITS) for (const o of c.opponents) {
+    const ws = o.weakSpot;
+    assert.ok(ws && ws.label && ['counter', 'taunt', 'heal', 'crash', 'armor'].includes(ws.on), o.id);
+    assert.ok(['head', 'body', 'any'].includes(ws.zone), o.id);
+    for (const id of ws.moves ?? []) assert.ok(o.moves[id]?.counterWindow > 0, `${o.id} ${id}`);
+  }
 });
 
 test('Titan: the quake cannot be dodged, only guarded', () => {

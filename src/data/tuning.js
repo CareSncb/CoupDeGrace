@@ -22,6 +22,9 @@ export const TUNING = {
     levels: [{ hits: 1, mult: 1, guardBreak: false, name: 'COUP DE GRÂCE' }, { hits: 2, mult: 1.8, guardBreak: true, name: 'DOUBLE GRÂCE' }, { hits: 4, mult: 3, guardBreak: true, name: 'TEMPÊTE DE GRÂCE' }],
   },
   /** riposte: after a perfect dodge, the next punch within riposteFrames hits harder. */
+  // weak spot: the opponent's one fatal flaw. Each exploit dazes him (a long flurry window);
+  // the knockdownAt-th sends him to the floor at once.
+  weakSpot: { mult: 1.5, meter: 40, dazeFrames: 110, extraHits: 4, knockdownAt: 3 },
   counter: { mult: 2, stunFrames: 80, perfectDodgeOpening: 14, riposteFrames: 45, riposteMult: 1.6 },
   /** Armoured wind-ups (Titan): ordinary punches deal chipMult of their damage and do not stop him. */
   armor: { chipMult: 0.3 },

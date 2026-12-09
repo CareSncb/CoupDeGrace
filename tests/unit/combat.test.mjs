@@ -62,11 +62,46 @@ test('a punch into the guard recoils the player; mashing into the guard leaves t
 test('hitting the hook early in its wind-up is a counter that stuns him', () => {
   const m = fightingMatch();
   oppAttack(m, 'tac');
-  press(m, { punchL: true }); // impact 4 frames later, inside the 45 % counter window
+  press(m, { punchL: true, up: true }); // a face counter, inside the 45 % window (his weak spot is the body)
   const ev = run(m, 8);
-  assert.ok(ev.some((e) => e.type === 'hit' && e.counter), 'counter registered');
+  assert.ok(ev.some((e) => e.type === 'hit' && e.counter && !e.weak), 'counter registered');
   assert.equal(m.opp.state, 'stunned');
   assert.equal(m.player.meter, TUNING.meter.onCounter);
+});
+
+test('weak spot: a body counter on his hook dazes him and fills the gauge', () => {
+  const m = fightingMatch();
+  oppAttack(m, 'tac');
+  press(m, { punchL: true }); // body: Métronome's weak spot
+  const ev = run(m, 8);
+  const w = ev.find((e) => e.type === 'weakSpot');
+  assert.ok(w && w.n === 1 && !w.down, 'weak spot registered');
+  assert.equal(m.opp.state, 'stunned');
+  assert.equal(m.opp.dur, TUNING.weakSpot.dazeFrames);
+  assert.equal(m.player.meter, TUNING.meter.onCounter + TUNING.weakSpot.meter);
+  // dazed: a longer flurry lands before he covers up
+  let landed = 0;
+  for (let i = 0; i < 12 && m.opp.state === 'stunned'; i++) {
+    press(m, { punchL: i % 2 === 0, punchR: i % 2 === 1, up: true });
+    landed += run(m, 16).filter((e) => e.type === 'hit' && e.by === 'player').length;
+  }
+  assert.ok(landed > METRONOME.react.maxCombo + METRONOME.react.stunBonusHits, `flurry of ${landed}`);
+});
+
+test('weak spot: the third exploit floors him at once', () => {
+  const m = fightingMatch();
+  let down = null;
+  for (let k = 0; k < 3; k++) {
+    run(m, 30); m.opp.setState('guard', 100000);
+    oppAttack(m, 'tac');
+    press(m, { punchL: true });
+    const ev = run(m, 8);
+    down = ev.find((e) => e.type === 'weakSpot');
+    assert.equal(down.n, k + 1);
+  }
+  assert.ok(down.down);
+  assert.equal(m.phase, 'count');
+  assert.ok(m.down.restore <= m.opp.health / m.def.health + 1e-9, 'gets up with no more health than he had');
 });
 
 test('hitting late in the wind-up meets his committed arm (blocked)', () => {

@@ -13,6 +13,11 @@
   "head": 1.15,
   "body": 1
  },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "PIED EN L’AIR"
+ },
  "guard": {
   "mode": "random",
   "period": 32,

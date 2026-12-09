@@ -13,6 +13,14 @@
   "head": 1,
   "body": 1
  },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "eclat"
+  ],
+  "zone": "body",
+  "label": "MIROIR BRISÉ"
+ },
  "guard": {
   "mode": "adaptive",
   "first": "high"

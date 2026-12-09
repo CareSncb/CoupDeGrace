@@ -90,6 +90,9 @@ func _ready() -> void:
 	layer.add_child(flash_rect)
 	hud = Hud.new()
 	hud.m = m
+	hud.opp_view = opp_view
+	hud.pl_view = pl_view
+	hud.accent = Color(circ.color)
 	layer.add_child(hud)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
 	_update_views(0.0)
@@ -189,6 +192,28 @@ func _update_views(dt: float) -> void:
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
 	pl_view.pose = pp
+	# the weak-spot tell: a twinkle where it must be hit, while it is open
+	var open := _weak_open()
+	fx.tell = move_toward(fx.tell, 1.0 if open else 0.0, (dt if dt > 0.0 else 1.0 / 60.0) * (12.0 if open else 5.0))
+	var ws: Dictionary = m.opp.def.get("weakSpot", {})
+	if not ws.is_empty():
+		var body: bool = ws.zone == "body"
+		fx.tell_pos = (OPP_POS + Vector2(30, -120 * OPP_SCALE)) if body else (_opp_head_screen() + Vector2(46, -40))
+
+
+## Whether the opponent's weak spot can be hit right now (mirrors HitResolve.is_weak_spot).
+func _weak_open() -> bool:
+	var o := m.opp
+	var ws: Dictionary = o.def.get("weakSpot", {})
+	if ws.is_empty() or m.phase != "fight": return false
+	match String(ws.on):
+		"counter":
+			return o.state == "telegraph" and o.move != null and (ws.moves as Array).has(o.move.id) and o.f < o.dur * float(o.move.get("counterWindow", 0)) and not o.vanished()
+		"taunt": return o.state == "taunt"
+		"heal": return o.state == "taunt" and o.healing > 0
+		"crash": return o.state == "recover" and o.crashed
+		"armor": return o.state == "telegraph" and o.move != null and o.move.get("armored", false) and m.player.charges() > 0
+	return false
 
 
 ## A stand-in opponent state for end-of-fight poses that the core does not model.
@@ -240,7 +265,7 @@ func _events(evs: Array) -> void:
 					if e.super:
 						kind = "critical"
 						trauma = 0.9; zoom_kick = 0.08
-						flash_rect.color.a = 0.6
+						flash_rect.color = Color(1, 1, 1, 0.6)
 						ring.hype = 1.0
 						hud.popup("COUP DE GRÂCE !", Color("#ffd23a"), Vector2(960, 330), true)
 					elif e.counter:
@@ -290,6 +315,16 @@ func _events(evs: Array) -> void:
 					dilate_t = 0.18
 			"stunned":
 				hud.popup("SONNÉ !", Color("#ffb02e"), Vector2(960, 330), true)
+			"weakSpot":
+				# the opponent's flaw: a big moment, slowed down, the crowd on its feet
+				hud.popup("POINT FAIBLE !", Color("#ffd84a"), Vector2(960, 300), true)
+				hud.popup(String(e.label), Color.WHITE, Vector2(960, 380))
+				hud.weak_flash = 1.0
+				fx.add("critical", _opp_head_screen() + Vector2(0, 40), 1.0)
+				trauma = 0.85; zoom_kick = 0.1; dilate_t = 0.45
+				flash_rect.color = Color(1, 0.95, 0.7, 0.55)
+				ring.hype = 1.0
+				anim_o.impulse("headRot", 9.0)
 			"parried":
 				hud.popup("PARÉ !", Color("#ffd84a"), Vector2(960, 330), true)
 				trauma = 0.3
@@ -299,7 +334,7 @@ func _events(evs: Array) -> void:
 			"knockdown":
 				trauma = 1.0
 				ring.hype = 1.0
-				flash_rect.color.a = 0.5
+				flash_rect.color = Color(1, 1, 1, 0.5)
 				hud.popup("K.-O. !" if e.tko else "AU TAPIS !", Color("#ff5a4a"), Vector2(960, 400), true)
 				referee.enter()
 			"bell":

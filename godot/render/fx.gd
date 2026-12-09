@@ -10,6 +10,10 @@ extends Node2D
 ##   hurt     red star on the player's side when he is hit
 
 var items: Array = []
+## The weak-spot tell: a twinkle on the opponent while his weak spot is open (pos, 0..1).
+var tell_pos := Vector2.ZERO
+var tell := 0.0
+var _time := 0.0
 
 
 func add(kind: String, pos: Vector2, dir: float = 1.0) -> void:
@@ -18,6 +22,7 @@ func add(kind: String, pos: Vector2, dir: float = 1.0) -> void:
 
 
 func _process(dt: float) -> void:
+	_time += dt
 	for it in items: it.t += dt
 	items = items.filter(func(it): return it.t < it.life)
 	queue_redraw()
@@ -39,6 +44,7 @@ static func star(c: Vector2, r_out: float, r_in: float, n: int, rot: float) -> P
 
 
 func _draw() -> void:
+	_draw_tell()
 	const INK := Color(0.1, 0.05, 0.09)
 	for it in items:
 		var u: float = it.t / it.life
@@ -93,3 +99,15 @@ func _lines(c: Vector2, n: int, r0: float, r1: float, u: float, col: Color, w: f
 		var a_out := r0 + (r1 - r0) * minf(1.0, u * 1.6)
 		if a_out > a_in:
 			draw_line(c + Vector2(cos(a), sin(a)) * a_in, c + Vector2(cos(a), sin(a)) * a_out, col, w * (1.0 - u), true)
+
+
+## A four-point twinkle with a soft halo: the opponent's weak spot is open right now.
+func _draw_tell() -> void:
+	if tell <= 0.01: return
+	var k := tell * (0.75 + 0.25 * sin(_time * 22.0))
+	var c := tell_pos
+	draw_circle(c, 70 * k, Color(1, 0.95, 0.6, 0.16 * tell), true, -1.0, true)
+	draw_circle(c, 40 * k, Color(1, 0.95, 0.7, 0.22 * tell), true, -1.0, true)
+	draw_colored_polygon(Fx.star(c, 64 * k, 9 * k, 4, _time * 1.5), Color(1, 0.92, 0.5, 0.8 * tell))
+	draw_colored_polygon(Fx.star(c, 36 * k, 6 * k, 4, _time * 1.5 + PI / 4), Color(1, 1, 1, 0.9 * tell))
+	draw_circle(c, 8 * k, Color(1, 1, 1, tell), true, -1.0, true)
