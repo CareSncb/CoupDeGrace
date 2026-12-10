@@ -110,6 +110,81 @@
    "counterWindow": 0.5,
    "cue": "white",
    "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Boule de neige",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowball",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Boule de neige",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowball",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Boule de neige",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowball",
+    "flight": 28,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -190,6 +265,23 @@
       },
       {
        "move": "grain"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -277,6 +369,23 @@
       {
        "taunt": 45,
        "say": "Hop !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

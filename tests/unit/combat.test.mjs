@@ -48,15 +48,12 @@ test('the hook cannot be blocked, the jab can', () => {
   assert.equal(m.stats.taken, 0);
 });
 
-test('a punch into the guard recoils the player; mashing into the guard leaves the player winded', () => {
+test('a punch into the guard recoils the player', () => {
   const m = fightingMatch();
   m.opp.def = { ...m.opp.def, guard: { mode: 'all' }, react: { ...m.opp.def.react, counterOnBlock: 0 } };
   press(m, { punchL: true });
   run(m, 6);
   assert.equal(m.player.state, 'recoil');
-  for (let i = 0; i < 12; i++) { press(m, { punchR: true }); run(m, 30); m.opp.setState('guard', 100000); }
-  assert.ok(m.player.winded > 0 || m.stats.blocked >= 10, 'stamina ran out');
-  assert.ok(m.player.stamina < 30);
 });
 
 test('hitting the hook early in its wind-up is a counter that stuns him', () => {

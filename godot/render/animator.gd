@@ -246,6 +246,13 @@ const STRIKES := {
 		"contact": {"Lx": 14.0, "Ly": 0.0, "Lz": 2.2, "Ox": -14.0, "Oy": 0.0, "Oz": 2.2, "crouch": 30.0, "y": 30.0, "squash": 0.85},
 		"follow": {"Lx": 10.0, "Ly": 10.0, "Lz": 2.2, "Ox": -10.0, "Oy": 10.0, "Oz": 2.2},
 		"sag": {"Lx": 90.0, "Ly": -110.0, "Lz": 1.2, "Ox": -90.0, "Oy": -110.0, "Oz": 1.2, "crouch": 40.0, "y": 20.0}},
+	# a thrown object (src/data/throws.js): arm cocked behind the shoulder, then flung at the camera;
+	# "contact" here is the release, the object then flies on its own
+	"throw": {"settle": {"Lx": 110.0, "Ly": -230.0, "crouch": 6.0, "twist": -0.2},
+		"cock": {"Lx": 190.0, "Ly": -360.0, "Lz": 0.7, "twist": -0.95, "lean": -0.16, "crouch": -8.0, "hip": -14.0, "headX": -8.0, "sh": 12.0, "Ox": -70.0, "Oy": -230.0},
+		"contact": {"Lx": 20.0, "Ly": -250.0, "Lz": 1.75, "twist": 0.8, "lean": 0.12, "crouch": 10.0, "hip": 14.0, "headX": 10.0, "Ox": -96.0, "Oy": -200.0},
+		"follow": {"Lx": -50.0, "Ly": -120.0, "Lz": 1.45, "twist": 0.95, "lean": 0.14, "crouch": 18.0},
+		"sag": {"Lx": -30.0, "Ly": -110.0, "Lz": 1.3, "twist": 0.6, "lean": 0.1, "crouch": 20.0, "Ox": -90.0, "Oy": -150.0}},
 	"uppercut": {"settle": {"Lx": 86.0, "Ly": -170.0, "crouch": 16.0},
 		"cock": {"Lx": 76.0, "Ly": -40.0, "Lz": 0.8, "twist": -0.7, "lean": 0.16, "crouch": 66.0, "hip": -8.0, "Ox": -50.0, "Oy": -210.0},
 		"contact": {"Lx": 10.0, "Ly": -60.0, "Lz": 2.05, "twist": 0.4, "lean": -0.05, "crouch": -18.0, "y": -12.0, "Ox": -70.0, "Oy": -200.0},
@@ -331,6 +338,16 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 				{"u": rel, "p": resolve(with(F.cock, {"sh": float(F.cock.get("sh", 0.0)) + 4.0}), side, lead), "e": "inout"},
 			]
 			if rel < 1.0: keys.append({"u": 1.0, "p": resolve(F.contact, side, lead), "e": "in"})
+			if mv.has("thrown") and o.state == "telegraph":
+				# wind-up, release, then the follow-through held while the object flies
+				var rl := 1.0 - float(mv.thrown.flight) / float(mv.telegraph)
+				keys = [
+					{"u": rl * 0.2, "p": resolve(F.settle, side, lead), "e": "inout"},
+					{"u": rl * 0.8, "p": resolve(F.cock, side, lead), "e": "out3"},
+					{"u": rl, "p": resolve(with(F.cock, {"sh": float(F.cock.get("sh", 0.0)) + 6.0}), side, lead), "e": "inout"},
+					{"u": minf(1.0, rl + 0.08), "p": resolve(F.contact, side, lead), "e": "in"},
+					{"u": 1.0, "p": resolve(with(F.contact, F.follow), side, lead), "e": "out"},
+				]
 			P = sample(keys, t, start)
 			if def.get("stoic", false) and t < rel: P = lerp_pose(start, P, 0.4)  # the stoic barely shows it
 			_alive(P, time, 0.35, style)
@@ -340,6 +357,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			if def.get("stoic", false): mood = "focus"
 			if mv.get("cue", "white") != "none":
 				glow = {"side": side, "color": _cue_color(mv.cue), "amount": t}
+			if mv.has("thrown") and t > 1.0 - float(mv.thrown.flight) / float(mv.telegraph): glow = null
 			if mv.get("vanish", 0) and o.state == "telegraph":
 				var v := float(mv.vanish)
 				if t < v:
@@ -388,11 +406,20 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		"hit":
 			id = "hit:" + str(memo.get("hitN", 0))
 			var dir: float = memo.get("hitDir", 1.0)
+			# Super Punch-Out style: the head whips round, the guard flies open, the body is thrown
+			# back (or folds over a body blow), held a beat, then he pulls himself back together
+			var big: float = 1.5 if memo.get("hitBig", false) else 1.0
+			var snap: Dictionary
 			if memo.get("hitHigh", true):
-				P = with(_guard_front("high", style), {"headRot": dir * 0.4, "headX": dir * 34.0, "headY": -8.0, "lean": dir * 0.09, "x": dir * 18.0,
-					"gLx": 104.0, "gLy": -170.0, "gRx": -104.0, "gRy": -170.0, "jaw": 1.0})
+				snap = {"headRot": dir * 0.55 * big, "headX": dir * 52.0 * big, "headY": -16.0 * big, "lean": dir * 0.16 * big, "x": dir * 34.0 * big,
+					"twist": dir * 0.35 * big, "y": -14.0 * big, "squash": 1.04, "hip": -dir * 12.0,
+					"gLx": 150.0 + dir * 30.0 * big, "gLy": -250.0 - 40.0 * big, "gRx": -150.0 + dir * 30.0 * big, "gRy": -230.0 - 30.0 * big, "jaw": 1.0}
 			else:
-				P = with(_guard_front("high", style), {"crouch": 44.0, "squash": 0.93, "headY": 22.0, "y": 12.0, "gLx": 44.0, "gLy": -100.0, "gRx": -44.0, "gRy": -100.0})
+				snap = {"crouch": 62.0 * big, "squash": 0.88, "headY": 34.0 * big, "y": 22.0, "lean": dir * 0.05, "x": dir * 14.0,
+					"twist": dir * 0.2, "gLx": 40.0, "gLy": -60.0, "gRx": -40.0, "gRy": -60.0, "gLz": 1.15, "gRz": 1.15, "jaw": 1.0}
+			var g := _guard_front("high", style)
+			P = sample([{"u": 0.14, "p": snap, "e": "snap"}, {"u": 0.55, "p": {}, "e": "hold"},
+				{"u": 1.0, "p": with(g, {"crouch": 14.0, "lean": dir * 0.03}), "e": "back"}], t, g)
 			mood = "pain"
 			blend = 0.02
 		"stunned":
@@ -457,7 +484,25 @@ const PUNCHES := {
 		"follow": {"Lx": -36.0, "Ly": -462.0, "Lz": 0.8, "twist": 0.85}},
 	"upper": {"cock": {"Lx": 120.0, "Ly": -170.0, "Lz": 1.15, "twist": -0.8, "lean": -0.08, "crouch": 40.0, "y": 30.0}, "contact": {"Lx": 8.0, "Ly": -620.0, "Lz": 0.72, "twist": 0.7, "lean": 0.05, "y": -70.0, "crouch": -20.0, "x": -20.0},
 		"follow": {"Lx": 4.0, "Ly": -670.0, "Lz": 0.68, "y": -80.0}},
+	# supers (tuning.super.levels): a whirling hook, the two-fisted hammer, the rising comet
+	"spin": {"cock": {"Lx": 200.0, "Ly": -290.0, "Lz": 1.15, "twist": -1.25, "lean": -0.06, "sh": 10.0, "x": 30.0}, "contact": {"Lx": -30.0, "Ly": -470.0, "Lz": 0.78, "twist": 1.25, "lean": 0.1, "y": -30.0, "x": -70.0, "hip": 22.0, "crouch": 10.0},
+		"follow": {"Lx": -80.0, "Ly": -455.0, "Lz": 0.8, "twist": 1.45}},
+	"hammer": {"cock": {"Lx": 50.0, "Ly": -760.0, "Lz": 1.05, "Ox": -50.0, "Oy": -760.0, "Oz": 1.05, "crouch": -34.0, "y": -50.0, "lean": -0.14, "headY": -10.0},
+		"contact": {"Lx": 18.0, "Ly": -400.0, "Lz": 0.7, "Ox": -18.0, "Oy": -400.0, "Oz": 0.7, "crouch": 56.0, "y": 46.0, "lean": 0.14},
+		"follow": {"Lx": 18.0, "Ly": -360.0, "Lz": 0.72, "Ox": -18.0, "Oy": -360.0, "Oz": 0.72, "crouch": 62.0, "y": 52.0}},
+	"comet": {"cock": {"Lx": 120.0, "Ly": -110.0, "Lz": 1.2, "twist": -0.95, "lean": -0.1, "crouch": 86.0, "y": 80.0}, "contact": {"Lx": 6.0, "Ly": -740.0, "Lz": 0.64, "twist": 0.85, "lean": 0.04, "y": -200.0, "crouch": -46.0, "x": -20.0},
+		"follow": {"Lx": 4.0, "Ly": -800.0, "Lz": 0.6, "y": -230.0, "crouch": -50.0}},
 }
+
+
+## The punch shape of blow i of a super (see tuning.super.levels).
+static func super_kind(id: String, blow: int, hits: int) -> String:
+	match id:
+		"tornade": return "spin"
+		"marteau": return "hammer"
+		"comete": return "hook" if blow == 0 else "comet"
+		"eternelle": return "comet" if blow == hits - 1 else ("jab" if blow % 2 == 0 else "hook")
+	return "upper" if blow == 0 else ("hook" if blow % 2 else "jab")
 
 
 static func _guard_back() -> Dictionary:
@@ -477,24 +522,25 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			_alive(P, time, 0.8 if p.state == "idle" else 0.3, {"sway": 0.8, "bounce": 5.0, "bounceRate": 1.6})
 		"punch", "super":
 			var sup := p.state == "super"
-			var su: int = int(T.super.startup if sup else T.punch.startup)
+			var SL: Dictionary = T.super.levels[p.punch.level - 1] if sup else {}
+			var su: int = int(SL.get("startup", T.super.startup) if sup else T.punch.startup)
 			var ac: int = int(T.super.active if sup else T.punch.active)
 			var hand: String = p.punch.hand
 			var side := -1.0 if hand == "L" else 1.0
-			var kind := "upper" if sup else ("jab" if p.punch.high else "hook")
+			var kind := super_kind(String(SL.id), 0, int(SL.hits)) if sup else ("jab" if p.punch.high else "hook")
 			var K: Dictionary = PUNCHES[kind]
 			var blow := 0
 			var local_f := f
 			if sup:
 				var k := f - su
 				if k >= 0:
-					var sp: int = int(T.super.spacing)
-					var hits: int = int(T.super.levels[p.punch.level - 1].hits)
+					var sp: int = int(SL.get("spacing", T.super.spacing))
+					var hits: int = int(SL.hits)
 					blow = mini(hits - 1, int(k / sp))
 					local_f = su + (k - blow * sp)
 					hand = "R" if blow % 2 == 0 else "L"
 					side = -1.0 if hand == "L" else 1.0
-					if blow > 0: kind = "hook" if blow % 2 else "jab"
+					kind = super_kind(String(SL.id), blow, hits)
 					K = PUNCHES[kind]
 			id = "%s:%s:%s:%d" % [p.state, kind, hand, blow]
 			var start := _guard_back()
@@ -503,7 +549,8 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			if local_f < su:
 				# anticipation: pull back, then explode toward the target, contact on the impact frame
 				P = sample([{"u": 0.45, "p": cock, "e": "out"}, {"u": 1.0, "p": contact, "e": "in"}], float(local_f) / su, start)
-				if sup and blow == 0: P = sample([{"u": 0.7, "p": with(cock, {"crouch": 50.0, "y": 40.0}), "e": "out3"}, {"u": 1.0, "p": contact, "e": "in"}], float(local_f) / su, start)
+				if sup and blow == 0 and kind != "hammer": P = sample([{"u": 0.7, "p": with(cock, {"crouch": 50.0, "y": 40.0}), "e": "out3"}, {"u": 1.0, "p": contact, "e": "in"}], float(local_f) / su, start)
+				if kind == "spin": P.twist += sin(time * 40.0) * 0.1  # the whirl never stops
 			elif local_f < su + ac:
 				P = sample([{"u": 1.0, "p": resolve(K.follow, side, hand), "e": "out"}], float(local_f - su) / maxf(1, ac), with(start, contact))
 			else:
@@ -545,11 +592,6 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 		"victory":
 			P = with(P, {"gLx": -90.0, "gLy": -450.0 + sin(time * 8.0) * 12.0, "gRx": 90.0, "gRy": -450.0 + cos(time * 8.0) * 12.0})
 			P.y = -absf(sin(time * 6.0)) * 14.0
-	if p.winded > 0 and (p.state == "idle" or p.state == "block"):
-		P.gLy += 60.0
-		P.gRy += 60.0
-		P.y += 12.0
-		P.sh += sin(time * 6.0) * 10.0  # heavy breathing
 	if phase == "count" and p.state != "down" and p.state != "ko":
 		# the opponent is on the floor: step aside so he stays in view, guard lowered
 		P.x = -300.0

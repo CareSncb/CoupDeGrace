@@ -34,10 +34,11 @@ var stats := {
 }
 
 
-func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, seed_value: int = 1) -> void:
+func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, seed_value: int = 1, super_level: int = 1) -> void:
 	t = tuning; diff = difficulty; def = opponent
 	rng = Rng.new(seed_value)
 	player = Player.new(t)
+	player.super_level = super_level
 	opp = OpponentAI.new(def, rng, diff)
 	time_left = int(t.match.roundSeconds) * 60
 	events.append({"type": "intro", "round": 1})
@@ -156,17 +157,16 @@ func resolve_punch(pu: Dictionary) -> void:
 	if v.get("parry", false):
 		# thrown into a parry stance: turned aside, and the answer comes at once
 		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
-		p.spend_stamina(T.stamina.blocked, ev); s.combo = 0
+		s.combo = 0
 		o.parried(ev)
 		freeze = int(T.hitstop.counter)
 		return
 	var r := HitResolve.punch_on_opponent(pu, v)
 	if r.result == "whiff":
-		p.spend_stamina(T.stamina.whiff, ev); ev.append({"type": "whiff"})
+		ev.append({"type": "whiff"})
 		return
 	if r.result == "blocked":
 		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
-		p.spend_stamina(T.stamina.blocked, ev)
 		s.blocked += 1; s.combo = 0
 		o.on_punched("blocked", ev)
 		ev.append({"type": "blocked", "by": "opp", "hand": pu.hand, "high": pu.high, "super": pu.super})
@@ -211,6 +211,8 @@ func resolve_punch(pu: Dictionary) -> void:
 		if pu.super: o.armor_break(ev)  # only a Coup de grace stops him
 		return
 	o.on_punched("counter" if counter else "hit", ev)
+	# some supers leave him dazed after their last blow
+	if lvl != null and lvl.has("stun") and int(pu.blow) == int(lvl.hits) - 1 and phase == "fight" and o.state != "down": o.set_state("stunned", int(lvl.stun))
 
 
 func resolve_attack(m: Dictionary) -> void:
@@ -237,7 +239,6 @@ func resolve_attack(m: Dictionary) -> void:
 		return
 	if r.result == "blocked":
 		p.health -= dmg * T.block.damageMult
-		p.spend_stamina(T.block.staminaCost, ev)
 		o.recover_frames = OpponentAI.jround(o.recover_frames * 0.5)
 		s.guarded += 1
 		ev.append({"type": "blocked", "by": "player", "move": m.id})
@@ -248,7 +249,6 @@ func resolve_attack(m: Dictionary) -> void:
 	var mult: float = r.mult * (1.25 if p.committed() else 1.0)
 	p.health -= dmg * mult
 	p.add_meter(-T.meter.lossOnHit)
-	p.spend_stamina(T.stamina.onHitTaken, ev)
 	p.set_state("hit", int(T.hitstun)); p.buffer = null
 	if m.get("chill", 0):
 		p.chill = int(m.chill); ev.append({"type": "chill"})  # frozen gloves: slower punches for a while
@@ -337,7 +337,7 @@ func end_round() -> void:
 func start_round(n: int) -> void:
 	round = n; time_left = int(t.match.roundSeconds) * 60
 	round_kd = {"player": 0, "opp": 0}
-	player.reset_state(); player.stamina = float(t.stamina.max)
+	player.reset_state()
 	opp.reset_for_round()
 	phase = "intro"; pf = 0
 	gag = null; plan_gag()

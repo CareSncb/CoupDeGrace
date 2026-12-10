@@ -131,6 +131,81 @@
    "stunOnCounter": true,
    "cue": "red",
    "sound": "tock"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Croissant volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "croissant",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Croissant volant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "croissant",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Croissant volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "croissant",
+    "flight": 28,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -183,6 +258,23 @@
        "taunt": 120,
        "heal": 14,
        "say": "Pause goûter… miam !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -265,6 +357,23 @@
       },
       {
        "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

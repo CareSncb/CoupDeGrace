@@ -6,7 +6,7 @@ extends Control
 ##        shake, a heal glow, a shine sweep and a heartbeat when low; name plates, knockdown pips,
 ##        the opponent's weak-spot stars, and the round clock in a medallion with a time arc.
 ##   bottom left: the Coup de grace arrow (fills with liquid gold; full, it catches fire), the key
-##        and the stamina bar.
+##        (stamina removed: Super Punch-Out has none).
 ## Pop-up words and the cinematic letterbox sit on top of everything.
 
 const SKEW := 22.0
@@ -28,6 +28,7 @@ var time := 0.0
 var bars := {}              # side -> damage trail, hold, flash, shake, heal glow
 var gauge := {"last": 0.0, "gain": 0.0, "loss": 0.0}
 var weak_flash := 0.0
+var heal := -1.0           # share of the heal used while the opponent is counted (-1: none)
 var tip := {}              # Papy Rocco's tip: {text, t}
 var trophy_q: Array = []   # trophies unlocked, shown one after the other: {name, t}
 var gauge_at := Vector2(46, 930)  # moved up when the touch buttons take the bottom corners
@@ -296,7 +297,7 @@ func _gauge() -> void:
 	var lit := fill >= 1.0
 	var origin: Vector2 = gauge_at + Vector2(sin(time * 80.0), 0) * float(gauge.loss) * 6.0
 	# backing plate
-	var plate := _slant(Rect2(origin, Vector2(500, 124)), 24)
+	var plate := _slant(Rect2(origin, Vector2(500, 104)), 24)
 	_vgrad(plate, Color(0.1, 0.06, 0.14, 0.88), Color(0.03, 0.01, 0.05, 0.88))
 	Vec.outline(self, plate, Color(1, 0.55, 0.15, 0.5 + 0.4 * sin(time * 8.0)) if lit else Color(1, 0.85, 0.3, 0.35), 3)
 	_text("COUP DE GRÂCE", origin + Vector2(30, 34), 26, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 6)
@@ -338,21 +339,16 @@ func _gauge() -> void:
 			for part in Geometry2D.intersect_polygons(arrow, PackedVector2Array([Vector2(gx - 18, y0 - 30), Vector2(gx, y0 - 30), Vector2(gx - 12, y0 + 30), Vector2(gx - 30, y0 + 30)])):
 				draw_colored_polygon(part, Color(1, 1, 1, 0.6))
 		Flame.sparks(self, Vector2(x1 - 20, y0), 20.0, time, 1.0)
-	# the key, alive when the arrow is lit
+	# the key, alive when the arrow is lit (touch: the GRÂCE button glows instead)
 	var kc: Vector2 = origin + Vector2(450, 68)
+	if not GameData.touch_ui(): _key(kc, lit)
+
+
+func _key(kc: Vector2, lit: bool) -> void:
 	var kr := Rect2(kc - Vector2(20, 18), Vector2(40, 36))
 	draw_rect(kr.grow(2 + (2.0 * sin(time * 8.0) if lit else 0.0)), Color(1, 0.55, 0.2, 0.95) if lit else Color(1, 1, 1, 0.2))
 	draw_rect(kr, Color(0.08, 0.04, 0.1))
 	_text("V", kc + Vector2(0, 10), 26, Color("#ffd23a") if lit else Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
-	# stamina
-	var st := p.stamina / float(m.t.stamina.max)
-	var sr := Rect2(origin + Vector2(28, 98), Vector2(330, 12))
-	draw_colored_polygon(_slant(sr, 6), Color(0.02, 0.01, 0.04))
-	var winded := p.winded > 0
-	var sc2 := Color("#ff6a4a") if winded else Color("#7fd4ff")
-	if winded: sc2 = sc2.lerp(Color.WHITE, 0.5 + 0.5 * sin(time * 14.0))
-	if st > 0.0: _vgrad(_strip(sr.grow(-2), 0.0, st, false, 5), sc2.lightened(0.3), sc2.darkened(0.25))
-	_text("ESSOUFFLÉ !" if winded else "SOUFFLE", origin + Vector2(470, 112), 16, Color("#ff8a6a") if winded else Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, 4, false)
 
 
 # ---------------------------------------------------------------- main
@@ -381,6 +377,28 @@ func _draw() -> void:
 		if sz > 4: _text(p.text, p.pos + Vector2(0, -u * 60), sz, Color(p.col, a), HORIZONTAL_ALIGNMENT_CENTER, 10)
 	if not trophy_q.is_empty(): _trophy_banner(trophy_q[0])
 	if not tip.is_empty(): _tip_bubble()
+	if heal >= 0.0: _heal_prompt()
+
+
+## While the opponent is on the floor: tap to win back health, with what is left to win.
+func _heal_prompt() -> void:
+	var done := heal >= 1.0
+	var c := Vector2(520, 250)
+	var pulse := 1.0 + (0.0 if done else 0.08 * absf(sin(time * 9.0)))
+	var r := Rect2(c - Vector2(250, 44) * pulse, Vector2(500, 88) * pulse)
+	var poly := _slant(r, 18)
+	_vgrad(poly, Color(0.05, 0.25, 0.14, 0.92), Color(0.02, 0.1, 0.06, 0.92))
+	Vec.outline(self, poly, Color("#7dffb0"), 3)
+	# heart
+	var hc := r.position + Vector2(52, 44 * pulse)
+	draw_circle(hc + Vector2(-9, -6), 12, Color("#ff4f6a"))
+	draw_circle(hc + Vector2(9, -6), 12, Color("#ff4f6a"))
+	draw_colored_polygon(PackedVector2Array([hc + Vector2(-20, -1), hc + Vector2(20, -1), hc + Vector2(0, 22)]), Color("#ff4f6a"))
+	var label := "VIE RÉCUPÉRÉE AU MAX !" if done else ("TAPE VITE : RÉCUPÈRE !" if GameData.touch_ui() else "FRAPPE VITE : RÉCUPÈRE !")
+	_text(label, r.position + Vector2(92, 40 * pulse), 26, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 5)
+	var bar := Rect2(r.position + Vector2(92, 54 * pulse), Vector2(360, 12))
+	draw_rect(bar, Color(0, 0, 0, 0.5))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(heal, 0.0, 1.0), bar.size.y)), Color("#7dffb0"))
 
 
 ## Shows a tip from Papy Rocco under the opponent's bar for a few seconds.

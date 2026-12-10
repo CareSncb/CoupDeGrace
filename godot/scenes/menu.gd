@@ -222,6 +222,6 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1920, 150), Color("#1b0f24"))
 	_text("COUP DE GRÂCE", Vector2(960, 110), 84, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 12)
 	draw_rect(Rect2(0, 1012, 1920, 68), Color("#07040c"))
-	var hint := "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes" if _toast > 0.0 else "Touche un boxeur — ou flèches / croix et A pour choisir — Échap : retour"
+	var hint := "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes" if _toast > 0.0 else ("Touche un boxeur pour le combattre" if GameData.touch_ui() else "Flèches / croix et A pour choisir — Échap : retour")
 	_text(hint, Vector2(960, 1050), 24, Color("#ffb03a") if _toast > 0.0 else Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
 	if scroll_to < _max_scroll() - 4.0: _text("▼", Vector2(1860, 1000 + sin(time * 5.0) * 5.0), 36, Color(1, 1, 1, 0.6))

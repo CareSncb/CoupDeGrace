@@ -156,6 +156,106 @@
    "duckPunish": 1.5,
    "cue": "red",
    "sound": "hush"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Chauve-souris en papier",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bat",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Chauve-souris en papier",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bat",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Chauve-souris en papier",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bat",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Chauve-souris en papier",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bat",
+    "flight": 21,
+    "lob": true
+   }
   }
  },
  "phases": [
@@ -218,6 +318,35 @@
       },
       {
        "move": "minuit"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -291,6 +420,35 @@
       {
        "taunt": 45,
        "say": "Chhh…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

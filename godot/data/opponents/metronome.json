@@ -175,6 +175,81 @@
    "counterWindow": 0,
    "cue": "white",
    "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Fausse note",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "note",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Fausse note",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "note",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Fausse note",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "note",
+    "flight": 28,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -259,6 +334,23 @@
       {
        "taunt": 55,
        "say": "Écoute le tempo…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -357,6 +449,23 @@
        "say": "Contretemps !"
       }
      ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
     }
    ]
   },
@@ -446,6 +555,23 @@
       },
       {
        "move": "orgue"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

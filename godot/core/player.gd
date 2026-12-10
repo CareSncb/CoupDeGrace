@@ -5,8 +5,9 @@ extends RefCounted
 
 var t: Dictionary
 var health: float
-var stamina: float
 var meter: float = 0.0
+## The super punch equipped (1-based index in tuning.super.levels).
+var super_level := 1
 var knockdowns := 0
 
 var state := "idle"
@@ -17,8 +18,6 @@ var buf_age := 0
 var punch = null  # Dictionary or null
 var landed := false
 var dodge_dir := "L"
-var winded := 0
-var rest_frames := 0
 var riposte := 0
 var chill := 0
 var block_held := false
@@ -28,16 +27,15 @@ var up_held := false
 func _init(tuning: Dictionary) -> void:
 	t = tuning
 	health = float(t.player.health)
-	stamina = float(t.stamina.max)
 	reset_state()
 
 
-## Clears the action state, keeps health, stamina and meter.
+## Clears the action state, keeps health and meter.
 func reset_state() -> void:
 	state = "idle"; f = 0; dur = 0
 	buffer = null; buf_age = 0
 	punch = null; landed = false
-	dodge_dir = "L"; winded = 0; rest_frames = 0; riposte = 0; chill = 0
+	dodge_dir = "L"; riposte = 0; chill = 0
 	block_held = false; up_held = false
 
 
@@ -57,13 +55,6 @@ func on_fire() -> bool:
 
 func add_meter(n: float) -> void:
 	meter = maxf(0.0, minf(t.meter.perCharge * t.meter.charges, meter + n))
-
-
-func spend_stamina(n: float, events: Array) -> void:
-	stamina = maxf(0.0, stamina - n)
-	if stamina == 0 and winded == 0:
-		winded = int(t.stamina.windedFrames)
-		events.append({"type": "winded"})
 
 
 ## Records this frame's input. Pressed actions go to the buffer (the latest wins).
@@ -92,7 +83,6 @@ func read_input(inp: Dictionary, frozen: bool = false) -> void:
 ## Whether the buffered action can start now.
 func can_start(a: Dictionary) -> bool:
 	var attack: bool = a.type == "punch" or a.type == "super"
-	if attack and winded > 0: return false
 	if a.type == "super" and charges() < 1: return false
 	if state == "idle" or state == "block": return true
 	if state == "punch":
@@ -112,13 +102,14 @@ func start(a: Dictionary, events: Array) -> void:
 		events.append({"type": "punch", "hand": a.hand, "high": a.high})
 	elif a.type == "super":
 		var levels: Array = t.super.levels
-		var level: int = mini(charges(), levels.size())
-		meter -= level * t.meter.perCharge
-		var hits: int = int(levels[level - 1].hits)
-		set_state("super", int(t.super.startup + (hits - 1) * t.super.spacing + t.super.active + t.super.recovery))
+		var level: int = clampi(super_level, 1, levels.size())
+		var L: Dictionary = levels[level - 1]
+		meter -= t.meter.perCharge
+		var hits: int = int(L.hits)
+		set_state("super", int(super_startup(L) + (hits - 1) * super_spacing(L) + t.super.active + t.super.recovery))
 		punch = {"hand": "R", "high": a.high, "super": true, "level": level}
 		landed = false
-		events.append({"type": "super", "high": a.high, "level": level, "name": levels[level - 1].name})
+		events.append({"type": "super", "high": a.high, "level": level, "id": L.id, "name": L.name})
 	elif a.type == "dodge":
 		set_state("dodge", int(t.dodge.total))
 		dodge_dir = a.dir
@@ -126,6 +117,15 @@ func start(a: Dictionary, events: Array) -> void:
 	elif a.type == "duck":
 		set_state("duck", int(t.duck.total))
 		events.append({"type": "move", "kind": "duck"})
+
+
+## Frames before the first blow and between blows of a super (its own, or the defaults).
+func super_startup(L: Dictionary) -> int:
+	return int(L.get("startup", t.super.startup))
+
+
+func super_spacing(L: Dictionary) -> int:
+	return int(L.get("spacing", t.super.spacing))
 
 
 func to_idle() -> void:
@@ -137,14 +137,6 @@ func tick(events: Array):
 	f += 1
 	if riposte > 0: riposte -= 1
 	if chill > 0: chill -= 1
-	if winded > 0:
-		winded -= 1
-		if winded == 0:
-			stamina = maxf(stamina, t.stamina.windedRefill)
-	var resting := not ["punch", "super", "recoil"].has(state)
-	rest_frames = rest_frames + 1 if resting else 0
-	if rest_frames > t.stamina.regenDelay and winded == 0:
-		stamina = minf(t.stamina.max, stamina + t.stamina.regenPerFrame)
 	var impact = null
 	match state:
 		"punch":
@@ -152,9 +144,10 @@ func tick(events: Array):
 			if f >= dur: to_idle()
 		"super":
 			# each blow of the storm alternates hands
-			var k: int = f - int(t.super.startup)
-			var hits: int = int(t.super.levels[punch.level - 1].hits)
-			var sp: int = int(t.super.spacing)
+			var L: Dictionary = t.super.levels[punch.level - 1]
+			var k: int = f - super_startup(L)
+			var hits: int = int(L.hits)
+			var sp: int = super_spacing(L)
 			if k >= 0 and k % sp == 0 and k / sp < hits:
 				var i: int = k / sp
 				impact = punch.duplicate()

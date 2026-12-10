@@ -72,6 +72,13 @@ func _build() -> void:
 			for l in fights[n].win: pages.append(_line(l))
 			n += 1
 			save.story = n; save.tries = 0
+			# the end of a chapter: Papy Rocco teaches a new super punch, equipped at once
+			var levels: Array = GameData.tuning().super.levels
+			for i in levels.size():
+				if int(levels[i].get("unlock", 0)) == n and n > 0:
+					save.superLevel = i + 1
+					pages.append({"kind": "title", "title": "NOUVEAU SUPER COUP", "sub": String(levels[i].name)})
+					pages.append(_line({"who": "rocco", "mood": "victory", "text": "Je t’apprends ma botte secrète : « %s ». %s Remplis ta flèche et lâche-la !" % [String(levels[i].name).capitalize(), String(levels[i].desc)]}))
 		else:
 			var lose: Array = story.LOSE_LINES
 			pages.append(_line(lose[int(save.tries) % lose.size()]))

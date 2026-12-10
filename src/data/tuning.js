@@ -9,20 +9,27 @@ export const TUNING = {
   punch: { startup: 4, active: 2, recovery: 10, chainFrom: 3, blockedRecoil: 24, dmgBody: 3, dmgHead: 4, chillRecovery: 10 },
   dodge: { total: 22, invulnFrom: 2, invulnTo: 16, punchCancelFrom: 12, perfectWithin: 6 },
   duck: { total: 24, invulnFrom: 2, invulnTo: 18 },
-  block: { startup: 2, damageMult: 0.25, staminaCost: 6 },
+  block: { startup: 2, damageMult: 0.25 },
   hitstun: 18,
-  stamina: { max: 100, whiff: 4, blocked: 10, onHitTaken: 5, regenPerFrame: 0.35, regenDelay: 30, windedFrames: 90, windedRefill: 40 },
   /** The Coup de grâce arrow: one charge. Full, it lights up (gloves on fire): ordinary punches
    *  deal fire.mult until a hit taken (lossOnHit) puts it out, or the Coup de grâce spends it. */
   meter: { perCharge: 100, charges: 1, onHit: 8, onCounter: 25, onDodge: 6, onPerfectDodge: 12, lossOnHit: 34 },
   fire: { mult: 1.5 },
   /**
-   * Coup de grâce: spends the full arrow for a three-blow storm through the guard.
-   * Damage is the total of the three blows.
+   * Super punches: the full arrow is spent on the one equipped (save: superLevel, 1-based). The
+   * first is there from the start; each other one is given by Papy Rocco when the story reaches
+   * `unlock` fights won (the end of a chapter). damage * mult is the total of the blows;
+   * startup / spacing override the defaults; stun leaves him dazed after the last blow.
    */
   super: {
     startup: 10, active: 3, recovery: 24, damage: 16, spacing: 6,
-    levels: [{ hits: 3, mult: 2, guardBreak: true, name: 'COUP DE GRÂCE' }],
+    levels: [
+      { id: 'grace', hits: 3, mult: 2, guardBreak: true, unlock: 0, name: 'COUP DE GRÂCE', desc: 'Trois coups qui traversent la garde.' },
+      { id: 'tornade', hits: 6, spacing: 4, mult: 2.3, guardBreak: true, unlock: 4, name: 'TORNADE', desc: 'Six crochets tourbillonnants, à toute vitesse.' },
+      { id: 'marteau', hits: 1, startup: 20, mult: 2.6, guardBreak: true, stun: 90, unlock: 8, name: 'MARTEAU DU PHARE', desc: 'Les deux poings s’abattent d’en haut et l’assomment.' },
+      { id: 'comete', hits: 2, spacing: 12, mult: 2.8, guardBreak: true, stun: 110, unlock: 12, name: 'COMÈTE', desc: 'Un crochet, puis un uppercut qui décolle en flammes.' },
+      { id: 'eternelle', hits: 5, spacing: 5, mult: 3.4, guardBreak: true, unlock: 16, name: 'GRÂCE ÉTERNELLE', desc: 'La rafale du Phare, finie par un uppercut doré.' },
+    ],
   },
   /** riposte: after a perfect dodge, the next punch within riposteFrames hits harder. */
   // weak spot: the opponent's one fatal flaw. Each exploit dazes him (a long flurry window);

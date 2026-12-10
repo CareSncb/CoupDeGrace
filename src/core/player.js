@@ -7,18 +7,19 @@ export class Player {
   constructor(tuning) {
     this.t = tuning;
     this.health = tuning.player.health;
-    this.stamina = tuning.stamina.max;
     this.meter = 0;
+    /** The super punch equipped (1-based index in tuning.super.levels). */
+    this.superLevel = 1;
     this.knockdowns = 0;
     this.resetState();
   }
 
-  /** Clears the action state, keeps health, stamina and meter. */
+  /** Clears the action state, keeps health and meter. */
   resetState() {
     this.state = 'idle'; this.f = 0; this.dur = 0;
     this.buffer = null; this.bufAge = 0;
     this.punch = null; this.landed = false;
-    this.dodgeDir = 'L'; this.winded = 0; this.restFrames = 0; this.riposte = 0; this.chill = 0;
+    this.dodgeDir = 'L'; this.riposte = 0; this.chill = 0;
     this.blockHeld = false; this.upHeld = false;
   }
 
@@ -31,14 +32,6 @@ export class Player {
   get onFire() { return this.meter >= this.t.meter.perCharge * this.t.meter.charges; }
 
   addMeter(n) { this.meter = Math.max(0, Math.min(this.t.meter.perCharge * this.t.meter.charges, this.meter + n)); }
-
-  spendStamina(n, events) {
-    this.stamina = Math.max(0, this.stamina - n);
-    if (this.stamina === 0 && this.winded === 0) {
-      this.winded = this.t.stamina.windedFrames;
-      events.push({ type: 'winded' });
-    }
-  }
 
   /**
    * Records this frame's input. Pressed actions go to the buffer (the latest wins).
@@ -64,7 +57,6 @@ export class Player {
   canStart(a) {
     const T = this.t, s = this.state, f = this.f;
     const attack = a.type === 'punch' || a.type === 'super';
-    if (attack && this.winded > 0) return false;
     if (a.type === 'super' && this.charges < 1) return false;
     if (s === 'idle' || s === 'block') return true;
     if (s === 'punch') {
@@ -84,12 +76,12 @@ export class Player {
       this.punch = { hand: a.hand, high: a.high, super: false }; this.landed = false;
       events.push({ type: 'punch', hand: a.hand, high: a.high });
     } else if (a.type === 'super') {
-      const level = Math.min(this.charges, T.super.levels.length);
-      this.meter -= level * T.meter.perCharge;
-      const hits = T.super.levels[level - 1].hits;
-      this.setState('super', T.super.startup + (hits - 1) * T.super.spacing + T.super.active + T.super.recovery);
+      const level = Math.max(1, Math.min(this.superLevel, T.super.levels.length));
+      const L = T.super.levels[level - 1];
+      this.meter -= T.meter.perCharge;
+      this.setState('super', (L.startup ?? T.super.startup) + (L.hits - 1) * (L.spacing ?? T.super.spacing) + T.super.active + T.super.recovery);
       this.punch = { hand: 'R', high: a.high, super: true, level }; this.landed = false;
-      events.push({ type: 'super', high: a.high, level, name: T.super.levels[level - 1].name });
+      events.push({ type: 'super', high: a.high, level, id: L.id, name: L.name });
     } else if (a.type === 'dodge') {
       this.setState('dodge', T.dodge.total); this.dodgeDir = a.dir;
       events.push({ type: 'move', kind: 'dodge' + a.dir });
@@ -110,20 +102,15 @@ export class Player {
     this.f++;
     if (this.riposte > 0) this.riposte--;
     if (this.chill > 0) this.chill--;
-    if (this.winded > 0 && --this.winded === 0) this.stamina = Math.max(this.stamina, T.stamina.windedRefill);
-    const resting = !['punch', 'super', 'recoil'].includes(this.state);
-    this.restFrames = resting ? this.restFrames + 1 : 0;
-    if (this.restFrames > T.stamina.regenDelay && this.winded === 0) {
-      this.stamina = Math.min(T.stamina.max, this.stamina + T.stamina.regenPerFrame);
-    }
     let impact = null;
     switch (this.state) {
       case 'punch': if (this.f === T.punch.startup) impact = this.punch; if (this.f >= this.dur) this.toIdle(); break;
       case 'super': {
         // each blow of the storm alternates hands
-        const k = this.f - T.super.startup, hits = T.super.levels[this.punch.level - 1].hits;
-        if (k >= 0 && k % T.super.spacing === 0 && k / T.super.spacing < hits) {
-          const i = k / T.super.spacing;
+        const L = T.super.levels[this.punch.level - 1], sp = L.spacing ?? T.super.spacing;
+        const k = this.f - (L.startup ?? T.super.startup), hits = L.hits;
+        if (k >= 0 && k % sp === 0 && k / sp < hits) {
+          const i = k / sp;
           impact = { ...this.punch, hand: i % 2 ? 'L' : 'R', blow: i };
         }
         if (this.f >= this.dur) this.toIdle();

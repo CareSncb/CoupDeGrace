@@ -149,12 +149,25 @@ func _paint_ring(ci: CanvasItem) -> void:
 	# mat: a wide trapezoid in perspective
 	var mat_far := Color(theme.mat[0])
 	var mat_near := Color(theme.mat[1])
+	# the side aprons below the mat edges (skirts in the circuit colour)
+	for sd in [-1.0, 1.0]:
+		var fx: float = 960.0 + sd * 710.0
+		var nx: float = 960.0 + sd * 1460.0
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(fx, 640), Vector2(nx, 1280), Vector2(nx, 1360), Vector2(fx, 662)]), accent.darkened(0.45))
+		ci.draw_line(Vector2(fx, 648), Vector2(nx, 1300), Color(1, 1, 1, 0.12), 3, true)
 	ci.draw_polygon(PackedVector2Array([Vector2(250, 640), Vector2(1670, 640), Vector2(2420, 1280), Vector2(-500, 1280)]), PackedColorArray([mat_far, mat_far, mat_near, mat_near]))
+	_mat_detail(ci)
 	for i in 6:
 		ci.draw_colored_polygon(Vec.ellipse(Vector2(960, 880), Vector2(620 - i * 80, 170 - i * 22)), Color(1, 1, 0.95, 0.04 if theme.deco != "neon" else 0.02))
 	var logo := Vec.ellipse(Vector2(960, 860), Vector2(300, 80))
 	ci.draw_colored_polygon(logo, Color(accent, 0.25))
 	Vec.outline(ci, logo, Color(accent.darkened(0.3), 0.5), 5)
+	Vec.outline(ci, Vec.ellipse(Vector2(960, 860), Vector2(270, 68)), Color(accent.darkened(0.3), 0.3), 2)
+	# the hall's name painted on the canvas, squashed by the perspective
+	var f := ThemeDB.fallback_font
+	ci.draw_set_transform(Vector2(960, 860), 0.0, Vector2(1.0, 0.42))
+	ci.draw_string(f, Vector2(-300, 26), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 600, 74, Color(accent.darkened(0.45), 0.4))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if theme.deco == "neon":
 		# glowing grid on the canvas
 		for k in 9:
@@ -167,6 +180,12 @@ func _paint_ring(ci: CanvasItem) -> void:
 	var apron := Color(theme.apron)
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(230, 620), Vector2(1690, 620), Vector2(1670, 640), Vector2(250, 640)]), apron.lightened(0.1))
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(180, 590), Vector2(1740, 590), Vector2(1690, 620), Vector2(230, 620)]), accent.darkened(0.35))
+	# the apron skirt: stars between padded panels, a sheen along the top edge
+	ci.draw_line(Vector2(180, 592), Vector2(1740, 592), Color(1, 1, 1, 0.18), 3, true)
+	for k in 13:
+		var x := 240.0 + k * 120.0
+		ci.draw_line(Vector2(x + 60, 593), Vector2(x + 58, 619), Color(0, 0, 0, 0.25), 2, true)
+		ci.draw_colored_polygon(Fx.star(Vector2(x, 605), 9, 4, 5, -PI / 2), Color(1, 1, 1, 0.5))
 	if theme.deco == "neon":
 		ci.draw_line(Vector2(180, 590), Vector2(1740, 590), Color("#ff4fd8"), 4, true)
 		ci.draw_line(Vector2(180, 590), Vector2(1740, 590), Color("#ff4fd8", 0.25), 16, true)
@@ -175,10 +194,23 @@ func _paint_ring(ci: CanvasItem) -> void:
 	for x in [250.0, 1670.0]:
 		var post := Vec.path(Vector2(x - 13, 640)).line(Vector2(x - 11, 330)).line(Vector2(x + 11, 330)).line(Vector2(x + 13, 640)).done()
 		Vec.cel(ci, post, Vec.pal(Color(theme.post)), 4, 0.5)
+		# metal bands, a rounded cap, the base plate
+		for yb in [350.0, 590.0]: ci.draw_rect(Rect2(x - 13, yb, 26, 8), Color(theme.post).lightened(0.3))
+		ci.draw_circle(Vector2(x, 328), 17, Color("#1a1024"))
+		ci.draw_circle(Vector2(x, 328), 13, Color(theme.post).lightened(0.15))
+		ci.draw_circle(Vector2(x - 4, 323), 4, Color(1, 1, 1, 0.5))
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 30, 640), Vector2(x + 30, 640), Vector2(x + 22, 628), Vector2(x - 22, 628)]), Color(theme.post).darkened(0.3))
+		# a tall corner cushion behind the turnbuckles
+		var cush := Vec.path(Vector2(x - 20, 365)).line(Vector2(x + 20, 365)).line(Vector2(x + 20, 580)).line(Vector2(x - 20, 580)).done()
+		Vec.cel(ci, cush, Vec.pal(accent.darkened(0.2)), 3, 0.4)
 		for k in 3:
 			var y := 400.0 + k * 75.0
 			var pad := Vec.path(Vector2(x - 24, y - 24)).line(Vector2(x + 24, y - 24)).line(Vector2(x + 22, y + 24)).line(Vector2(x - 22, y + 24)).done()
 			Vec.cel(ci, pad, Vec.pal(accent if k != 1 else Color(ropes[1])), 4, 0.5)
+			# stitching and a shine on each pad
+			ci.draw_line(Vector2(x - 17, y - 16), Vector2(x + 17, y - 16), Color(1, 1, 1, 0.35), 2, true)
+			ci.draw_line(Vector2(x - 16, y + 16), Vector2(x + 16, y + 16), Color(0, 0, 0, 0.3), 2, true)
+			ci.draw_line(Vector2(x - 15, y - 12), Vector2(x - 13, y + 10), Color(1, 1, 1, 0.3), 4, true)
 	# three ropes sagging slightly, with a sheen line
 	for k in 3:
 		var y := 400.0 + k * 75.0
@@ -192,6 +224,62 @@ func _paint_ring(ci: CanvasItem) -> void:
 		ci.draw_polyline(pts, Color("#1a1024"), 16, true)
 		ci.draw_polyline(pts, rc, 10, true)
 		ci.draw_polyline(Transform2D(0.0, Vector2(0, -2.5)) * pts, Color(1, 1, 1, 0.5), 2.5, true)
+	# straps tying the three ropes together, a towel hung over the top rope
+	for u in [1.0 / 3.0, 2.0 / 3.0]:
+		var x := lerpf(270, 1650, u)
+		var top := 400.0 + sin(u * PI) * 10.0
+		var bot := 550.0 + sin(u * PI) * 14.0
+		ci.draw_line(Vector2(x, top - 6), Vector2(x, bot + 6), Color("#1a1024"), 11, true)
+		ci.draw_line(Vector2(x, top - 6), Vector2(x, bot + 6), accent.lightened(0.15), 6, true)
+	var tw := Vec.path(Vector2(1470, 398)).line(Vector2(1530, 402)).line(Vector2(1534, 470)).quad(Vector2(1518, 478), Vector2(1502, 470)).line(Vector2(1486, 462)).quad(Vector2(1474, 466), Vector2(1466, 460)).done()
+	Vec.cel(ci, tw, Vec.pal(Color("#f4f2ec")), 3.5, 0.5)
+	for k in 3: ci.draw_line(Vector2(1470 + k * 2, 440 + k * 6), Vector2(1532, 444 + k * 6), Color(accent, 0.7), 3, true)
+	# the side ropes, running from the far posts toward the camera (out of frame)
+	for sd in [-1.0, 1.0]:
+		var px: float = 960.0 + sd * 690.0
+		for k in 3:
+			var h := 240.0 - k * 75.0  # height above the mat at the far post
+			var a := Vector2(px, 640.0 - h)
+			# at the screen edge the mat edge is at y 1024 and things are 1.63 times bigger
+			var b: Vector2 = Vector2(960.0 + sd * 1170.0, 1024.0 - h * 1.63)
+			var rc := Color(ropes[k])
+			ci.draw_line(a + Vector2(0, 24), b + Vector2(0, 60), Color(0, 0, 0, 0.12), 10, true)
+			if theme.deco == "neon": ci.draw_line(a, b, Color(rc, 0.25), 30, true)
+			ci.draw_line(a, b, Color("#1a1024"), 20, true)
+			ci.draw_line(a, b, rc, 13, true)
+			ci.draw_line(a + Vector2(0, -3), b + Vector2(0, -4), Color(1, 1, 1, 0.45), 3, true)
+
+
+## The canvas: stitched seams, scuffs from the shoes, rosin dust, the ropes' shadows.
+func _mat_detail(ci: CanvasItem) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1234
+	var at := func(u: float, v: float) -> Vector2:
+		return Vector2(960.0 + u * lerpf(710.0, 1460.0, v), 640.0 + v * 640.0)
+	# padded lip along the far edge
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(250, 640), Vector2(1670, 640), Vector2(1682, 650), Vector2(238, 650)]), Color(1, 1, 1, 0.16))
+	# canvas seams, running across the ring
+	for k in 3:
+		var v := pow((k + 1) / 4.0, 1.5)
+		ci.draw_line(at.call(-1.0, v), at.call(1.0, v), Color(0, 0, 0, 0.06), 2.0 + v * 2.0, true)
+		ci.draw_line(at.call(-1.0, v) + Vector2(0, 4), at.call(1.0, v) + Vector2(0, 4), Color(1, 1, 1, 0.07), 1.5 + v, true)
+	# shadows of the back ropes on the canvas
+	for k in 3:
+		ci.draw_line(Vector2(260, 652 + k * 7), Vector2(1660, 652 + k * 7), Color(0, 0, 0, 0.07), 4, true)
+	# rosin dust and wear specks, more of them toward the centre
+	for i in 220:
+		var v := pow(r.randf(), 1.2)
+		var u := (r.randf() * 2.0 - 1.0) * (0.35 + 0.65 * r.randf())
+		var c: Color = Color(1, 1, 1, 0.06) if i % 3 == 0 else Color(0, 0, 0, 0.05)
+		ci.draw_circle(at.call(u, v), lerpf(1.5, 5.0, v), c)
+	# shoe scuffs: short curved marks
+	for i in 26:
+		var v := 0.15 + 0.7 * r.randf()
+		var p: Vector2 = at.call((r.randf() * 2.0 - 1.0) * 0.6, v)
+		var a0 := r.randf() * TAU
+		ci.draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
+		ci.draw_arc(Vector2.ZERO, lerpf(20, 50, v), a0, a0 + 1.1, 8, Color(0, 0, 0, 0.06), lerpf(3, 6, v), true)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _paint_veil(ci: CanvasItem) -> void:

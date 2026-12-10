@@ -39,6 +39,10 @@ func _ready() -> void:
 	else:
 		items.append({"label": "MODE HISTOIRE", "sub": "La salle du Phare", "act": "story"})
 	items.append({"label": "COMBAT LIBRE", "sub": "Choisis ton adversaire", "act": "free"})
+	var nsup := 0
+	for i in (GameData.tuning().super.levels as Array).size():
+		if GameData.super_unlocked(i + 1, save): nsup += 1
+	items.append({"label": "SUPER COUPS", "sub": "%d / %d débloqués" % [nsup, (GameData.tuning().super.levels as Array).size()], "act": "supers"})
 	items.append({"label": "TROPHÉES", "sub": "%d / %d débloqués" % [(save.trophies as Array).size(), Trophies.all().size()], "act": "trophies"})
 	if n > 0: items.append({"label": "RECOMMENCER L’HISTOIRE", "sub": "Efface la progression", "act": "reset"})
 	items.append({"label": "CHANGER DE SAUVEGARDE", "sub": "Sauvegarde %d" % maxi(GameData.slot, 1), "act": "slots"})
@@ -60,7 +64,7 @@ func _bust(who: String, mood: String, pos: Vector2, facing: float) -> BoxerView.
 
 
 func _item_rect(i: int) -> Rect2:
-	return Rect2(660, 400 + i * 112, 600, 96)
+	return Rect2(660, 380 + i * 104, 600, 90)
 
 
 func _go(i: int) -> void:
@@ -73,6 +77,8 @@ func _go(i: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/story.tscn")
 		"slots":
 			get_tree().change_scene_to_file("res://scenes/slots.tscn")
+		"supers":
+			get_tree().change_scene_to_file("res://scenes/supers.tscn")
 		"trophies":
 			get_tree().change_scene_to_file("res://scenes/trophies.tscn")
 		"free":

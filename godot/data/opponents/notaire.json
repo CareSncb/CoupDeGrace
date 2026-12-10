@@ -154,6 +154,106 @@
    "counterWindow": 0.5,
    "cue": "white",
    "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Coup de tampon",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "stamp",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Coup de tampon",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "stamp",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Coup de tampon",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "stamp",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Coup de tampon",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "stamp",
+    "flight": 23,
+    "lob": true
+   }
   }
  },
  "phases": [
@@ -217,6 +317,29 @@
       {
        "taunt": 60,
        "say": "Veuillez parapher ici."
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -302,6 +425,29 @@
       {
        "taunt": 50,
        "say": "Lu et approuvé."
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

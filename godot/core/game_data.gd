@@ -9,6 +9,12 @@ static var last_opp := ""
 ## Story mode: whether the next fight belongs to the story, and how it ended ("win" / "lose").
 static var story_fight := false
 static var story_result := ""
+## Last input was a finger (no keyboard or pad hints then). Phones and tablets always count as touch.
+static var touched := false
+
+
+static func touch_ui() -> bool:
+	return touched or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or "--touch" in OS.get_cmdline_user_args()
 
 ## Save slot in use, 1..SLOTS; 0 until the player picks one at launch (scenes/slots.gd).
 static var slot := 0
@@ -33,11 +39,11 @@ static func erase_slot(i: int) -> void:
 
 ## Saved progress: story (story fights won), tries (losses on the current one), trophies (ids
 ## unlocked), beaten (opponent id -> wins against them), wins, totals (career sums of fight
-## stats), gagsSeen (incident ids met).
+## stats), gagsSeen (incident ids met), superLevel (the super punch equipped, 1-based).
 static func load_save(i := 0) -> Dictionary:
 	var path := slot_path(i if i > 0 else slot)
 	slot_used(1)
-	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": []}
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1}
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
@@ -46,6 +52,19 @@ static func load_save(i := 0) -> Dictionary:
 				if d[k] is int: d[k] = int(parsed[k])
 				elif typeof(parsed[k]) == typeof(d[k]): d[k] = parsed[k]
 	return d
+
+
+## Whether super punch lv (1-based) is unlocked in this save: the story reached its chapter.
+static func super_unlocked(lv: int, save: Dictionary = {}) -> bool:
+	var s := save if not save.is_empty() else load_save()
+	var levels: Array = tuning().super.levels
+	return lv >= 1 and lv <= levels.size() and int(s.story) >= int(levels[lv - 1].get("unlock", 0))
+
+
+## The super punch to use in a fight: the equipped one if unlocked, otherwise the first.
+static func equipped_super() -> int:
+	var s := load_save()
+	return int(s.superLevel) if super_unlocked(int(s.superLevel), s) else 1
 
 
 static func write_save(d: Dictionary) -> void:

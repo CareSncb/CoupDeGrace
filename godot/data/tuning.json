@@ -25,20 +25,9 @@
  },
  "block": {
   "startup": 2,
-  "damageMult": 0.25,
-  "staminaCost": 6
+  "damageMult": 0.25
  },
  "hitstun": 18,
- "stamina": {
-  "max": 100,
-  "whiff": 4,
-  "blocked": 10,
-  "onHitTaken": 5,
-  "regenPerFrame": 0.35,
-  "regenDelay": 30,
-  "windedFrames": 90,
-  "windedRefill": 40
- },
  "meter": {
   "perCharge": 100,
   "charges": 1,
@@ -59,10 +48,55 @@
   "spacing": 6,
   "levels": [
    {
+    "id": "grace",
     "hits": 3,
     "mult": 2,
     "guardBreak": true,
-    "name": "COUP DE GRÂCE"
+    "unlock": 0,
+    "name": "COUP DE GRÂCE",
+    "desc": "Trois coups qui traversent la garde."
+   },
+   {
+    "id": "tornade",
+    "hits": 6,
+    "spacing": 4,
+    "mult": 2.3,
+    "guardBreak": true,
+    "unlock": 4,
+    "name": "TORNADE",
+    "desc": "Six crochets tourbillonnants, à toute vitesse."
+   },
+   {
+    "id": "marteau",
+    "hits": 1,
+    "startup": 20,
+    "mult": 2.6,
+    "guardBreak": true,
+    "stun": 90,
+    "unlock": 8,
+    "name": "MARTEAU DU PHARE",
+    "desc": "Les deux poings s’abattent d’en haut et l’assomment."
+   },
+   {
+    "id": "comete",
+    "hits": 2,
+    "spacing": 12,
+    "mult": 2.8,
+    "guardBreak": true,
+    "stun": 110,
+    "unlock": 12,
+    "name": "COMÈTE",
+    "desc": "Un crochet, puis un uppercut qui décolle en flammes."
+   },
+   {
+    "id": "eternelle",
+    "hits": 5,
+    "spacing": 5,
+    "mult": 3.4,
+    "guardBreak": true,
+    "unlock": 16,
+    "name": "GRÂCE ÉTERNELLE",
+    "desc": "La rafale du Phare, finie par un uppercut doré."
    }
   ]
  },

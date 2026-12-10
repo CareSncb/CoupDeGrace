@@ -133,6 +133,81 @@
    "counterWindow": 0,
    "cue": "white",
    "sound": "blade"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Rose épineuse",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "rose",
+    "flight": 25,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Rose épineuse",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "rose",
+    "flight": 25,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Rose épineuse",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "rose",
+    "flight": 25,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -189,6 +264,29 @@
       },
       {
        "move": "fleche"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetD"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -275,6 +373,29 @@
       {
        "taunt": 40,
        "say": "Touché ? Pas encore."
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetD"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

@@ -4,18 +4,22 @@ import { VOLT, MIRELA, TORO, CONSTANCE } from './opponents/argent.js';
 import { KAZIMIR, LULU, NOTAIRE, AMARU } from './opponents/or.js';
 import { HANA, TITAN, VESPER, IMPERIA } from './opponents/platine.js';
 import { SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM } from './opponents/legendes.js';
+import { addThrows } from './throws.js';
 
 /**
  * Circuits and their opponents, in fight order. A new boxer = a new definition plus one line here.
  * `upcoming` lists planned boxers not built yet (shown as "bientôt").
  */
-export const CIRCUITS = [
+const RAW = [
   { id: 'bronze', name: 'Circuit Bronze', color: '#d08a4c', opponents: [METRONOME, PIA, BRIOCHE, IXCHEL] },
   { id: 'argent', name: 'Circuit Argent', color: '#c9d2dc', opponents: [VOLT, MIRELA, TORO, CONSTANCE] },
   { id: 'or', name: 'Circuit Or', color: '#f2c14e', opponents: [KAZIMIR, LULU, NOTAIRE, AMARU] },
   { id: 'platine', name: 'Circuit Platine', color: '#b8f0ff', opponents: [HANA, TITAN, VESPER, IMPERIA] },
   { id: 'legendes', name: 'Circuit Légendes', color: '#ff5a3c', opponents: [SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM] },
 ];
+
+/** Every boxer also gets his thrown-object volley (data/throws.js). */
+export const CIRCUITS = RAW.map((c) => ({ ...c, opponents: c.opponents.map(addThrows) }));
 
 /** @returns {object|undefined} the opponent with this id */
 export function findOpponent(id) {

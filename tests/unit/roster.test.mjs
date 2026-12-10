@@ -11,7 +11,7 @@ import { HANA, TITAN, VESPER, IMPERIA } from '../../src/data/opponents/platine.j
 
 const ALL = CIRCUITS.flatMap((c) => c.opponents);
 const DEFENSES = ['dodgeL', 'dodgeR', 'duck'];
-const ANIMS = ['jab', 'hook', 'body', 'uppercut', 'overhead', 'charge', 'dive'];
+const ANIMS = ['throw', 'jab', 'hook', 'body', 'uppercut', 'overhead', 'charge', 'dive'];
 
 function fightingMatch(def, seed = 5) {
   const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.normal, seed });
@@ -378,5 +378,37 @@ test('trophies: 32, unique, each refers to something that exists', async () => {
     else if (t.kind === 'beatAll') assert.ok(circuits.includes(t.circuit), t.id);
     else if (['fight', 'fightMax', 'total'].includes(t.kind)) assert.ok(stats.includes(t.stat), t.id);
     else assert.ok(['story', 'wins', 'distinctGags'].includes(t.kind), `${t.id}: ${t.kind}`);
+  }
+});
+
+test('thrown objects: every boxer throws, volleys grow, every throw can be dodged', async () => {
+  for (const c of CIRCUITS) for (const def of c.opponents) {
+    if (def.id === 'lulu') continue;
+    const throws = Object.values(def.moves).filter((m) => m.thrown);
+    assert.ok(throws.length >= 3, def.id);
+    for (const m of throws) {
+      assert.ok(m.avoid.includes('dodgeL') && m.avoid.includes('dodgeR'), m.id);
+      assert.ok(m.telegraph > m.thrown.flight + 10, 'a wind-up before the flight');
+    }
+    for (const ph of def.phases) assert.ok(ph.patterns.some((p) => p.steps.some((s) => s.move === 'jetFin')), def.id);
+  }
+  const n = (id) => CIRCUITS.flatMap((c) => c.opponents).find((o) => o.id === id).phases[0].patterns.at(-1).steps.filter((s) => s.move).length;
+  assert.ok(n('sam') > n('pia'));
+});
+
+test('supers: each one lands its blows; the hammer and the comet leave him dazed', () => {
+  for (let lv = 1; lv <= TUNING.super.levels.length; lv++) {
+    const L = TUNING.super.levels[lv - 1];
+    const m = new Match({ tuning: TUNING, opponent: CIRCUITS[0].opponents[0], difficulty: DIFFICULTY.normal, seed: 3, superLevel: lv });
+    while (m.phase !== 'fight') { m.step({}); m.drainEvents(); }
+    m.opp.setState('guard', 100000); m.player.meter = 100;
+    m.step({ super: true });
+    const ev = [...m.drainEvents()];
+    let stunned = false;
+    for (let i = 0; i < 120; i++) { m.step({}); for (const e of m.drainEvents()) ev.push(e); if (m.opp.state === 'stunned') stunned = true; }
+    const hits = ev.filter((e) => e.type === 'hit' && e.by === 'player' && e.super);
+    assert.equal(ev.find((e) => e.type === 'super')?.id, L.id);
+    assert.equal(hits.length, L.hits, L.id);
+    if (L.stun) assert.ok(stunned, `${L.id} dazes`);
   }
 });

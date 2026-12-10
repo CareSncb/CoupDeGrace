@@ -214,6 +214,106 @@
    "counterWindow": 0.5,
    "cue": "white",
    "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Éponge du coin",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "sponge",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Éponge du coin",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "sponge",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Éponge du coin",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "sponge",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Éponge du coin",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "sponge",
+    "flight": 19,
+    "lob": true
+   }
   }
  },
  "phases": [
@@ -282,6 +382,41 @@
       },
       {
        "move": "coeur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -357,6 +492,41 @@
        "say": "Encore debout."
       }
      ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
     }
    ]
   },
@@ -416,6 +586,41 @@
       },
       {
        "move": "rugissement"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

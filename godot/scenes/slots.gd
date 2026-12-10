@@ -154,4 +154,4 @@ func _draw() -> void:
 		draw_rect(eb, Color("#c0392b") if ask else Color(1, 1, 1, 0.08))
 		draw_rect(eb, Color("#ff6a5a") if ask else Color(1, 1, 1, 0.3), false, 2.0)
 		_text("CONFIRMER ?" if ask else "✕ EFFACER", eb.get_center() + Vector2(0, 8), 20, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, eb.size.x)
-	_text("Touche une sauvegarde — ou flèches et A — Suppr : effacer", Vector2(960, 1050), 24, Color(1, 1, 1, 0.55), 0, HORIZONTAL_ALIGNMENT_CENTER, 1400.0, false)
+	_text("Touche une sauvegarde pour jouer" if GameData.touch_ui() else "Flèches et A pour jouer — Suppr : effacer", Vector2(960, 1050), 24, Color(1, 1, 1, 0.55), 0, HORIZONTAL_ALIGNMENT_CENTER, 1400.0, false)

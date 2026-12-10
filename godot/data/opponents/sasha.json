@@ -132,6 +132,106 @@
    "counterWindow": 0.5,
    "cue": "white",
    "sound": "heel"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Micro volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "mic",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Micro volant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "mic",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Micro volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "mic",
+    "flight": 19,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Micro volant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 37,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.34,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "mic",
+    "flight": 19,
+    "lob": true
+   }
   }
  },
  "phases": [
@@ -198,6 +298,41 @@
        "move": "projecteur"
       }
      ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
     }
    ]
   },
@@ -261,6 +396,41 @@
        "taunt": 90,
        "heal": 14,
        "say": "Un rappel ! Un rappel !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

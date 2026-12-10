@@ -136,6 +136,81 @@
    "duckPunish": 1.5,
    "cue": "red",
    "sound": "heel"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Castagnettes",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "castanet",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Castagnettes",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "castanet",
+    "flight": 28,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Castagnettes",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 46,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.27,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "castanet",
+    "flight": 28,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -219,6 +294,23 @@
       {
        "taunt": 70,
        "say": "¡Olé!"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -308,6 +400,23 @@
       {
        "taunt": 60,
        "say": "¡Otra vez!"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

@@ -132,6 +132,106 @@
    "airborne": true,
    "cue": "red",
    "sound": "wind"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Plume dard",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "feather",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Plume dard",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "feather",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Plume dard",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "feather",
+    "flight": 23,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Plume dard",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 41,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.31,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "feather",
+    "flight": 23,
+    "lob": true
+   }
   }
  },
  "phases": [
@@ -200,6 +300,29 @@
       {
        "taunt": 55,
        "say": "Le vent des Andes…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -271,6 +394,29 @@
        "move": "picado"
       }
      ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
     }
    ]
   },
@@ -333,6 +479,29 @@
       {
        "taunt": 45,
        "say": "¡Más alto!"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

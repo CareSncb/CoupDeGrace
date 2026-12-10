@@ -130,6 +130,81 @@
    "counterWindow": 0.5,
    "cue": "white",
    "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Fer à cheval",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "horseshoe",
+    "flight": 25,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Fer à cheval",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "horseshoe",
+    "flight": 25,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Fer à cheval",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 43,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.29,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "horseshoe",
+    "flight": 25,
+    "lob": false
+   }
   }
  },
  "phases": [
@@ -186,6 +261,29 @@
       },
       {
        "move": "charge"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetD"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }
@@ -249,6 +347,29 @@
       },
       {
        "move": "corne"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetD"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "jetFin"
       }
      ]
     }

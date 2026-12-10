@@ -21,6 +21,12 @@ var sfx_db := 0.0
 var _last := {}           # id -> time played (avoids stacking the same sound in one frame)
 
 
+## Tracks whether the player uses touch or keys / pad, for the on-screen hints (GameData.touch_ui).
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch: GameData.touched = true
+	elif (e is InputEventKey or e is InputEventJoypadButton) and e.is_pressed(): GameData.touched = false
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in VOICES:
@@ -133,7 +139,6 @@ func fight_event(e: Dictionary, m) -> void:
 			play("whoosh_big", -5.0, 0.9)
 			if e.get("perfect", false): play("perfect", -4.0, 1.0, 0.0)
 		"taunt": play("crowd_laugh", -10.0)
-		"winded": play("pant", -5.0, 1.0, 0.0)
 		"intro": play("crowd_cheer", -6.0)
 		"stunned": play("dizzy", -5.0)
 		"weakSpot": play("crowd_ooh", -4.0)

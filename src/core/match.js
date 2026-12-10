@@ -12,12 +12,13 @@ export class Match {
   /**
    * @param {{tuning:object, opponent:object, difficulty:object, seed?:number}} cfg
    */
-  constructor({ tuning, opponent, difficulty, seed = 1 }) {
+  constructor({ tuning, opponent, difficulty, seed = 1, superLevel = 1 }) {
     this.t = tuning; this.diff = difficulty; this.def = opponent;
     this.rng = new Rng(seed);
     this.gagRng = new Rng(seed + 7919); // its own stream: incidents never change the opponent's choices
     this.gag = null; this.gagAt = -1; this.roundFrames = 0;
     this.player = new Player(tuning);
+    this.player.superLevel = superLevel;
     this.opp = new Opponent(opponent, this.rng, difficulty);
     this.round = 1;
     this.timeLeft = tuning.match.roundSeconds * 60;
@@ -119,16 +120,15 @@ export class Match {
     if (v.parry) {
       // thrown into a parry stance: turned aside, and the answer comes at once
       p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
-      p.spendStamina(T.stamina.blocked, ev); s.combo = 0;
+      s.combo = 0;
       o.parried(ev);
       this.freeze = T.hitstop.counter;
       return;
     }
     const r = resolvePunchOnOpponent(pu, v);
-    if (r.result === 'whiff') { p.spendStamina(T.stamina.whiff, ev); ev.push({ type: 'whiff' }); return; }
+    if (r.result === 'whiff') { ev.push({ type: 'whiff' }); return; }
     if (r.result === 'blocked') {
       p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
-      p.spendStamina(T.stamina.blocked, ev);
       s.blocked++; s.combo = 0;
       o.onPunched('blocked', ev);
       ev.push({ type: 'blocked', by: 'opp', hand: pu.hand, high: pu.high, super: pu.super });
@@ -163,6 +163,8 @@ export class Match {
     }
     if (v.armor) { if (pu.super) o.armorBreak(ev); return; } // only a Coup de grâce stops him
     o.onPunched(counter ? 'counter' : 'hit', ev);
+    // some supers leave him dazed after their last blow
+    if (lvl?.stun && pu.blow === lvl.hits - 1 && this.phase === 'fight' && o.state !== 'down') o.setState('stunned', lvl.stun);
   }
 
   resolveAttack(m) {
@@ -185,7 +187,6 @@ export class Match {
     }
     if (r.result === 'blocked') {
       p.health -= dmg * T.block.damageMult;
-      p.spendStamina(T.block.staminaCost, ev);
       o.recoverFrames = Math.round(o.recoverFrames * 0.5);
       s.guarded++;
       ev.push({ type: 'blocked', by: 'player', move: m.id });
@@ -196,7 +197,6 @@ export class Match {
     const mult = r.mult * (p.committed ? 1.25 : 1);
     p.health -= dmg * mult;
     p.addMeter(-T.meter.lossOnHit);
-    p.spendStamina(T.stamina.onHitTaken, ev);
     p.setState('hit', T.hitstun); p.buffer = null;
     if (m.chill) { p.chill = m.chill; ev.push({ type: 'chill' }); } // frozen gloves: slower punches for a while
     if (m.drain && p.meter > 0) { p.addMeter(-m.drain); ev.push({ type: 'drain' }); } // steals the super meter
@@ -284,7 +284,7 @@ export class Match {
   startRound(n) {
     this.round = n; this.timeLeft = this.t.match.roundSeconds * 60;
     this.roundKD = { player: 0, opp: 0 };
-    this.player.resetState(); this.player.stamina = this.t.stamina.max;
+    this.player.resetState();
     this.opp.resetForRound();
     this.phase = 'intro'; this.pf = 0;
     this.gag = null; this.planGag();
