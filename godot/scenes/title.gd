@@ -39,6 +39,7 @@ func _ready() -> void:
 	else:
 		items.append({"label": "MODE HISTOIRE", "sub": "La salle du Phare", "act": "story"})
 	items.append({"label": "COMBAT LIBRE", "sub": "Choisis ton adversaire", "act": "free"})
+	items.append({"label": "DUEL ENTRE AMIS", "sub": "En ligne, avec un code", "act": "duel"})
 	var nsup := 0
 	for i in (GameData.tuning().super.levels as Array).size():
 		if GameData.super_unlocked(i + 1, save): nsup += 1
@@ -64,7 +65,7 @@ func _bust(who: String, mood: String, pos: Vector2, facing: float) -> BoxerView.
 
 
 func _item_rect(i: int) -> Rect2:
-	return Rect2(660, 380 + i * 104, 600, 90)
+	return Rect2(660, 380 + i * 88, 600, 78)
 
 
 func _go(i: int) -> void:
@@ -77,6 +78,8 @@ func _go(i: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/story.tscn")
 		"slots":
 			get_tree().change_scene_to_file("res://scenes/slots.tscn")
+		"duel":
+			get_tree().change_scene_to_file("res://scenes/duel.tscn")
 		"supers":
 			get_tree().change_scene_to_file("res://scenes/supers.tscn")
 		"trophies":

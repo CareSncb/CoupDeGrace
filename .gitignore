@@ -5,3 +5,6 @@ godot/.godot/
 production/session-logs/
 godot/.export_templates/
 build/
+
+# Cloudflare deploy cache
+server/.wrangler/

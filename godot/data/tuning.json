@@ -132,6 +132,17 @@
  "player": {
   "health": 100
  },
+ "duel": {
+  "startup": 15,
+  "recovery": 14,
+  "guardCrush": 3,
+  "crushStun": 36,
+  "counterMult": 1.5,
+  "duckBodyMult": 1.25,
+  "damageMult": 2.4,
+  "roundSeconds": 90,
+  "inputDelay": 3
+ },
  "recover": {
   "perPress": 1.5,
   "maxPerDown": 25

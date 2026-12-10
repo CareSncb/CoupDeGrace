@@ -9,6 +9,8 @@ var meter: float = 0.0
 ## The super punch equipped (1-based index in tuning.super.levels).
 var super_level := 1
 var knockdowns := 0
+## Punches blocked in a row (duel: the guard breaks after tuning.duel.guardCrush).
+var blocks := 0
 
 var state := "idle"
 var f := 0

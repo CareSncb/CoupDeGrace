@@ -43,6 +43,13 @@ export const TUNING = {
   /** Logic slow-motion after a knockdown (frames, and the speed the loop runs at). */
   slowmo: { knockdownFrames: 70, scale: 0.35 },
   player: { health: 100 },
+  /**
+   * Online duel between two friends (core/duel.js): both boxers are players. Punches get a real
+   * wind-up (startup) so they can be read and dodged across the network like an opponent's.
+   * A block holds guardCrush punches in a row, then breaks (crushStun). A duck only avoids head
+   * punches; a body punch into it hurts duckBodyMult. Damage is scaled by damageMult.
+   */
+  duel: { startup: 15, recovery: 14, guardCrush: 3, crushStun: 36, counterMult: 1.5, duckBodyMult: 1.25, damageMult: 2.4, roundSeconds: 90, inputDelay: 3 },
   /** While the opponent is on the floor, each punch press heals the player (health points),
    *  up to maxPerDown per knockdown. */
   recover: { perPress: 1.5, maxPerDown: 25 },
