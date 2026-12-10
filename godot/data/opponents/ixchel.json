@@ -23,6 +23,12 @@
   "zone": "head",
   "label": "CONTRE-PIED"
  },
+ "gag": {
+  "id": "mariachi",
+  "kind": "pause",
+  "frames": 170,
+  "text": "UN ORCHESTRE DE MARIACHIS !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 30,

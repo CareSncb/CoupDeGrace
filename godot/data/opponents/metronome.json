@@ -21,6 +21,12 @@
   "zone": "body",
   "label": "CONTRETEMPS"
  },
+ "gag": {
+  "id": "tick",
+  "kind": "opp",
+  "frames": 100,
+  "text": "IL REMONTE SA MONTRE !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 40,

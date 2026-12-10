@@ -21,6 +21,12 @@
   "zone": "body",
   "label": "MIROIR BRISÉ"
  },
+ "gag": {
+  "id": "mirror",
+  "kind": "opp",
+  "frames": 100,
+  "text": "ELLE SE RECOIFFE !"
+ },
  "guard": {
   "mode": "adaptive",
   "first": "high"

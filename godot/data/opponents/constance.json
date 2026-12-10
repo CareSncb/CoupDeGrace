@@ -22,6 +22,12 @@
   "zone": "head",
   "label": "TOUCHÉE"
  },
+ "gag": {
+  "id": "bow",
+  "kind": "opp",
+  "frames": 90,
+  "text": "ELLE SALUE LE PUBLIC !"
+ },
  "guard": {
   "mode": "all"
  },

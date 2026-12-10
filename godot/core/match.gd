@@ -22,6 +22,11 @@ var down = null  # Dictionary or null
 var result = null  # Dictionary or null
 var score = null
 var frame := 0
+var gag_rng: Rng          # its own stream: incidents never change the opponent's choices
+var gag = null            # the running 'pause' incident (Dictionary) or null
+var gag_at := -1
+var round_frames := 0
+var force_gag := ""      # captures only (--gag=<id>): that incident, early in round 1
 var stats := {
 	"thrown": 0, "landed": 0, "blocked": 0, "counters": 0, "supers": 0, "dodges": 0, "perfectDodges": 0,
 	"taken": 0, "guarded": 0, "ripostes": 0, "combo": 0, "maxCombo": 0, "kdInflicted": 0, "kdSuffered": 0,
@@ -36,6 +41,41 @@ func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, see
 	opp = OpponentAI.new(def, rng, diff)
 	time_left = int(t.match.roundSeconds) * 60
 	events.append({"type": "intro", "round": 1})
+	gag_rng = Rng.new(seed_value + 7919)
+	plan_gag()
+
+
+## Picks whether and when this round has a wacky incident.
+func plan_gag() -> void:
+	var G: Dictionary = t.gags
+	var yes := gag_rng.next() < float(G.chance)
+	var at := gag_rng.range_int(int(G.minFrame), int(G.maxFrame))
+	gag_at = at if yes else -1
+	round_frames = 0
+
+
+## Fires the round's incident when both boxers are neutral.
+func maybe_gag() -> bool:
+	var p := player
+	var o := opp
+	if gag_at < 0 or round_frames < gag_at: return false
+	if not (o.state == "guard" or o.state == "idle") or not (p.state == "idle" or p.state == "block"): return false
+	var pool: Array = []
+	for g in t.gags.list:
+		var c: Dictionary = (g as Dictionary).duplicate(); c["w"] = 1; pool.append(c)
+	if def.has("gag"):
+		var c2: Dictionary = (def.gag as Dictionary).duplicate(); c2["w"] = 3; pool.append(c2)
+	var gg: Dictionary = gag_rng.weighted(pool)
+	for c3 in pool:
+		if c3.id == force_gag: gg = c3
+	gag_at = -1
+	events.append({"type": "gag", "id": gg.id, "kind": gg.kind, "frames": gg.frames, "text": gg.text})
+	if gg.kind == "opp": o.set_state("stunned", int(gg.frames))
+	elif gg.kind == "player":
+		p.set_state("hit", int(gg.frames)); o.set_state("guard", int(gg.frames))
+	else:
+		phase = "gag"; pf = 0; gag = gg; p.reset_state(); o.set_state("guard", 30)
+	return true
 
 
 ## Events since the last call.
@@ -65,6 +105,9 @@ func step(inp: Dictionary = {}) -> void:
 				phase = "fight"; pf = 0; events.append({"type": "bell", "start": true})
 		"fight": fight_step()
 		"count": count_step(inp)
+		"gag":
+			if pf >= int(gag.frames):
+				phase = "fight"; gag = null; events.append({"type": "gagEnd"})
 		"roundBreak":
 			if pf >= t.match.breakFrames: start_round(round + 1)
 
@@ -78,6 +121,8 @@ func fight_step() -> void:
 	if time_left <= 0:
 		end_round()
 		return
+	round_frames += 1
+	if maybe_gag() and phase != "fight": return
 	var n0 := ev.size()
 	var punch = p.tick(ev)
 	for i in range(n0, ev.size()):
@@ -228,7 +273,7 @@ func knockdown(who: String) -> void:
 		var g: Dictionary = def.getup
 		var at: int = int(g.counts[n - 1] - diff.getupBonus) if n <= g.counts.size() else 99
 		down = {"who": who, "count": 0, "getupAt": 99 if tko else at,
-			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko}
+			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko, "healed": 0.0}
 		player.set_state("idle"); player.buffer = null
 	else:
 		player.knockdowns += 1; stats.kdSuffered += 1
@@ -260,6 +305,14 @@ func count_step(inp: Dictionary) -> void:
 			phase = "fight"; down = null
 			events.append({"type": "getup", "who": "player"})
 			return
+	if d.who == "opp" and not d.tko and (inp.get("punchL", false) or inp.get("punchR", false) or inp.get("super", false)):
+		# catch your breath: mashing while he is down heals a little
+		var room := minf(float(T.recover.maxPerDown) - float(d.healed), float(T.player.health) - player.health)
+		var h := minf(float(T.recover.perPress), room)
+		if h > 0:
+			player.health += h
+			d.healed = float(d.healed) + h
+			events.append({"type": "recover", "amount": h, "total": d.healed})
 	if d.who == "opp" and d.count >= d.getupAt:
 		opp.get_up(d.restore)
 		phase = "fight"; down = null
@@ -286,6 +339,7 @@ func start_round(n: int) -> void:
 	player.reset_state(); player.stamina = float(t.stamina.max)
 	opp.reset_for_round()
 	phase = "intro"; pf = 0
+	gag = null; plan_gag()
 	events.append({"type": "intro", "round": n})
 
 

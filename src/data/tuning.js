@@ -33,6 +33,28 @@ export const TUNING = {
   /** Logic slow-motion after a knockdown (frames, and the speed the loop runs at). */
   slowmo: { knockdownFrames: 70, scale: 0.35 },
   player: { health: 100 },
+  /** While the opponent is on the floor, each punch press heals the player (health points),
+   *  up to maxPerDown per knockdown. */
+  recover: { perPress: 1.5, maxPerDown: 25 },
+  /** Wacky incidents: at most one per round, at a random moment between minFrame and maxFrame
+   *  of fighting, when both boxers are neutral. kind 'opp': he is distracted (open to punches);
+   *  'pause': the referee stops the fight for a moment; 'player': you are stuck (he waits, laughing).
+   *  An opponent's own `gag` joins the list with weight 3. */
+  gags: {
+    chance: 0.7, minFrame: 600, maxFrame: 2400,
+    list: [
+      { id: 'short', kind: 'opp', frames: 110, text: 'SON SHORT TOMBE !' },
+      { id: 'sneeze', kind: 'opp', frames: 70, text: 'ATCHOUM !' },
+      { id: 'phone', kind: 'opp', frames: 95, text: 'SON TÉLÉPHONE SONNE !' },
+      { id: 'mum', kind: 'opp', frames: 95, text: 'SA MAMAN EST DANS LE PUBLIC !' },
+      { id: 'pigeon', kind: 'opp', frames: 110, text: 'UN PIGEON SUR SA TÊTE !' },
+      { id: 'duck', kind: 'pause', frames: 170, text: 'UN CANARD EN PLASTIQUE SUR LE RING !' },
+      { id: 'mascot', kind: 'pause', frames: 190, text: 'LA MASCOTTE ENVAHIT LE RING !' },
+      { id: 'ball', kind: 'pause', frames: 150, text: 'BALLON DE PLAGE !' },
+      { id: 'banana', kind: 'player', frames: 55, text: 'PEAU DE BANANE !' },
+      { id: 'lace', kind: 'player', frames: 65, text: 'TON LACET EST DÉFAIT !' },
+    ],
+  },
   getup: { mashPerPress: 9, decayPerFrame: 0.15, baseNeed: 100, needPerKnockdown: 45, restore: [0.6, 0.4, 0.25] },
   match: { rounds: 3, roundSeconds: 120, tkoKnockdowns: 3, betweenRoundHeal: 0.15, introFrames: 100, breakFrames: 240, fallFrames: 60 },
 };

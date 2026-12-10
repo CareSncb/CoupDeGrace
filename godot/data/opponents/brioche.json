@@ -18,6 +18,12 @@
   "zone": "head",
   "label": "LA BOUCHE PLEINE"
  },
+ "gag": {
+  "id": "croissant",
+  "kind": "opp",
+  "frames": 110,
+  "text": "UN CROISSANT VOLE DANS LE RING !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 70,

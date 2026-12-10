@@ -21,6 +21,12 @@
   "zone": "head",
   "label": "FOUDRE RENVOYÉE"
  },
+ "gag": {
+  "id": "phone",
+  "kind": "opp",
+  "frames": 95,
+  "text": "SON FAN-CLUB L’APPELLE !"
+ },
  "guard": {
   "mode": "random",
   "period": 40,

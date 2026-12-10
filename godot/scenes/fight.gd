@@ -33,6 +33,9 @@ var referee: Referee
 var opp_view: BoxerView
 var pl_view: BoxerView
 var fx: Fx
+var gags: Gags
+var manga: MangaFx
+var word_i := 0
 var hud: Hud
 var anim_o: BoxAnimator
 var anim_p: BoxAnimator
@@ -84,6 +87,8 @@ func _ready() -> void:
 	add_child(pl_view)
 	fx = Fx.new()
 	add_child(fx)
+	gags = Gags.new()
+	add_child(gags)
 	anim_o = BoxAnimator.new("front")
 	anim_p = BoxAnimator.new("back")
 	var layer := CanvasLayer.new()
@@ -93,6 +98,8 @@ func _ready() -> void:
 	flash_rect.color = Color(1, 1, 1, 0)
 	flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(flash_rect)
+	manga = MangaFx.new()
+	layer.add_child(manga)
 	hud = Hud.new()
 	hud.m = m
 	hud.opp_view = opp_view
@@ -100,6 +107,8 @@ func _ready() -> void:
 	hud.accent = Color(circ.color)
 	layer.add_child(hud)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
+	if cap.has("gag"):
+		m.force_gag = String(cap.gag); m.gag_at = 90
 	touch = TouchPad.new()
 	touch.sink = _axis
 	layer.add_child(touch)
@@ -119,7 +128,13 @@ func _input(e: InputEvent) -> void:
 	if m.phase == "over" and over_t > 2.0 and not demo and e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventJoypadButton or e is InputEventScreenTouch or e is InputEventMouseButton):
 		leave = true
 	if leave and cap.is_empty():
-		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+		if GameData.story_fight:
+			# story mode: the result goes back to the story (Escape mid-fight counts as a loss)
+			GameData.story_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
+			GameData.story_fight = false
+			get_tree().change_scene_to_file("res://scenes/story.tscn")
+		else:
+			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		return
 	var act = null
 	var down := false
@@ -210,6 +225,8 @@ func _update_views(dt: float) -> void:
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
 	pl_view.pose = pp
+	gags.head = _opp_head_screen()
+	gags.waist = OPP_POS + Vector2(0, -40 * OPP_SCALE)
 	# the weak-spot tell: a twinkle where it must be hit, while it is open
 	var open := _weak_open()
 	fx.tell = move_toward(fx.tell, 1.0 if open else 0.0, (dt if dt > 0.0 else 1.0 / 60.0) * (12.0 if open else 5.0))
@@ -300,9 +317,15 @@ func _events(evs: Array) -> void:
 					else:
 						trauma = maxf(trauma, 0.18)
 					fx.add(kind, at, dir)
-					# secondary motion: the head snaps, the body squashes
-					anim_o.impulse("headRot", dir * (6.0 if e.high else 1.5))
-					anim_o.impulse("squish", 3.0 if e.high else -2.0)
+					# secondary motion: the head snaps, the body squashes; big hits knock him back
+					var lvl: float = {"light": 0.0, "strong": 1.0, "counter": 2.0, "critical": 3.0}.get(kind, 0.0)
+					anim_o.impulse("headRot", dir * (6.0 if e.high else 1.5) * (1.0 + lvl * 0.35))
+					anim_o.impulse("squish", (3.0 if e.high else -2.0) * (1.0 + lvl * 0.3))
+					if lvl > 0.0:
+						anim_o.impulse("x", dir * 500.0 * lvl)
+						anim_o.impulse("lean", dir * 1.2 * lvl)
+						anim_o.impulse("y", -300.0 * lvl if not e.high else 200.0 * lvl)
+					_hit_word(kind, at, dir)
 				else:
 					var mv := _move(e.move)
 					var anim: String = mv.get("anim", "jab")
@@ -314,6 +337,9 @@ func _events(evs: Array) -> void:
 					zoom_kick = 0.03
 					anim_p.flash = 1.0
 					fx.add("hurt", PL_POS + Vector2(memo.pHitDir * -20, -330 * PL_SCALE), 1.0)
+					manga.word(["OUF !", "AÏE !", "OUILLE !"][word_i % 3], Vector2(960 + memo.pHitDir * 330, 640), 74, Color("#ff6a5a"), memo.pHitDir * 0.12)
+					word_i += 1
+					if e.dmg > 12: manga.focus(Vector2(960, 620), 0.3)
 					anim_p.impulse("headX", memo.pHitDir * 900.0)
 			"blocked":
 				if e.by == "opp":
@@ -334,6 +360,8 @@ func _events(evs: Array) -> void:
 			"stunned":
 				hud.popup("SONNÉ !", Color("#ffb02e"), Vector2(960, 330), true)
 			"weakSpot":
+				manga.impact(_opp_head_screen(), 0.1)
+				manga.focus(_opp_head_screen(), 0.8)
 				# the opponent's flaw: a big moment, slowed down, the crowd on its feet
 				hud.popup("POINT FAIBLE !", Color("#ffd84a"), Vector2(960, 300), true)
 				hud.popup(String(e.label), Color.WHITE, Vector2(960, 380))
@@ -354,13 +382,31 @@ func _events(evs: Array) -> void:
 				ring.hype = 1.0
 				flash_rect.color = Color(1, 1, 1, 0.5)
 				hud.popup("K.-O. !" if e.tko else "AU TAPIS !", Color("#ff5a4a"), Vector2(960, 400), true)
+				var kd_at := _opp_head_screen() if e.who == "opp" else Vector2(960, 700)
+				manga.impact(kd_at, 0.12)
+				manga.focus(kd_at, 1.0)
 				referee.enter()
+				if e.who == "opp" and not e.tko and m.player.health < float(m.t.player.health):
+					hud.popup("FRAPPE VITE : REPRENDS TON SOUFFLE !", Color("#7dffb0"), Vector2(520, 560))
 			"bell":
 				ring.hype = 0.6
 				hud.popup("BOXE !" if e.start else "GONG !", Color.WHITE, Vector2(960, 420), true)
 			"count":
 				referee.count()
 				hud.popup(str(e.get("n", "")), Color.WHITE, Vector2(1290, 420), true)
+			"gag":
+				gags.start(e)
+				hud.popup(String(e.text), Color("#ffe14a"), Vector2(960, 250), true)
+				ring.hype = 0.9
+				trauma = maxf(trauma, 0.35)
+				if e.kind == "pause": referee.enter()
+			"gagEnd":
+				referee.leave()
+				hud.popup("BOXE !", Color.WHITE, Vector2(960, 420), true)
+			"recover":
+				# a green "+" every few points, not on every press
+				if int(float(e.total) / 5.0) != int((float(e.total) - float(e.amount)) / 5.0):
+					hud.popup("+%d" % int(e.total), Color("#7dffb0"), Vector2(360, 230))
 			"getup":
 				referee.leave()
 			"matchEnd":
@@ -368,6 +414,23 @@ func _events(evs: Array) -> void:
 				else: referee.leave()
 			"telegraph":
 				pass
+
+
+## A comic-book sound word on the player's hits: bigger and louder for bigger hits.
+func _hit_word(kind: String, at: Vector2, dir: float) -> void:
+	word_i += 1
+	var off := Vector2(-dir * 170, -90)
+	match kind:
+		"light": manga.word(["PAF !", "POC !", "TAP !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
+		"strong": manga.word(["BAM !", "PAN !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
+		"counter":
+			manga.word("VLAAAN !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
+			manga.focus(at, 0.5)
+		"critical":
+			manga.word("BOOOUM !!!", Vector2(960, 470), 160, Color("#fff2b0"), -0.1, 0.9)
+			manga.impact(at, 0.09)
+			manga.focus(at, 0.8)
+		"blocked": manga.word("TOC", at + off * 0.6, 52, Color("#a8d8ff"), dir * 0.1, 0.35)
 
 
 func _move(id) -> Dictionary:

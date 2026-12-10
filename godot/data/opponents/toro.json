@@ -18,6 +18,12 @@
   "zone": "body",
   "label": "DANS LES CORDES"
  },
+ "gag": {
+  "id": "red",
+  "kind": "opp",
+  "frames": 110,
+  "text": "UN FOULARD ROUGE DANS LE PUBLIC !"
+ },
  "guard": {
   "mode": "high"
  },

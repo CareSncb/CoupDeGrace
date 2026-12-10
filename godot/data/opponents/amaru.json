@@ -22,6 +22,12 @@
   "zone": "body",
   "label": "AILE BRISÉE"
  },
+ "gag": {
+  "id": "pigeon",
+  "kind": "opp",
+  "frames": 110,
+  "text": "UN PIGEON LE PREND POUR UN NID !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 45,

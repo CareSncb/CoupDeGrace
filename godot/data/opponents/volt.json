@@ -21,6 +21,12 @@
   "zone": "any",
   "label": "COURT-CIRCUIT"
  },
+ "gag": {
+  "id": "shock",
+  "kind": "opp",
+  "frames": 100,
+  "text": "IL S’ÉLECTROCUTE TOUT SEUL !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 45,

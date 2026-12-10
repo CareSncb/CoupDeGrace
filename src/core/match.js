@@ -15,6 +15,8 @@ export class Match {
   constructor({ tuning, opponent, difficulty, seed = 1 }) {
     this.t = tuning; this.diff = difficulty; this.def = opponent;
     this.rng = new Rng(seed);
+    this.gagRng = new Rng(seed + 7919); // its own stream: incidents never change the opponent's choices
+    this.gag = null; this.gagAt = -1; this.roundFrames = 0;
     this.player = new Player(tuning);
     this.opp = new Opponent(opponent, this.rng, difficulty);
     this.round = 1;
@@ -29,6 +31,31 @@ export class Match {
       taken: 0, guarded: 0, ripostes: 0, combo: 0, maxCombo: 0, kdInflicted: 0, kdSuffered: 0, damageDealt: 0, frames: 0,
     };
     this.events.push({ type: 'intro', round: 1 });
+    this.planGag();
+  }
+
+  /** Picks whether and when this round has a wacky incident. */
+  planGag() {
+    const G = this.t.gags, r = this.gagRng;
+    const yes = r.next() < G.chance;
+    const at = r.int(G.minFrame, G.maxFrame);
+    this.gagAt = yes ? at : -1; this.roundFrames = 0;
+  }
+
+  /** Fires the round's incident when both boxers are neutral. */
+  maybeGag() {
+    const p = this.player, o = this.opp;
+    if (this.gagAt < 0 || this.roundFrames < this.gagAt) return false;
+    if (!(o.state === 'guard' || o.state === 'idle') || !(p.state === 'idle' || p.state === 'block')) return false;
+    const pool = this.t.gags.list.map(g => ({ ...g, w: 1 }));
+    if (this.def.gag) pool.push({ ...this.def.gag, w: 3 });
+    const g = this.gagRng.weighted(pool);
+    this.gagAt = -1;
+    this.events.push({ type: 'gag', id: g.id, kind: g.kind, frames: g.frames, text: g.text });
+    if (g.kind === 'opp') o.setState('stunned', g.frames);
+    else if (g.kind === 'player') { p.setState('hit', g.frames); o.setState('guard', g.frames); }
+    else { this.phase = 'gag'; this.pf = 0; this.gag = g; p.resetState(); o.setState('guard', 30); }
+    return true;
   }
 
   /** @returns {object[]} events since the last call */
@@ -50,6 +77,9 @@ export class Match {
         break;
       case 'fight': this.fightStep(); break;
       case 'count': this.countStep(inp); break;
+      case 'gag':
+        if (this.pf >= this.gag.frames) { this.phase = 'fight'; this.gag = null; this.events.push({ type: 'gagEnd' }); }
+        break;
       case 'roundBreak':
         if (this.pf >= this.t.match.breakFrames) this.startRound(this.round + 1);
         break;
@@ -60,6 +90,8 @@ export class Match {
     const p = this.player, o = this.opp, ev = this.events;
     this.stats.frames++;
     if (--this.timeLeft <= 0) { this.endRound(); return; }
+    this.roundFrames++;
+    if (this.maybeGag() && this.phase !== 'fight') return;
     const n0 = ev.length;
     const punch = p.tick(ev);
     for (let i = n0; i < ev.length; i++) {
@@ -184,7 +216,7 @@ export class Match {
       this.opp.knockDown(); this.stats.kdInflicted++;
       const n = this.opp.knockdowns, g = this.def.getup;
       const at = n <= g.counts.length ? g.counts[n - 1] - this.diff.getupBonus : 99;
-      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko };
+      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0 };
       this.player.setState('idle'); this.player.buffer = null;
     } else {
       this.player.knockdowns++; this.stats.kdSuffered++;
@@ -220,6 +252,15 @@ export class Match {
         return;
       }
     }
+    if (d.who === 'opp' && !d.tko && (inp.punchL || inp.punchR || inp.super)) {
+      // catch your breath: mashing while he is down heals a little
+      const room = Math.min(T.recover.maxPerDown - d.healed, T.player.health - this.player.health);
+      const h = Math.min(T.recover.perPress, room);
+      if (h > 0) {
+        this.player.health += h; d.healed += h;
+        ev.push({ type: 'recover', amount: h, total: d.healed });
+      }
+    }
     if (d.who === 'opp' && d.count >= d.getupAt) {
       this.opp.getUp(d.restore);
       this.phase = 'fight'; this.down = null;
@@ -245,6 +286,7 @@ export class Match {
     this.player.resetState(); this.player.stamina = this.t.stamina.max;
     this.opp.resetForRound();
     this.phase = 'intro'; this.pf = 0;
+    this.gag = null; this.planGag();
     this.events.push({ type: 'intro', round: n });
   }
 

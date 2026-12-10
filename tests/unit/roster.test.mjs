@@ -333,3 +333,18 @@ test('Imperia: a punch into her parry stance is answered at once; waiting opens 
   assert.equal(m.opp.state, 'recover');
   assert.equal(m.opp.vulnerability().open, true);
 });
+
+test('story: one fight per opponent, in circuit order, with known speakers and moods', async () => {
+  const { FIGHTS, CAST, PROLOGUE, CHAPTERS, ENDING, LOSE_LINES } = await import('../../src/data/story.js');
+  const { CIRCUITS } = await import('../../src/data/roster.js');
+  const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
+  assert.deepEqual(FIGHTS.map((f) => f.opp), ids);
+  const moods = ['confident', 'jolly', 'taunt', 'focus', 'angry', 'shout', 'smug', 'tired', 'pain', 'panic', 'dizzy', 'down', 'defeated', 'victory'];
+  const lines = [...PROLOGUE, ...ENDING, ...LOSE_LINES, ...Object.values(CHAPTERS).flatMap((c) => c.lines), ...FIGHTS.flatMap((f) => [...f.before, ...f.win])];
+  for (const l of lines) {
+    assert.ok(CAST[l.who] || ids.includes(l.who), `speaker ${l.who}`);
+    assert.ok(moods.includes(l.mood), `mood ${l.mood}`);
+    assert.ok(l.text.length <= 130, `too long: ${l.text}`);
+  }
+  for (const c of CIRCUITS) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
+});

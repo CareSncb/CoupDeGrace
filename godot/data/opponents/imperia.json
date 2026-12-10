@@ -22,6 +22,12 @@
   "zone": "head",
   "label": "LÈSE-MAJESTÉ"
  },
+ "gag": {
+  "id": "crown",
+  "kind": "opp",
+  "frames": 110,
+  "text": "SA COURONNE TOMBE !"
+ },
  "guard": {
   "mode": "adaptive",
   "first": "high",

@@ -6,6 +6,26 @@ static var _cache := {}
 ## The opponent chosen in the menu for the next fight, and the last one fought (menu cursor).
 static var next_opp := ""
 static var last_opp := ""
+## Story mode: whether the next fight belongs to the story, and how it ended ("win" / "lose").
+static var story_fight := false
+static var story_result := ""
+
+const SAVE_PATH := "user://save.json"
+
+
+## Saved progress: {"story": number of story fights won, "tries": losses on the current one}.
+static func load_save() -> Dictionary:
+	var d := {"story": 0, "tries": 0}
+	if FileAccess.file_exists(SAVE_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+		if parsed is Dictionary:
+			for k in d: d[k] = int(parsed.get(k, d[k]))
+	return d
+
+
+static func write_save(d: Dictionary) -> void:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(d))
 
 
 static func load_json(path: String):

@@ -18,6 +18,12 @@
   "zone": "any",
   "label": "PIED EN L’AIR"
  },
+ "gag": {
+  "id": "selfie",
+  "kind": "opp",
+  "frames": 100,
+  "text": "ELLE PREND UN SELFIE !"
+ },
  "guard": {
   "mode": "random",
   "period": 32,

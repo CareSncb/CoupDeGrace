@@ -204,3 +204,36 @@ test('a whole AI fight runs without errors through all phases', () => {
   assert.equal(m.phase, 'over');
   assert.ok(seen.has(1), 'reached phase 2');
 });
+
+test('recover: mashing while the opponent is down heals, up to the cap', () => {
+  const m = fightingMatch();
+  m.player.health = 40;
+  m.knockdown('opp');
+  const ev = [];
+  for (let i = 0; i < 160 && m.phase === 'count'; i++) { m.step(i % 2 ? { punchL: true } : {}); ev.push(...m.drainEvents()); }
+  assert.ok(ev.some(e => e.type === 'recover'), 'recover events');
+  assert.ok(m.player.health > 40, 'healed');
+  assert.ok(m.player.health <= 40 + TUNING.recover.maxPerDown + 1e-9, 'capped per knockdown');
+});
+
+test('gags: a wacky incident happens in some rounds and the fight goes on after it', () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const m = fightingMatch(seed);
+    for (let i = 0; i < 60 * 60 && m.phase !== 'over'; i++) {
+      m.step({ down: true });
+      for (const e of m.drainEvents()) {
+        if (e.type !== 'gag') continue;
+        seen++;
+        assert.ok(['opp', 'pause', 'player'].includes(e.kind));
+        if (e.kind === 'opp') assert.equal(m.opp.state, 'stunned');
+        if (e.kind === 'pause') {
+          assert.equal(m.phase, 'gag');
+          run(m, e.frames + 2, { down: true });
+          assert.equal(m.phase, 'fight');
+        }
+      }
+    }
+  }
+  assert.ok(seen >= 5, `incidents seen: ${seen}`);
+});

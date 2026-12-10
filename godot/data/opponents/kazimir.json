@@ -22,6 +22,12 @@
   "zone": "body",
   "label": "DÉGEL"
  },
+ "gag": {
+  "id": "sneeze",
+  "kind": "opp",
+  "frames": 90,
+  "text": "ATCHOUM GLACÉ !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 90,

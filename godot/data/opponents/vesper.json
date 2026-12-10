@@ -21,6 +21,12 @@
   "zone": "head",
   "label": "LEVER DU JOUR"
  },
+ "gag": {
+  "id": "lights",
+  "kind": "pause",
+  "frames": 150,
+  "text": "PANNE DE COURANT !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 55,

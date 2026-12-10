@@ -21,6 +21,12 @@
   "zone": "head",
   "label": "PRISE AU VOL"
  },
+ "gag": {
+  "id": "boomerang",
+  "kind": "opp",
+  "frames": 110,
+  "text": "SON BOOMERANG LUI REVIENT DESSUS !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 50,

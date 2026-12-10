@@ -21,6 +21,12 @@
   "zone": "head",
   "label": "VICE DE FORME"
  },
+ "gag": {
+  "id": "paper",
+  "kind": "pause",
+  "frames": 160,
+  "text": "IL FAIT SIGNER UN FORMULAIRE À L’ARBITRE !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 60,

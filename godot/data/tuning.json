@@ -107,6 +107,77 @@
  "player": {
   "health": 100
  },
+ "recover": {
+  "perPress": 1.5,
+  "maxPerDown": 25
+ },
+ "gags": {
+  "chance": 0.7,
+  "minFrame": 600,
+  "maxFrame": 2400,
+  "list": [
+   {
+    "id": "short",
+    "kind": "opp",
+    "frames": 110,
+    "text": "SON SHORT TOMBE !"
+   },
+   {
+    "id": "sneeze",
+    "kind": "opp",
+    "frames": 70,
+    "text": "ATCHOUM !"
+   },
+   {
+    "id": "phone",
+    "kind": "opp",
+    "frames": 95,
+    "text": "SON TÉLÉPHONE SONNE !"
+   },
+   {
+    "id": "mum",
+    "kind": "opp",
+    "frames": 95,
+    "text": "SA MAMAN EST DANS LE PUBLIC !"
+   },
+   {
+    "id": "pigeon",
+    "kind": "opp",
+    "frames": 110,
+    "text": "UN PIGEON SUR SA TÊTE !"
+   },
+   {
+    "id": "duck",
+    "kind": "pause",
+    "frames": 170,
+    "text": "UN CANARD EN PLASTIQUE SUR LE RING !"
+   },
+   {
+    "id": "mascot",
+    "kind": "pause",
+    "frames": 190,
+    "text": "LA MASCOTTE ENVAHIT LE RING !"
+   },
+   {
+    "id": "ball",
+    "kind": "pause",
+    "frames": 150,
+    "text": "BALLON DE PLAGE !"
+   },
+   {
+    "id": "banana",
+    "kind": "player",
+    "frames": 55,
+    "text": "PEAU DE BANANE !"
+   },
+   {
+    "id": "lace",
+    "kind": "player",
+    "frames": 65,
+    "text": "TON LACET EST DÉFAIT !"
+   }
+  ]
+ },
  "getup": {
   "mashPerPress": 9,
   "decayPerFrame": 0.15,

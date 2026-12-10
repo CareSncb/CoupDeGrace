@@ -18,6 +18,12 @@
   "zone": "any",
   "label": "BLINDAGE FENDU"
  },
+ "gag": {
+  "id": "short",
+  "kind": "opp",
+  "frames": 120,
+  "text": "SON SHORT CRAQUE !"
+ },
  "guard": {
   "mode": "alternate",
   "period": 70,

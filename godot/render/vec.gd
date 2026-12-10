@@ -7,6 +7,11 @@ extends RefCounted
 ## Main light comes from the upper left; the coloured rim light from the arena hits the right edge.
 const KEY := Vector2(-0.55, -0.83)
 const RIM := Vector2(0.9, -0.2)
+## Manga ink: near-black, a little warm.
+const INK := Color(0.06, 0.03, 0.05)
+## Screen-tone hatching in the shadows: line spacing and direction (along the light).
+const HATCH_GAP := 8.0
+const HATCH_DIR := Vector2(0.83, -0.55)
 
 
 ## A path builder: move/line/quad/cubic/arc, tessellated on the fly.
@@ -185,33 +190,72 @@ static func pal(base: Color, rim: Color = Color(0.55, 1.0, 0.85)) -> Dictionary:
 	return {"base": base, "shade": shade, "deep": deep, "light": base.lightened(0.32), "rim": rim, "line": line}
 
 
-## Paints a volume in the cartoon cel style: soft vertical gradient body, hard shadow crescent away
-## from the key light, a softer core shadow, a glossy highlight toward the light, a coloured rim
-## light on the far edge, then the ink outline. depth: how round the volume reads (0..1).
+## Paints a volume in the shōnen manga style: a flat colour, one hard shadow away from the key
+## light with screen-tone hatching in it, a thin sharp highlight on the lit edge, a faint arena rim
+## light, then a near-black ink line that is heavier on the shadow side.
+## depth: how round the volume reads (0..1).
 static func cel(ci: CanvasItem, poly: PackedVector2Array, p: Dictionary, line_w: float = 5.0, depth: float = 1.0, rim_amount: float = 1.0) -> void:
 	if poly.size() < 3: return
 	poly = simple(poly)
 	if poly.size() < 3: return
 	var bb := bounds(poly)
 	var size := maxf(bb.size.x, bb.size.y)
-	var base: Color = p.base
-	fill_vgrad(ci, poly, base.lightened(0.04), base.darkened(0.08))
-	var k := size * 0.16 * depth
-	# hard cel shadow: the part of the shape not covered by itself shifted toward the light
-	fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, KEY * k)), p.shade)
-	# core shadow, deeper and thinner, for roundness
-	if depth > 0.5 and size > 70:
-		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, KEY * k * 0.45)), p.deep.lerp(p.shade, 0.55))
-	# highlight: a shrunken copy pushed toward the light, kept inside the shape
+	ci.draw_colored_polygon(poly, p.base)
+	var k := size * 0.2 * depth
+	# hard shadow: the part of the shape not covered by itself shifted toward the light
+	var shadow := Geometry2D.clip_polygons(poly, translated(poly, KEY * k))
+	var sc: Color = p.shade.lerp(p.deep, 0.35)
+	fill_all(ci, shadow, sc)
+	# screen tone: hatching inside the big shadows
+	if size > 70 and depth > 0.4:
+		hatch(ci, shadow, bb, Color(INK, 0.32), 1.6)
+	# lit edge: a thin sharp sliver toward the light
 	if depth > 0.3 and size > 24:
-		var c := bb.get_center()
-		var hi := translated(scaled(poly, 0.42, c), KEY * size * 0.2)
 		var hl: Color = p.light
-		hl.a = 0.55
-		fill_all(ci, Geometry2D.intersect_polygons(poly, hi), hl)
-	# rim light on the far side
+		hl.a = 0.9
+		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, -KEY * maxf(2.5, size * 0.035))), hl)
 	if rim_amount > 0:
 		var r: Color = p.rim
-		r.a = 0.75 * rim_amount
-		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, RIM * size * 0.05)), r)
-	outline(ci, poly, p.line, line_w)
+		r.a = 0.35 * rim_amount
+		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, RIM * size * 0.04)), r)
+	ink(ci, poly, line_w)
+
+
+## The manga ink line: a heavier stroke shifted to the shadow side under a finer one.
+static func ink(ci: CanvasItem, poly: PackedVector2Array, line_w: float) -> void:
+	if line_w <= 0.0: return
+	outline(ci, translated(poly, -KEY * line_w * 0.3), INK, line_w * 1.25)
+	outline(ci, poly, INK, line_w * 0.8)
+
+
+## A brush stroke: thin at both ends, full width in the middle (manga line work).
+static func taper(ci: CanvasItem, pts: PackedVector2Array, width: float, col: Color = INK, head := 0.15, tail := 0.15) -> void:
+	var n := pts.size()
+	if n < 2: return
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in n:
+		var t := float(i) / float(n - 1)
+		var w := width * 0.5 * clampf(minf(t / maxf(head, 0.001), (1.0 - t) / maxf(tail, 0.001)), 0.12, 1.0)
+		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var nrm := Vector2(-d.y, d.x)
+		left.append(pts[i] + nrm * w)
+		right.append(pts[i] - nrm * w)
+	right.reverse()
+	left.append_array(right)
+	fill(ci, left, col)
+
+
+## Parallel hatching lines clipped to the given polygons (screen tone).
+static func hatch(ci: CanvasItem, polys: Array, bb: Rect2, col: Color, width: float, gap: float = HATCH_GAP) -> void:
+	var c := bb.get_center()
+	var reach := bb.size.length() * 0.5 + 4.0
+	var nrm := Vector2(-HATCH_DIR.y, HATCH_DIR.x)
+	var n := int(reach * 2.0 / gap)
+	for poly in polys:
+		if (poly as PackedVector2Array).size() < 3: continue
+		for i in n:
+			var o := c + nrm * (-reach + i * gap)
+			var seg := PackedVector2Array([o - HATCH_DIR * reach, o + HATCH_DIR * reach])
+			for piece in Geometry2D.intersect_polyline_with_polygon(seg, poly):
+				if piece.size() >= 2: ci.draw_line(piece[0], piece[piece.size() - 1], col, width, true)

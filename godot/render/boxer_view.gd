@@ -165,7 +165,7 @@ func _paint_legs(ci: CanvasItem) -> void:
 		Vec.cel(ci, b, _boots, 5, 0.6)
 		Vec.fill(ci, Vec.path(ankle + Vector2(-36, 24)).line(ankle + Vector2(42, 24)).line(ankle + Vector2(40, 34)).line(ankle + Vector2(-36, 34)).done(), Color(0.95, 0.95, 0.95))
 		for i in 3:
-			Vec.stroke(ci, PackedVector2Array([ankle + Vector2(-10, -38 + i * 14), ankle + Vector2(10, -32 + i * 14)]), _boots.line, 3)
+			Vec.taper(ci, PackedVector2Array([ankle + Vector2(-10, -38 + i * 14), ankle + Vector2(10, -32 + i * 14)]), 3 * 1.4, _boots.line)
 
 
 func _paint_shorts(ci: CanvasItem) -> void:
@@ -177,7 +177,7 @@ func _paint_shorts(ci: CanvasItem) -> void:
 	for sd in [-1.0, 1.0]:
 		var st := Vec.path(Vector2(sd * 86 + tw * 0.5, -6)).quad(Vector2(sd * 96, 50), Vector2(sd * 100 + flap, 108)).line(Vector2(sd * 86 + flap, 110)).quad(Vector2(sd * 82, 50), Vector2(sd * 74 + tw * 0.5, -6)).done()
 		Vec.fill(ci, st, _trim.base)
-		Vec.stroke(ci, PackedVector2Array([Vector2(sd * 34, 30), Vector2(sd * 42, 70), Vector2(sd * 38, 104)]), _shorts.shade.darkened(0.2), 3)
+		Vec.taper(ci, PackedVector2Array([Vector2(sd * 34, 30), Vector2(sd * 42, 70), Vector2(sd * 38, 104)]), 3 * 1.4, _shorts.shade.darkened(0.2))
 	# waistband
 	var wb := Vec.path(Vector2(-88 + tw, -38)).quad(Vector2(tw, -46), Vector2(88 + tw, -38)).line(Vector2(86 + tw, -10)).quad(Vector2(tw, -16), Vector2(-86 + tw, -10)).done()
 	Vec.cel(ci, wb, _trim, 5, 0.4)
@@ -214,7 +214,7 @@ func _torso_front(ci: CanvasItem) -> void:
 		Vec.cel(ci, pec, _skin, 4, 0.8, 0.6)
 	if L("belly", 0.0) < 0.35:
 		# abs: soft shaded blocks separated by tendon lines
-		var ab_line: Color = _skin.line.lerp(_skin.shade, 0.55)
+		var ab_line: Color = Vec.INK.lerp(_skin.deep, 0.4)
 		var sc: Color = _skin.shade
 		sc.a = 0.55
 		for row in 3:
@@ -222,15 +222,15 @@ func _torso_front(ci: CanvasItem) -> void:
 				var c := Vector2(tw * 0.6 + sd * 19, -100 + row * 27)
 				var blk := Vec.ellipse(c, Vector2(16, 11 - row), 0.0, 18)
 				Vec.fill_all(ci, Geometry2D.clip_polygons(blk, Vec.translated(blk, Vector2(-3, -5))), sc)
-			Vec.stroke(ci, Vec.path(Vector2(tw * 0.6 - 34, -88 + row * 27)).quad(Vector2(tw * 0.6, -84 + row * 27), Vector2(tw * 0.6 + 34, -88 + row * 27)).done(), ab_line, 2.5)
-		Vec.stroke(ci, Vec.path(Vector2(tw * 0.7, -126)).quad(Vector2(tw * 0.5, -80), Vector2(tw * 0.3, -40)).done(), ab_line, 3)
+			Vec.taper(ci, Vec.path(Vector2(tw * 0.6 - 34, -88 + row * 27)).quad(Vector2(tw * 0.6, -84 + row * 27), Vector2(tw * 0.6 + 34, -88 + row * 27)).done(), 2.5 * 1.4, ab_line)
+		Vec.taper(ci, Vec.path(Vector2(tw * 0.7, -126)).quad(Vector2(tw * 0.5, -80), Vector2(tw * 0.3, -40)).done(), 3 * 1.4, ab_line)
 	else:
 		var bel := Vec.ellipse(Vector2(tw * 0.5, -66), Vector2(70 + L("belly") * 30, 52 + L("belly") * 18), 0.0)
 		Vec.cel(ci, bel, _skin, 4, 0.9, 0.5)
 	Vec.fill(ci, Vec.ellipse(Vector2(tw * 0.4, -30), Vector2(4, 6)), _skin.deep)
 	# obliques
 	for sd in [-1.0, 1.0]:
-		Vec.stroke(ci, PackedVector2Array([Vector2(sd * 66, -122), Vector2(sd * 62, -90), Vector2(sd * 54, -50)]), _skin.line.lerp(_skin.base, 0.5), 3)
+		Vec.taper(ci, PackedVector2Array([Vector2(sd * 66, -122), Vector2(sd * 62, -90), Vector2(sd * 54, -50)]), 3 * 1.4, Vec.INK.lerp(_skin.deep, 0.45))
 
 
 func _torso_back(ci: CanvasItem) -> void:
@@ -249,9 +249,9 @@ func _torso_back(ci: CanvasItem) -> void:
 		for sd in [-1.0, 1.0]:
 			Vec.cel(ci, Vec.path(Vector2(sd * 40 + tw, -230)).line(Vector2(sd * 62 + tw, -232)).line(Vector2(sd * 74 + tw, -186)).line(Vector2(sd * 50 + tw, -186)).done(), _top, 4, 0.4)
 	# spine groove and lower back
-	Vec.stroke(ci, Vec.path(Vector2(tw, -208)).quad(Vector2(tw * 0.5, -110), Vector2(0, -22)).done(), _skin.line.lerp(_skin.base, 0.35), 4)
+	Vec.taper(ci, Vec.path(Vector2(tw, -208)).quad(Vector2(tw * 0.5, -110), Vector2(0, -22)).done(), 4 * 1.4, Vec.INK.lerp(_skin.deep, 0.35))
 	for sd in [-1.0, 1.0]:
-		Vec.stroke(ci, PackedVector2Array([Vector2(sd * 22, -70), Vector2(sd * 14, -36)]), _skin.line.lerp(_skin.base, 0.5), 3)
+		Vec.taper(ci, PackedVector2Array([Vector2(sd * 22, -70), Vector2(sd * 14, -36)]), 3 * 1.4, Vec.INK.lerp(_skin.deep, 0.45))
 
 
 func _paint_neck(ci: CanvasItem) -> void:
@@ -264,7 +264,7 @@ func _paint_neck(ci: CanvasItem) -> void:
 	Vec.cel(ci, traps, _skin, 5, 0.6, 0.7)
 	if not back:
 		for sd in [-1.0, 1.0]:
-			Vec.stroke(ci, PackedVector2Array([Vector2(sd * 16 * nk + hx, top + 6), Vector2(sd * 6 + hx * 0.5, -214)]), _skin.shade.darkened(0.15), 3)
+			Vec.taper(ci, PackedVector2Array([Vector2(sd * 16 * nk + hx, top + 6), Vector2(sd * 6 + hx * 0.5, -214)]), 3 * 1.4, _skin.shade.darkened(0.15))
 	if look.get("acc", []).has("bowtie") and not back:
 		var c := Vector2(hx * 0.5, -222 + P("crouch") * 0.5)
 		for sd in [-1.0, 1.0]:
@@ -289,7 +289,7 @@ func _paint_glove(ci: CanvasItem, side: float) -> void:
 	var thumb := Vec.ellipse(c + Vector2(thumb_x * r, r * 0.05), Vector2(r * 0.32, r * 0.55), thumb_x * 0.4)
 	Vec.cel(ci, thumb, _gloves, 4, 0.7, 0.5)
 	# knuckle seam
-	Vec.stroke(ci, Vec.path(c + Vector2(-r * 0.6, -r * 0.2)).quad(c + Vector2(0, -r * 0.42), c + Vector2(r * 0.6, -r * 0.2)).done(), _gloves.shade.darkened(0.25), 3)
+	Vec.taper(ci, Vec.path(c + Vector2(-r * 0.6, -r * 0.2)).quad(c + Vector2(0, -r * 0.42), c + Vector2(r * 0.6, -r * 0.2)).done(), 3 * 1.4, _gloves.shade.darkened(0.25))
 	# glossy streak
 	var gl := Vec.path(c + Vector2(-r * 0.62, -r * 0.42)).quad(c + Vector2(-r * 0.3, -r * 0.86), c + Vector2(r * 0.22, -r * 0.82)).quad(c + Vector2(-r * 0.22, -r * 0.62), c + Vector2(-r * 0.62, -r * 0.42)).done()
 	Vec.fill(ci, gl, Color(1, 1, 1, 0.85))
@@ -298,7 +298,7 @@ func _paint_glove(ci: CanvasItem, side: float) -> void:
 	var cuff := Vec.path(c + Vector2(-r * 0.66, r * 0.72)).line(c + Vector2(r * 0.66, r * 0.72)).line(c + Vector2(r * 0.6, r * 1.22)).line(c + Vector2(-r * 0.6, r * 1.22)).done()
 	Vec.cel(ci, cuff, _cuff, 4, 0.4, 0.4)
 	for i in 3:
-		Vec.stroke(ci, PackedVector2Array([c + Vector2(-r * 0.2, r * (0.84 + i * 0.12)), c + Vector2(r * 0.2, r * (0.9 + i * 0.12))]), _cuff.line, 2.5)
+		Vec.taper(ci, PackedVector2Array([c + Vector2(-r * 0.2, r * (0.84 + i * 0.12)), c + Vector2(r * 0.2, r * (0.9 + i * 0.12))]), 2.5 * 1.4, _cuff.line)
 
 
 ## The arm follows its glove every frame: upper arm, deltoid, forearm, plus the glove's aura
@@ -322,6 +322,13 @@ func _paint_arm(ci: CanvasItem, side: float) -> void:
 	var dl := Vec.ellipse(Vector2(sx + side * 4, sy + 4), Vector2(44 * sh * arm_k, 38 * arm_k), (e - Vector2(sx, sy)).angle() - PI / 2)
 	Vec.cel(ci, dl, _skin, 5, 1.0, 0.8)
 	Vec.cel(ci, Vec.limb(e, gpos, 25 * arm_k, 19 * arm_k * minf(1.3, z), 5 * arm_k, 0.35), _skin, 5, 0.8)
+	# muscle separations: a bicep curve on the upper arm, a short one on the forearm
+	var ua := (e - Vector2(sx, sy))
+	var un := Vector2(-ua.y, ua.x).normalized() * side
+	Vec.taper(ci, PackedVector2Array([Vector2(sx, sy) + ua * 0.35 + un * 10, Vector2(sx, sy) + ua * 0.6 + un * 14, Vector2(sx, sy) + ua * 0.85 + un * 8]), 4.0, Vec.INK.lerp(_skin.deep, 0.4))
+	var fa := gpos - e
+	var fn := Vector2(-fa.y, fa.x).normalized() * side
+	Vec.taper(ci, PackedVector2Array([e + fa * 0.15 - fn * 8, e + fa * 0.35 - fn * 11, e + fa * 0.5 - fn * 7]), 3.5, Vec.INK.lerp(_skin.deep, 0.4))
 	var r := 46.0 * z
 	if look.get("glowGloves", false):
 		var gcol: Color = _gloves.base
@@ -362,7 +369,7 @@ func _top_front(ci: CanvasItem, tw: float, br: float) -> void:
 		.quad(Vector2(W - 4, -150), Vector2(W - 10, -128)).quad(Vector2(tw * 0.5, -120), Vector2(-W + 10, -128)).quad(Vector2(-W + 4, -150), Vector2(-W + tw, -200 - br)).done()
 	Vec.cel(ci, top, _top, 5, 0.8, 0.7)
 	for sd in [-1.0, 1.0]:
-		Vec.stroke(ci, Vec.path(Vector2(sd * 8 + tw, -192 - br)).quad(Vector2(sd * 50 + tw, -150), Vector2(sd * 96, -146)).done(), _top.shade.darkened(0.2), 3)
+		Vec.taper(ci, Vec.path(Vector2(sd * 8 + tw, -192 - br)).quad(Vector2(sd * 50 + tw, -150), Vector2(sd * 96, -146)).done(), 3 * 1.4, _top.shade.darkened(0.2))
 		Vec.cel(ci, Vec.path(Vector2(sd * 54 + tw, -244)).line(Vector2(sd * 74 + tw, -244)).line(Vector2(sd * 86 + tw, -200)).line(Vector2(sd * 62 + tw, -202)).done(), _top, 4, 0.4)
 	var band := Vec.path(Vector2(-W + 10, -140)).quad(Vector2(tw * 0.5, -132), Vector2(W - 10, -140)).line(Vector2(W - 12, -124)).quad(Vector2(tw * 0.5, -116), Vector2(-W + 12, -124)).done()
 	Vec.cel(ci, band, _trim, 4, 0.4)

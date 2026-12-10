@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Coup de Grâce"
 config/description="Jeu de boxe arcade original"
-run/main_scene="res://scenes/menu.tscn"
+run/main_scene="res://scenes/title.tscn"
 config/icon="res://icon.png"
 config/features=PackedStringArray("4.7", "Mobile")
 
