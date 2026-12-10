@@ -1,0 +1,452 @@
+{
+ "id": "mime",
+ "name": "Mime Silence",
+ "nickname": "Chut",
+ "origin": "Place du Carrousel",
+ "circuit": "foraine",
+ "record": "27 V – 5 D",
+ "quote": "…",
+ "bio": "Il n’a jamais prononcé un seul mot. Il te renvoie tes propres coups, se cache derrière des murs que personne ne voit et te tire avec une corde invisible.",
+ "weaknessText": "Ne frappe pas dans son mur invisible : attends qu’il le lâche. Quand il tire sa Corde, contre-le au corps.",
+ "health": 125,
+ "weakness": {
+  "head": 1.05,
+  "body": 1.15
+ },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "corde"
+  ],
+  "zone": "body",
+  "label": "CORDE LÂCHÉE"
+ },
+ "gag": {
+  "id": "box",
+  "kind": "opp",
+  "frames": 120,
+  "text": "IL EST COINCÉ DANS UNE BOÎTE INVISIBLE !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 18,
+  "stunFrames": 78,
+  "riposte": "echoHaut"
+ },
+ "getup": {
+  "counts": [
+   4,
+   6,
+   8
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "echoHaut": {
+   "id": "echoHaut",
+   "label": "Copie (haut)",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "hush"
+  },
+  "echoBas": {
+   "id": "echoBas",
+   "label": "Copie (bas)",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "hush"
+  },
+  "corde": {
+   "id": "corde",
+   "label": "La corde invisible",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "vitre": {
+   "id": "vitre",
+   "label": "Vitre invisible",
+   "hand": "L",
+   "anim": "overhead",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 50,
+   "recoveryOnHit": 18,
+   "damage": 16,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "glass"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Objet invisible",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "invisible",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Objet invisible",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "invisible",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Objet invisible",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "invisible",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Objet invisible",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "invisible",
+    "flight": 24,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Le reflet",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "corde"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "parry": 64,
+       "open": 46,
+       "say": "(un mur invisible)"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "vitre"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 46,
+       "say": "(fait semblant de pleurer)"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le grand silence",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 10
+      },
+      {
+       "mirror": {
+        "high": "echoHaut",
+        "low": "echoBas"
+       }
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "corde"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "parry": 56,
+       "open": 38
+      },
+      {
+       "move": "vitre"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "corde",
+       "at": 16
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "corde"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f7f3ef",
+  "skinShade": "#cfc8c4",
+  "hair": "#1a1a1a",
+  "hairStyle": "buzz",
+  "brows": "arched",
+  "eyes": "#1a1a1a",
+  "shorts": "#1a1a1a",
+  "trim": "#f4f1e8",
+  "gloves": "#f4f1e8",
+  "gloveTrim": "#1a1a1a",
+  "boots": "#1a1a1a",
+  "shoulders": 0.95,
+  "height": 1.02,
+  "neck": 0.95,
+  "headScale": 1.2,
+  "acc": [
+   "mimepaint",
+   "beret"
+  ]
+ },
+ "lines": {
+  "intro": "(salue en silence)",
+  "knockdown": [
+   "(mime une chute)",
+   "(pleure sans un bruit)"
+  ],
+  "win": "(applaudit sans un bruit)",
+  "parry": "(un mur !)"
+ }
+}

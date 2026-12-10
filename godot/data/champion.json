@@ -1,0 +1,556 @@
+{
+ "coins": {
+  "win": 30,
+  "loss": 10,
+  "ko": 10,
+  "perfect": 25,
+  "firstWin": 50,
+  "knockdown": 3
+ },
+ "champ": {
+  "name": "",
+  "nickname": "",
+  "skin": "cuivre",
+  "hairStyle": "short",
+  "hair": "noir",
+  "eyes": "brun",
+  "face": "rien",
+  "hat": "rien",
+  "shorts": "turquoise",
+  "trim": "blanc",
+  "cry": "attaque"
+ },
+ "options": {
+  "skin": [
+   {
+    "id": "clair",
+    "name": "Clair",
+    "skin": "#f2c9a6",
+    "shade": "#c99472"
+   },
+   {
+    "id": "peche",
+    "name": "Pêche",
+    "skin": "#e8b08a",
+    "shade": "#b87e5a"
+   },
+   {
+    "id": "dore",
+    "name": "Doré",
+    "skin": "#d9a066",
+    "shade": "#a8723e"
+   },
+   {
+    "id": "cuivre",
+    "name": "Cuivre",
+    "skin": "#c98a62",
+    "shade": "#93603f"
+   },
+   {
+    "id": "brun",
+    "name": "Brun",
+    "skin": "#9a6440",
+    "shade": "#6c4128"
+   },
+   {
+    "id": "ebene",
+    "name": "Ébène",
+    "skin": "#6b4128",
+    "shade": "#472816"
+   },
+   {
+    "id": "vert",
+    "name": "Martien",
+    "skin": "#8fd16a",
+    "shade": "#5a9a3e",
+    "price": 150
+   },
+   {
+    "id": "bleu",
+    "name": "Schtroumpf",
+    "skin": "#7fb6ff",
+    "shade": "#4a7cc8",
+    "price": 150
+   }
+  ],
+  "hairStyle": [
+   {
+    "id": "short",
+    "name": "Hérissés"
+   },
+   {
+    "id": "slick",
+    "name": "Plaqués"
+   },
+   {
+    "id": "buzz",
+    "name": "Ras"
+   },
+   {
+    "id": "bald",
+    "name": "Chauve"
+   },
+   {
+    "id": "afro",
+    "name": "Afro"
+   },
+   {
+    "id": "bun",
+    "name": "Chignon"
+   },
+   {
+    "id": "ponytail",
+    "name": "Queue de cheval"
+   },
+   {
+    "id": "long",
+    "name": "Longs"
+   },
+   {
+    "id": "mohawk",
+    "name": "Crête",
+    "price": 60
+   }
+  ],
+  "hair": [
+   {
+    "id": "noir",
+    "name": "Noir",
+    "color": "#2a1c14"
+   },
+   {
+    "id": "chatain",
+    "name": "Châtain",
+    "color": "#6a4026"
+   },
+   {
+    "id": "roux",
+    "name": "Roux",
+    "color": "#c4562a"
+   },
+   {
+    "id": "blond",
+    "name": "Blond",
+    "color": "#e8c25a"
+   },
+   {
+    "id": "gris",
+    "name": "Gris",
+    "color": "#b8b4b0"
+   },
+   {
+    "id": "bleu",
+    "name": "Bleu électrique",
+    "color": "#2f7bff",
+    "price": 80
+   },
+   {
+    "id": "rose",
+    "name": "Rose bonbon",
+    "color": "#ff6fb5",
+    "price": 80
+   },
+   {
+    "id": "vert",
+    "name": "Vert fluo",
+    "color": "#5be05b",
+    "price": 80
+   },
+   {
+    "id": "violet",
+    "name": "Violet",
+    "color": "#8a4fd8",
+    "price": 80
+   }
+  ],
+  "eyes": [
+   {
+    "id": "brun",
+    "name": "Bruns",
+    "color": "#4a2e1a"
+   },
+   {
+    "id": "noir",
+    "name": "Noirs",
+    "color": "#1a1214"
+   },
+   {
+    "id": "vert",
+    "name": "Verts",
+    "color": "#3d8a4a"
+   },
+   {
+    "id": "bleu",
+    "name": "Bleus",
+    "color": "#3a6ac8"
+   },
+   {
+    "id": "gris",
+    "name": "Gris",
+    "color": "#7a8088"
+   }
+  ],
+  "face": [
+   {
+    "id": "rien",
+    "name": "Rien",
+    "acc": []
+   },
+   {
+    "id": "taches",
+    "name": "Taches de rousseur",
+    "acc": [
+     "freckles"
+    ]
+   },
+   {
+    "id": "moustache",
+    "name": "Moustache",
+    "moustache": true
+   },
+   {
+    "id": "barbe",
+    "name": "Barbe",
+    "acc": [
+     "beard"
+    ]
+   },
+   {
+    "id": "cicatrice",
+    "name": "Cicatrice",
+    "acc": [
+     "scar"
+    ],
+    "price": 40
+   },
+   {
+    "id": "monocle",
+    "name": "Monocle",
+    "acc": [
+     "monocle"
+    ],
+    "price": 70
+   },
+   {
+    "id": "lunettes",
+    "name": "Lunettes d’aviateur",
+    "acc": [
+     "goggles"
+    ],
+    "price": 90
+   }
+  ],
+  "hat": [
+   {
+    "id": "rien",
+    "name": "Rien",
+    "acc": []
+   },
+   {
+    "id": "bandeau",
+    "name": "Bandeau",
+    "acc": [
+     "headband"
+    ]
+   },
+   {
+    "id": "bandana",
+    "name": "Bandana",
+    "acc": [
+     "bandana"
+    ],
+    "price": 50
+   },
+   {
+    "id": "fleur",
+    "name": "Fleur",
+    "acc": [
+     "flower"
+    ],
+    "price": 60
+   },
+   {
+    "id": "toque",
+    "name": "Toque de chef",
+    "acc": [
+     "toque"
+    ],
+    "price": 80
+   },
+   {
+    "id": "casque",
+    "name": "Casque de roller",
+    "acc": [
+     "helmet"
+    ],
+    "price": 100
+   },
+   {
+    "id": "oreilles",
+    "name": "Oreilles de kangourou",
+    "acc": [
+     "ears"
+    ],
+    "price": 120
+   },
+   {
+    "id": "dino",
+    "name": "Capuche dino",
+    "acc": [
+     "dinohood"
+    ],
+    "price": 200
+   },
+   {
+    "id": "couronne",
+    "name": "Couronne",
+    "acc": [
+     "crown"
+    ],
+    "price": 300
+   }
+  ],
+  "shorts": [
+   {
+    "id": "turquoise",
+    "name": "Turquoise",
+    "color": "#0f8f7a"
+   },
+   {
+    "id": "rouge",
+    "name": "Rouge",
+    "color": "#c8202c"
+   },
+   {
+    "id": "bleu",
+    "name": "Bleu",
+    "color": "#1f4fc0"
+   },
+   {
+    "id": "noir",
+    "name": "Noir",
+    "color": "#1c1820"
+   },
+   {
+    "id": "blanc",
+    "name": "Blanc",
+    "color": "#ece8de"
+   },
+   {
+    "id": "jaune",
+    "name": "Jaune",
+    "color": "#f0b81c"
+   },
+   {
+    "id": "violet",
+    "name": "Violet",
+    "color": "#6a2fb0",
+    "price": 40
+   },
+   {
+    "id": "rose",
+    "name": "Rose",
+    "color": "#ff5fa8",
+    "price": 40
+   },
+   {
+    "id": "or",
+    "name": "Or",
+    "color": "#e3b23c",
+    "price": 150
+   }
+  ],
+  "trim": [
+   {
+    "id": "blanc",
+    "name": "Blanc",
+    "color": "#f4f1e8"
+   },
+   {
+    "id": "or",
+    "name": "Doré",
+    "color": "#ffd23a"
+   },
+   {
+    "id": "noir",
+    "name": "Noir",
+    "color": "#18121c"
+   },
+   {
+    "id": "rouge",
+    "name": "Rouge",
+    "color": "#e02a36"
+   },
+   {
+    "id": "cyan",
+    "name": "Cyan",
+    "color": "#39e6ff"
+   }
+  ],
+  "cry": [
+   {
+    "id": "attaque",
+    "name": "À L’ATTAQUE !"
+   },
+   {
+    "id": "pret",
+    "name": "PRÊT À COGNER !"
+   },
+   {
+    "id": "tremble",
+    "name": "TREMBLE, GROS BALOURD !"
+   },
+   {
+    "id": "banane",
+    "name": "BANANE POWER !"
+   },
+   {
+    "id": "patate",
+    "name": "PATATE DE FORAIN !"
+   },
+   {
+    "id": "dodo",
+    "name": "AU DODO !"
+   },
+   {
+    "id": "cocorico",
+    "name": "COCORICOOO !",
+    "price": 30
+   },
+   {
+    "id": "pizza",
+    "name": "QUATRE FROMAGES !",
+    "price": 30
+   },
+   {
+    "id": "tonnerre",
+    "name": "PAR LA BARBE DU TONNERRE !",
+    "price": 30
+   }
+  ]
+ },
+ "tabs": [
+  [
+   "skin",
+   "Peau"
+  ],
+  [
+   "hairStyle",
+   "Coiffure"
+  ],
+  [
+   "hair",
+   "Cheveux"
+  ],
+  [
+   "eyes",
+   "Yeux"
+  ],
+  [
+   "face",
+   "Visage"
+  ],
+  [
+   "hat",
+   "Chapeau"
+  ],
+  [
+   "shorts",
+   "Short"
+  ],
+  [
+   "trim",
+   "Liseré"
+  ],
+  [
+   "cry",
+   "Cri"
+  ]
+ ],
+ "nick": {
+  "nouns": [
+   [
+    "Le",
+    "Marteau"
+   ],
+   [
+    "La",
+    "Tornade"
+   ],
+   [
+    "Le",
+    "Tigre"
+   ],
+   [
+    "La",
+    "Fusée"
+   ],
+   [
+    "Le",
+    "Bulldozer"
+   ],
+   [
+    "La",
+    "Panthère"
+   ],
+   [
+    "Le",
+    "Ouragan"
+   ],
+   [
+    "La",
+    "Comète"
+   ],
+   [
+    "Le",
+    "Petit Volcan"
+   ],
+   [
+    "La",
+    "Foudre"
+   ],
+   [
+    "Le",
+    "Yéti"
+   ],
+   [
+    "La",
+    "Baleine"
+   ],
+   [
+    "Le",
+    "Hérisson"
+   ],
+   [
+    "La",
+    "Mangouste"
+   ],
+   [
+    "Le",
+    "Croissant"
+   ],
+   [
+    "La",
+    "Sardine"
+   ]
+  ],
+  "tails": [
+   "des Docks",
+   "en Pyjama",
+   "du Phare",
+   "Masqué",
+   "Sauvage",
+   "à Roulettes",
+   "du Dimanche",
+   "Furieux",
+   "en Chocolat",
+   "de la Cantine",
+   "du Grenier",
+   "Turbo",
+   "Atomique",
+   "qui Pique",
+   "du Quartier",
+   "en Tongs"
+  ]
+ }
+}

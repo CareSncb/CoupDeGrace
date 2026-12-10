@@ -1,0 +1,451 @@
+{
+ "id": "yeti",
+ "name": "Yéti Frisquet",
+ "nickname": "Bonhomme des Neiges",
+ "origin": "Sommet du Mont Glagla",
+ "circuit": "aventure",
+ "record": "29 V – 6 D",
+ "quote": "Grrr… ATCHOUM ! Pardon. GRRR !",
+ "bio": "Le yéti le plus enrhumé des montagnes. Il cogne comme une avalanche, mais chaque fois qu’il éternue, il oublie de se protéger.",
+ "weaknessText": "Quand il éternue, il ferme les yeux : frappe ! Son Avalanche encaisse tes coups : esquive-la sur le côté.",
+ "health": 175,
+ "weakness": {
+  "head": 1.1,
+  "body": 0.9
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "ATCHOUM !"
+ },
+ "gag": {
+  "id": "avalanche",
+  "kind": "opp",
+  "frames": 120,
+  "text": "UNE AVALANCHE TOMBE SUR LE RING !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 52,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 15,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 24,
+  "stunFrames": 88,
+  "riposte": "patte"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "patte": {
+   "id": "patte",
+   "label": "Grosse patte",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "stomp"
+  },
+  "blizzard": {
+   "id": "blizzard",
+   "label": "Blizzard",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 38,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "wind"
+  },
+  "avalanche": {
+   "id": "avalanche",
+   "label": "Avalanche",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 42,
+   "active": 5,
+   "recovery": 56,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "stomp"
+  },
+  "calin": {
+   "id": "calin",
+   "label": "Câlin glacé",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 34,
+   "recoveryOnHit": 14,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "wind"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Flocon géant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowflake",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Flocon géant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowflake",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Flocon géant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowflake",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Flocon géant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "snowflake",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Neige fraîche",
+   "speed": 0.95,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "patte"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "blizzard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "avalanche"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "taunt": 66,
+       "say": "Ah… ah… ATCHOUM !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "calin"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "patte"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tempête de neige",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.08,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "blizzard"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "avalanche"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "avalanche",
+       "at": 22
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "blizzard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 56,
+       "say": "ATCHOUUUM !"
+      },
+      {
+       "move": "patte"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#9ac8e8",
+  "skinShade": "#6a98b8",
+  "hair": "#f4f8ff",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#1a2a4a",
+  "top": "#f4f8ff",
+  "lashes": false,
+  "shorts": "#3a6ac8",
+  "trim": "#f4f8ff",
+  "gloves": "#f4f8ff",
+  "gloveTrim": "#3a6ac8",
+  "boots": "#f4f8ff",
+  "shoulders": 1.35,
+  "height": 1.14,
+  "belly": 0.5,
+  "neck": 1.3,
+  "headScale": 1.25,
+  "acc": [
+   "furhood"
+  ]
+ },
+ "lines": {
+  "intro": "GRRRAOU ! … atchoum.",
+  "knockdown": [
+   "Je fonds…",
+   "J’ai froid aux pieds…"
+  ],
+  "win": "Glagla ! Victoire !"
+ }
+}

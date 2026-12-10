@@ -1,0 +1,572 @@
+{
+ "id": "cosmo",
+ "name": "Cosmo",
+ "nickname": "Apesanteur",
+ "origin": "Station Orbitale Étoile-3",
+ "circuit": "aventure",
+ "record": "35 V – 4 D",
+ "boss": true,
+ "quote": "Trois, deux, un… DÉCOLLAGE !",
+ "bio": "Première boxeuse de l’espace. Sans pesanteur, elle flotte, tourne et tape sous tous les angles. Revenue sur Terre, elle a encore un peu de mal à atterrir.",
+ "weaknessText": "Sa Fusée part en trois étages : esquive à gauche, à droite, puis baisse-toi. Quand son Propulseur s’allume, contre-la au visage.",
+ "health": 180,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "propulseur"
+  ],
+  "zone": "head",
+  "label": "MOTEUR COUPÉ"
+ },
+ "gag": {
+  "id": "alien",
+  "kind": "opp",
+  "frames": 120,
+  "text": "UN PETIT EXTRATERRESTRE FAIT COUCOU AU PUBLIC !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.7,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "orbite"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "orbite": {
+   "id": "orbite",
+   "label": "Orbite",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 15,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "zap"
+  },
+  "fusee": {
+   "id": "fusee",
+   "label": "Fusée (1er étage)",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 3,
+   "recovery": 12,
+   "recoveryOnHit": 8,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "chain": "fusee2",
+   "cue": "red",
+   "sound": "charge"
+  },
+  "fusee2": {
+   "id": "fusee2",
+   "label": "Fusée (2e étage)",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 12,
+   "recoveryOnHit": 8,
+   "damage": 10,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "chain": "fusee3",
+   "cue": "red",
+   "sound": "charge"
+  },
+  "fusee3": {
+   "id": "fusee3",
+   "label": "Fusée (3e étage)",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 18,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "charge"
+  },
+  "propulseur": {
+   "id": "propulseur",
+   "label": "Propulseur",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 48,
+   "recoveryOnHit": 16,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "comete": {
+   "id": "comete",
+   "label": "Comète",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 50,
+   "recoveryOnHit": 18,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "vanish": 0.5,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Petit astéroïde",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "asteroid",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Petit astéroïde",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "asteroid",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Petit astéroïde",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "asteroid",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Petit astéroïde",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "asteroid",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Compte à rebours",
+   "speed": 1.04,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "orbite"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "propulseur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "fusee"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "comete"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 50,
+       "say": "Houston, tout va bien !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Orbite basse",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "propulseur"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "fusee"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "comete",
+       "at": 18
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "comete"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "orbite"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "orbite"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "propulseur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hyperespace",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.2,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "move": "fusee"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "comete"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "propulseur"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "propulseur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#a86e4a",
+  "skinShade": "#7a4a2e",
+  "hair": "#1a1210",
+  "hairStyle": "bun",
+  "brows": "arched",
+  "eyes": "#2a1a10",
+  "lips": "#a8505a",
+  "top": "#f4f4f8",
+  "shorts": "#e8e8f0",
+  "trim": "#ff6a3a",
+  "gloves": "#f4f4f8",
+  "gloveTrim": "#3a6ac8",
+  "boots": "#f4f4f8",
+  "shoulders": 1,
+  "height": 1.04,
+  "neck": 1,
+  "headScale": 1.2,
+  "acc": [
+   "spacehelm"
+  ]
+ },
+ "lines": {
+  "intro": "Trois, deux, un… DÉCOLLAGE !",
+  "knockdown": [
+   "Perte… de signal…",
+   "Retour… sur Terre…"
+  ],
+  "win": "Mission accomplie, Houston !"
+ }
+}

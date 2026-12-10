@@ -20,6 +20,7 @@ var since := 9.0      # seconds since the last count: drives the chopping arm
 var talk := 0.0       # mouth open
 var n := 0            # last count called
 var kick_t := -1.0    # seconds into the wake-up kick (-1: none)
+var chicken := false  # the "Arbitre poulet" crazy rule: a big chicken counts instead
 var _font: Font
 var _x := OUT_X
 var _vx := 0.0
@@ -112,6 +113,7 @@ func _process(dt: float) -> void:
 	_head.want(roundi(talk * 3.0))
 	_head.rotation = sin(time * 1.1) * 0.04 + (-0.12 if mode != "out" else 0.0) - 0.1 * _chop()
 	_arms.queue_redraw()
+	for p in [_body, _head, _arms]: p.visible = not chicken
 	queue_redraw()
 
 
@@ -125,6 +127,7 @@ func _chop() -> float:
 
 ## The count in a shouted bubble above his head, popping in on each number.
 func _draw() -> void:
+	if chicken: _draw_chicken()
 	if mode != "count" or n <= 0 or since > 0.95: return
 	var k := Fx.pop_curve(minf(1.0, since * 3.0))
 	var a := 1.0 if since < 0.75 else 1.0 - (since - 0.75) / 0.2
@@ -136,6 +139,37 @@ func _draw() -> void:
 	draw_string_outline(_font, Vector2(-80, 30), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 92, 10, Color(Head.INK, a))
 	draw_string(_font, Vector2(-80, 30), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 92, Color("#e8242f", a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The chicken referee: it flaps a wing on each count and kicks with a scaly leg.
+func _draw_chicken() -> void:
+	var white := Vec.pal(Color("#f7f3ea"))
+	var yellow := Vec.pal(Color("#f2b81c"))
+	var red := Vec.pal(Color("#e0262f"))
+	var kick := maxf(0.0, _kick()) if kick_t >= 0.0 else 0.0
+	for sd in [-1.0, 1.0]:
+		var foot := Vector2(sd * 40 - (kick * 160.0 if sd < 0 else 0.0), 250 - (kick * 120.0 if sd < 0 else 0.0))
+		Vec.stroke(self, PackedVector2Array([Vector2(sd * 34, 20), foot]), Head.INK, 16)
+		Vec.stroke(self, PackedVector2Array([Vector2(sd * 34, 20), foot]), yellow.base, 9)
+		for k in 3: Vec.stroke(self, PackedVector2Array([foot, foot + Vector2.from_angle(PI * (0.85 + k * 0.15) + (0.0 if sd > 0 else 0.3)) * 34]), yellow.base, 7)
+	# tail feathers, body, the counting wing
+	for k in 3: Vec.cel(self, Vec.ellipse(Vector2(110, -150 + k * 34), Vector2(54, 18), -0.6 + k * 0.25), white, 4, 0.5)
+	Vec.cel(self, Vec.ellipse(Vector2(0, -90), Vector2(128, 116)), white, 6, 0.8)
+	var wing := -1.1 * _chop() + sin(time * 3.0) * 0.08
+	Vec.cel(self, Vec.ellipse(Vector2(-60, -120) + Vector2.from_angle(PI + wing) * 40, Vector2(70, 34), wing), white, 4.5, 0.6)
+	# head, comb, wattle, beak, eye
+	var h := Vector2(-30, -250)
+	Vec.cel(self, Vec.ellipse(h + Vector2(0, 50), Vector2(42, 70)), white, 5, 0.7)
+	Vec.cel(self, Vec.ellipse(h, Vector2(56, 52)), white, 5, 0.8)
+	for k in 3: Vec.cel(self, Vec.ellipse(h + Vector2(-24 + k * 22, -54 - (k % 2) * 8), Vector2(16, 20)), red, 3.5, 0.5)
+	var open := talk * 14.0
+	Vec.cel(self, PackedVector2Array([h + Vector2(-46, -6), h + Vector2(-96, 6 - open * 0.3), h + Vector2(-46, 14)]), yellow, 3.5, 0.4)
+	Vec.cel(self, PackedVector2Array([h + Vector2(-46, 14), h + Vector2(-84, 18 + open), h + Vector2(-46, 24)]), yellow, 3, 0.4)
+	Vec.cel(self, Vec.ellipse(h + Vector2(-50, 40), Vector2(12, 20)), red, 3, 0.4)
+	draw_circle(h + Vector2(-22, -10), 11, Color.WHITE, true, -1.0, true)
+	draw_circle(h + Vector2(-25, -9), 6, Head.INK, true, -1.0, true)
+	# the bow tie, still a referee
+	Vec.cel(self, PackedVector2Array([h + Vector2(-20, 104), h + Vector2(-50, 90), h + Vector2(-50, 122), h + Vector2(10, 104), h + Vector2(40, 90), h + Vector2(40, 122)]), Vec.pal(Color("#1c1820")), 3, 0.3)
 
 
 func _paint_body(ci: CanvasItem) -> void:

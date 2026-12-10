@@ -79,7 +79,7 @@ func music(id: String) -> void:
 ## The fight theme for an opponent: the bosses share an epic one, the others their circuit's
 ## (fight_<circuit>), and the first theme when a circuit has none.
 func fight_theme(d: Dictionary) -> String:
-	if d.get("champion", false) or d.get("legend", false) or String(d.get("id", "")) == "rex": return "fight_boss"
+	if d.get("champion", false) or d.get("legend", false) or d.get("boss", false) or String(d.get("id", "")) == "rex": return "fight_boss"
 	var id := "fight_" + String(d.get("circuit", ""))
 	return id if ResourceLoader.exists(MUSIC_DIR + id + ".wav") else "fight"
 

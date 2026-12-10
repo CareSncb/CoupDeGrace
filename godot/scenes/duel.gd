@@ -32,6 +32,9 @@ var quit_at_end := false
 var relay := "ws://127.0.0.1:8787"
 var my_super := 1
 var their_super := -1
+var their_look: Dictionary = {}   # the friend's champion (from hello), checked by _safe_look
+var their_name := "TON AMI"
+var my_name := "TOI"
 var want_rematch := [false, false]
 
 var duel: Duel
@@ -115,7 +118,9 @@ func _open(room: String) -> void:
 
 
 func _on_started() -> void:
-	link.send({"t": "hello", "super": my_super})
+	var sv := GameData.load_save()
+	my_name = GameData.champ_name(sv)
+	link.send({"t": "hello", "super": my_super, "look": GameData.player_look(sv), "name": GameData.champ_name(sv)})
 	_maybe_begin()
 
 
@@ -123,10 +128,35 @@ func _on_message(msg: Dictionary) -> void:
 	match String(msg.get("t", "")):
 		"hello":
 			their_super = int(msg.get("super", 1))
+			their_look = _safe_look(msg.get("look", {}))
+			their_name = String(msg.get("name", "TON AMI")).left(12).to_upper() if msg.get("name") is String else "TON AMI"
 			_maybe_begin()
 		"rematch":
 			want_rematch[1 - me] = true
 			_maybe_rematch()
+
+
+## Keeps only what a look may hold (it comes from the other phone): known keys, valid colours,
+## known accessories.
+func _safe_look(l) -> Dictionary:
+	if not (l is Dictionary): return {}
+	var out := {}
+	for k in ["skin", "skinShade", "hair", "eyes", "shorts", "trim", "gloves", "gloveTrim", "glovePatternColor"]:
+		var v = l.get(k)
+		if not (v is String and Color.html_is_valid(v)): return {}
+		out[k] = v
+	var st = l.get("hairStyle")
+	out["hairStyle"] = st if st is String and st in ["short", "slick", "buzz", "bald", "afro", "bun", "ponytail", "long", "mohawk"] else "short"
+	var pat = l.get("glovePattern")
+	out["glovePattern"] = pat if pat is String and pat in ["", "stars", "leopard", "flames", "stripes", "dots", "bolt"] else ""
+	var acc: Array = []
+	for a in (l.get("acc", []) if l.get("acc") is Array else []):
+		if a is String and a in ["freckles", "beard", "scar", "monocle", "goggles", "headband", "bandana", "flower", "toque", "helmet", "ears", "dinohood", "crown"]: acc.append(a)
+	out["acc"] = acc
+	out["moustache"] = l.get("moustache") == true
+	out["gloveWire"] = l.get("gloveWire") == true
+	out["jaw"] = "square"; out["nose"] = "button"
+	return out
 
 
 func _maybe_begin() -> void:
@@ -187,13 +217,13 @@ func _build_views() -> void:
 	var fl := hero.duplicate(true)
 	fl["shorts"] = kf.shorts; fl["gloves"] = kf.gloves
 	fl["jaw"] = "round"; fl["nose"] = "button"
+	if not their_look.is_empty(): fl = their_look  # your friend's champion
 	foe_view = BoxerView.new()
 	foe_view.view = "front"
 	foe_view.rim = ring.rim_color()
 	foe_view.set_look(fl)
 	add_child(foe_view)
-	var ml := hero.duplicate(true)
-	ml["shorts"] = km.shorts; ml["gloves"] = km.gloves
+	var ml := GameData.player_look(GameData.load_save())
 	ml["shoulders"] = 1.1; ml["arms"] = 1.05
 	my_view = BoxerView.new()
 	my_view.view = "back"
@@ -602,8 +632,8 @@ class _Ui extends Node2D:
 		var me: int = scene.me
 		var H := float(T.player.health)
 		var kits: Array = scene.KITS
-		_bar(60, false, d.p[me].health / H, Color((kits[me] as Dictionary).gloves), "TOI")
-		_bar(1860, true, d.p[1 - me].health / H, Color((kits[1 - me] as Dictionary).gloves), "TON AMI")
+		_bar(60, false, d.p[me].health / H, Color((kits[me] as Dictionary).gloves), scene.my_name)
+		_bar(1860, true, d.p[1 - me].health / H, Color((kits[1 - me] as Dictionary).gloves), scene.their_name)
 		# knockdowns this round
 		for i in 2:
 			var who := me if i == 0 else 1 - me

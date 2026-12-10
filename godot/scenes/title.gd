@@ -27,6 +27,7 @@ func _ready() -> void:
 	_bold.variation_embolden = 1.0
 	_bold.variation_transform = Transform2D(Vector2(1, 0), Vector2(-0.18, 1), Vector2.ZERO)
 	GameData.story_fight = false
+	GameData.mode = ""; GameData.rules = []; GameData.extra_mods = []; GameData.fight_seed = -1
 	Sound.music("title")
 	Sound.crowd(-1.0)
 	var save := GameData.load_save()
@@ -39,11 +40,13 @@ func _ready() -> void:
 	else:
 		items.append({"label": "MODE HISTOIRE", "sub": "La salle du Phare", "act": "story"})
 	items.append({"label": "COMBAT LIBRE", "sub": "Choisis ton adversaire", "act": "free"})
+	items.append({"label": "MODES DE JEU", "sub": "Tournée, défi du jour, règles folles", "act": "modes"})
 	items.append({"label": "DUEL ENTRE AMIS", "sub": "En ligne, avec un code", "act": "duel"})
 	var nsup := 0
 	for i in (GameData.tuning().super.levels as Array).size():
 		if GameData.super_unlocked(i + 1, save): nsup += 1
 	items.append({"label": "SUPER COUPS", "sub": "%d / %d débloqués" % [nsup, (GameData.tuning().super.levels as Array).size()], "act": "supers"})
+	items.append({"label": "MON CHAMPION", "sub": "%d pièces" % int(save.get("coins", 0)), "act": "champion"})
 	items.append({"label": "VESTIAIRE", "sub": "Gants et objets spéciaux", "act": "locker"})
 	items.append({"label": "TROPHÉES", "sub": "%d / %d débloqués" % [(save.trophies as Array).size(), Trophies.all().size()], "act": "trophies"})
 	if n > 0: items.append({"label": "RECOMMENCER L’HISTOIRE", "sub": "Efface la progression", "act": "reset"})
@@ -66,7 +69,7 @@ func _bust(who: String, mood: String, pos: Vector2, facing: float) -> BoxerView.
 
 
 func _item_rect(i: int) -> Rect2:
-	return Rect2(660, 372 + i * 78, 600, 70)
+	return Rect2(660, 366 + i * 66, 600, 60)
 
 
 func _go(i: int) -> void:
@@ -81,6 +84,10 @@ func _go(i: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/slots.tscn")
 		"duel":
 			get_tree().change_scene_to_file("res://scenes/duel.tscn")
+		"modes":
+			get_tree().change_scene_to_file("res://scenes/modes.tscn")
+		"champion":
+			get_tree().change_scene_to_file("res://scenes/champion.tscn")
 		"locker":
 			get_tree().change_scene_to_file("res://scenes/locker.tscn")
 		"supers":
@@ -155,5 +162,5 @@ func _draw() -> void:
 		var poly := PackedVector2Array([r.position + Vector2(24, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(24, 0), Vector2(r.position.x, r.end.y)])
 		draw_colored_polygon(poly, Color("#ffd23a") if on else Color(0.08, 0.05, 0.12, 0.92))
 		Vec.outline(self, poly, INK if on else Color(1, 1, 1, 0.35), 6 if on else 3)
-		_text(String(items[i].label), Vector2(960, r.position.y + 40), 38, INK if on else Color.WHITE, 0 if on else 6, 600)
-		_text(String(items[i].sub), Vector2(960, r.position.y + 63), 20, Color(INK, 0.8) if on else Color(1, 1, 1, 0.6), 0, 600)
+		_text(String(items[i].label), Vector2(960, r.position.y + 34), 34, INK if on else Color.WHITE, 0 if on else 6, 600)
+		_text(String(items[i].sub), Vector2(960, r.position.y + 54), 18, Color(INK, 0.8) if on else Color(1, 1, 1, 0.6), 0, 600)

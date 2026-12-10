@@ -59,7 +59,7 @@
   "id": "tableau",
   "icon": "star",
   "name": "Tableau de chasse",
-  "desc": "Bats les 28 boxeurs du jeu.",
+  "desc": "Bats tous les boxeurs du jeu.",
   "kind": "beatAll",
   "circuit": "*"
  },
@@ -102,6 +102,214 @@
   "desc": "Bats Rex le Dino.",
   "kind": "beat",
   "opp": "rex"
+ },
+ {
+  "id": "foraine",
+  "icon": "belt",
+  "name": "Roi de la fête",
+  "desc": "Bats les quatre forains de la Fête Foraine.",
+  "kind": "beatAll",
+  "circuit": "foraine"
+ },
+ {
+  "id": "pouet",
+  "icon": "duck",
+  "name": "Pouet pouet",
+  "desc": "Bats le Clown Pouet.",
+  "kind": "beat",
+  "opp": "pouet"
+ },
+ {
+  "id": "tour_magie",
+  "icon": "star",
+  "name": "Le tour est joué",
+  "desc": "Bats le Grand Abracadabra.",
+  "kind": "beat",
+  "opp": "abraca"
+ },
+ {
+  "id": "silence",
+  "icon": "wind",
+  "name": "Silence, on cogne",
+  "desc": "Bats Mime Silence.",
+  "kind": "beat",
+  "opp": "mime"
+ },
+ {
+  "id": "piquant",
+  "icon": "fire",
+  "name": "Extra piquant",
+  "desc": "Bats El Taco.",
+  "kind": "beat",
+  "opp": "taco"
+ },
+ {
+  "id": "frisson",
+  "icon": "belt",
+  "name": "Même pas peur",
+  "desc": "Bats les quatre monstres du Circuit Frisson.",
+  "kind": "beatAll",
+  "circuit": "frisson"
+ },
+ {
+  "id": "fantome",
+  "icon": "wind",
+  "name": "Chasseur de fantôme",
+  "desc": "Bats Boo le Fantôme.",
+  "kind": "beat",
+  "opp": "boo"
+ },
+ {
+  "id": "momie",
+  "icon": "target",
+  "name": "Déroulée",
+  "desc": "Bats Bandelette la Momie.",
+  "kind": "beat",
+  "opp": "momie"
+ },
+ {
+  "id": "aube",
+  "icon": "heart",
+  "name": "Le lever du jour",
+  "desc": "Bats le Comte Dracoule.",
+  "kind": "beat",
+  "opp": "dracoule"
+ },
+ {
+  "id": "huile",
+  "icon": "shield",
+  "name": "Un peu d’huile",
+  "desc": "Bats Sire Rouillé.",
+  "kind": "beat",
+  "opp": "rouille"
+ },
+ {
+  "id": "chef",
+  "icon": "fire",
+  "name": "À point",
+  "desc": "Bats le Chef Flambé.",
+  "kind": "beat",
+  "opp": "flambe"
+ },
+ {
+  "id": "dodo",
+  "icon": "heart",
+  "name": "Au dodo !",
+  "desc": "Bats Bébé Costaud.",
+  "kind": "beat",
+  "opp": "bebe"
+ },
+ {
+  "id": "bug",
+  "icon": "bolt",
+  "name": "Bug fatal",
+  "desc": "Bats le Robot Ménager 3000.",
+  "kind": "beat",
+  "opp": "robot"
+ },
+ {
+  "id": "mamie",
+  "icon": "crown",
+  "name": "Au lit, Mamie !",
+  "desc": "Bats Mamie Pantoufle.",
+  "kind": "beat",
+  "opp": "pantoufle"
+ },
+ {
+  "id": "maison",
+  "icon": "belt",
+  "name": "Maître de maison",
+  "desc": "Bats les quatre boxeurs d’À la Maison.",
+  "kind": "beatAll",
+  "circuit": "maison"
+ },
+ {
+  "id": "aventure",
+  "icon": "belt",
+  "name": "Grand explorateur",
+  "desc": "Bats les quatre aventuriers de la Grande Aventure.",
+  "kind": "beatAll",
+  "circuit": "aventure"
+ },
+ {
+  "id": "matelot",
+  "icon": "wind",
+  "name": "Terre en vue",
+  "desc": "Bats le Capitaine Moussaillon.",
+  "kind": "beat",
+  "opp": "capitaine"
+ },
+ {
+  "id": "abysses",
+  "icon": "shield",
+  "name": "Remonté à la surface",
+  "desc": "Bats Scaphandre.",
+  "kind": "beat",
+  "opp": "scaphandre"
+ },
+ {
+  "id": "atchoum",
+  "icon": "wind",
+  "name": "À tes souhaits !",
+  "desc": "Bats le Yéti Frisquet.",
+  "kind": "beat",
+  "opp": "yeti"
+ },
+ {
+  "id": "houston",
+  "icon": "star",
+  "name": "Houston, on a gagné",
+  "desc": "Bats Cosmo.",
+  "kind": "beat",
+  "opp": "cosmo"
+ },
+ {
+  "id": "bizarre",
+  "icon": "belt",
+  "name": "Vraiment bizarre",
+  "desc": "Bats les quatre boxeurs du circuit Bizarre-Bizarre.",
+  "kind": "beatAll",
+  "circuit": "bizarre"
+ },
+ {
+  "id": "eureka",
+  "icon": "bolt",
+  "name": "Eurêka !",
+  "desc": "Bats le Prof Électron.",
+  "kind": "beat",
+  "opp": "electron"
+ },
+ {
+  "id": "disque",
+  "icon": "target",
+  "name": "Fin du set",
+  "desc": "Bats DJ Wub.",
+  "kind": "beat",
+  "opp": "wub"
+ },
+ {
+  "id": "reine",
+  "icon": "crown",
+  "name": "Piqûre de rappel",
+  "desc": "Bats la Reine Bzzz.",
+  "kind": "beat",
+  "opp": "bzzz"
+ },
+ {
+  "id": "calin",
+  "icon": "heart",
+  "name": "Pas de câlin",
+  "desc": "Bats Gros Nounours.",
+  "kind": "beat",
+  "opp": "nounours"
+ },
+ {
+  "id": "arbitre",
+  "icon": "legend",
+  "name": "Le dernier mot",
+  "desc": "Bats l’Arbitre, le boss secret.",
+  "kind": "beat",
+  "opp": "arbitre"
  },
  {
   "id": "toupie",

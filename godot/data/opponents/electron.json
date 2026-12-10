@@ -1,0 +1,449 @@
+{
+ "id": "electron",
+ "name": "Prof Électron",
+ "nickname": "Court-Circuit",
+ "origin": "Laboratoire du Grenier",
+ "circuit": "bizarre",
+ "record": "27 V – 9 D",
+ "quote": "Selon mes calculs… tu vas recevoir 10 000 volts !",
+ "bio": "Il a inventé le gant électrique, la chaussette téléporteuse et le grille-pain qui chante. Rien ne marche comme prévu, mais tout fait des étincelles.",
+ "weaknessText": "Quand il crie « EURÊKA ! », il oublie de se protéger : cogne ! Pendant les coupures de courant, regarde les étincelles de ses gants.",
+ "health": 160,
+ "weakness": {
+  "head": 1.15,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "EURÊKA RATÉ"
+ },
+ "gag": {
+  "id": "explosion",
+  "kind": "opp",
+  "frames": 110,
+  "text": "SA POTION EXPLOSE : CHEVEUX EN PÉTARD !"
+ },
+ "guard": {
+  "mode": "random",
+  "period": 36,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "etincelle"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "etincelle": {
+   "id": "etincelle",
+   "label": "Étincelle",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 15,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "zap"
+  },
+  "volts": {
+   "id": "volts",
+   "label": "10 000 volts",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 40,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 40,
+   "cue": "red",
+   "sound": "zap"
+  },
+  "teleport": {
+   "id": "teleport",
+   "label": "Téléportation",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "vanish": 0.65,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "bobine": {
+   "id": "bobine",
+   "label": "Bobine Tesla",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 40,
+   "active": 5,
+   "recovery": 54,
+   "recoveryOnHit": 18,
+   "damage": 19,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "charge"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Fiole bouillonnante",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "flask",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Fiole bouillonnante",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "flask",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Fiole bouillonnante",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "flask",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Fiole bouillonnante",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "flask",
+    "flight": 20,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Expérience n°1",
+   "speed": 1.04,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "etincelle"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "volts"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "teleport"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "taunt": 62,
+       "say": "EURÊKA !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "bobine"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Court-circuit",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 7,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "dark": 360,
+       "say": "Oups, les plombs !"
+      },
+      {
+       "move": "teleport"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "volts"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "bobine",
+       "at": 20
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "bobine"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 54,
+       "say": "EURÊKAAA !"
+      },
+      {
+       "move": "etincelle"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f0d0b8",
+  "skinShade": "#c0a08a",
+  "hair": "#f4f4f8",
+  "hairStyle": "short",
+  "brows": "arched",
+  "eyes": "#2a6a3a",
+  "moustache": true,
+  "shorts": "#f4f4f8",
+  "trim": "#39e639",
+  "gloves": "#39e6ff",
+  "gloveTrim": "#1a1a2a",
+  "boots": "#3a3a40",
+  "shoulders": 0.95,
+  "height": 1.02,
+  "neck": 0.95,
+  "headScale": 1.25,
+  "acc": [
+   "goggles"
+  ]
+ },
+ "lines": {
+  "intro": "L’expérience commence !",
+  "knockdown": [
+   "Erreur… de calcul…",
+   "Bzzt… pfiou…"
+  ],
+  "win": "C’est scientifique : j’ai gagné !"
+ }
+}

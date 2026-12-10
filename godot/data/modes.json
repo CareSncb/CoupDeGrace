@@ -1,0 +1,280 @@
+{
+ "rules": [
+  {
+   "id": "savon",
+   "name": "Ring savonneux",
+   "desc": "Tout le monde glisse ! Tes esquives vont plus loin.",
+   "fx": "soap",
+   "mods": {
+    "dodgeInvuln": 2,
+    "oppSpeed": 0.95
+   }
+  },
+  {
+   "id": "trampoline",
+   "name": "Ring trampoline",
+   "desc": "Le ring rebondit : boing, boing !",
+   "fx": "bounce",
+   "mods": {
+    "meterMult": 1.15
+   }
+  },
+  {
+   "id": "lune",
+   "name": "Sur la Lune",
+   "desc": "Gravité lunaire : tout flotte, il frappe plus lentement.",
+   "fx": "moon",
+   "mods": {
+    "oppSpeed": 0.85
+   }
+  },
+  {
+   "id": "tetes",
+   "name": "Grosses têtes",
+   "desc": "Des têtes ÉNORMES.",
+   "fx": "bighead",
+   "mods": {}
+  },
+  {
+   "id": "mini",
+   "name": "Boxeurs riquiquis",
+   "desc": "Deux boxeurs tout petits.",
+   "fx": "mini",
+   "mods": {}
+  },
+  {
+   "id": "gants",
+   "name": "Gants géants",
+   "desc": "Tes gants sont gigantesques : tu frappes plus fort mais plus lentement.",
+   "fx": "biggloves",
+   "mods": {
+    "playerDamage": 1.3,
+    "punchRecovery": 4
+   }
+  },
+  {
+   "id": "mousse",
+   "name": "Pluie de mousse",
+   "desc": "Des bulles de savon partout : ouvre l’œil !",
+   "fx": "foam",
+   "mods": {
+    "meterMult": 1.2
+   }
+  },
+  {
+   "id": "cinema",
+   "name": "Ralenti du cinéma",
+   "desc": "Tout le combat au ralenti, comme dans un film.",
+   "fx": "slowmo",
+   "mods": {}
+  },
+  {
+   "id": "poulet",
+   "name": "Arbitre poulet",
+   "desc": "Un poulet remplace l’arbitre. Cot cot !",
+   "fx": "chicken",
+   "mods": {}
+  },
+  {
+   "id": "disco",
+   "name": "Soirée disco",
+   "desc": "Les lumières dansent, la flèche se remplit plus vite.",
+   "fx": "disco",
+   "mods": {
+    "meterMult": 1.25
+   }
+  },
+  {
+   "id": "turbo",
+   "name": "Mode turbo",
+   "desc": "Il va plus vite… et toi tu tapes plus fort.",
+   "fx": "turbo",
+   "mods": {
+    "oppSpeed": 1.2,
+    "playerDamage": 1.25
+   }
+  },
+  {
+   "id": "fragile",
+   "name": "Verre fragile",
+   "desc": "Un coup, et aïe ! Tout le monde frappe deux fois plus fort.",
+   "fx": "glass",
+   "mods": {
+    "playerDamage": 1.8,
+    "oppDamage": 1.8
+   }
+  }
+ ],
+ "cards": [
+  {
+   "id": "plomb",
+   "name": "Gants de plomb",
+   "desc": "Tes coups font 15 % de dégâts en plus.",
+   "mods": {
+    "playerDamage": 1.15
+   }
+  },
+  {
+   "id": "piment",
+   "name": "Piment",
+   "desc": "La flèche se remplit 25 % plus vite.",
+   "mods": {
+    "meterMult": 1.25
+   }
+  },
+  {
+   "id": "plume",
+   "name": "Plume",
+   "desc": "Esquives parfaites plus faciles.",
+   "mods": {
+    "perfectWithin": 3,
+    "dodgeInvuln": 2
+   }
+  },
+  {
+   "id": "ressort",
+   "name": "Ressorts",
+   "desc": "Tes coups reviennent plus vite.",
+   "mods": {
+    "punchRecovery": -2
+   }
+  },
+  {
+   "id": "trefle",
+   "name": "Trèfle",
+   "desc": "Il reste plus souvent K.O. au premier compte.",
+   "mods": {
+    "oneCountKO": 0.12
+   }
+  },
+  {
+   "id": "armure",
+   "name": "Armure en carton",
+   "desc": "Ses coups te font 15 % de dégâts en moins.",
+   "mods": {
+    "oppDamage": 0.85
+   }
+  },
+  {
+   "id": "vitamine",
+   "name": "Vitamines",
+   "desc": "+20 points de vie à chaque combat.",
+   "mods": {
+    "playerHealth": 20
+   }
+  },
+  {
+   "id": "fusee",
+   "name": "Départ fusée",
+   "desc": "La flèche du Coup de grâce commence à moitié pleine.",
+   "mods": {
+    "meterStart": 0.5
+   }
+  },
+  {
+   "id": "escargot",
+   "name": "Escargot magique",
+   "desc": "Il frappe un peu moins vite.",
+   "mods": {
+    "oppSpeed": 0.93
+   }
+  },
+  {
+   "id": "tirelire",
+   "name": "Tirelire",
+   "desc": "+50 % de pièces dans cette Tournée.",
+   "coinMult": 0.5
+  },
+  {
+   "id": "coeur",
+   "name": "Cœur en or",
+   "desc": "Une vie en plus !",
+   "once": true,
+   "life": 1,
+   "w": 0.7
+  },
+  {
+   "id": "pari",
+   "name": "Pari fou",
+   "desc": "+80 pièces tout de suite, mais le prochain combat aura une règle folle.",
+   "once": true,
+   "coins": 80,
+   "rule": true
+  }
+ ],
+ "tour": {
+  "lives": 3,
+  "tiers": [
+   [
+    "metronome",
+    "pia",
+    "brioche",
+    "ixchel",
+    "kiki",
+    "zaza",
+    "pouet",
+    "abraca",
+    "capitaine"
+   ],
+   [
+    "volt",
+    "mirela",
+    "toro",
+    "constance",
+    "gaspard",
+    "mime",
+    "boo",
+    "flambe",
+    "robot",
+    "electron"
+   ],
+   [
+    "kazimir",
+    "lulu",
+    "notaire",
+    "amaru",
+    "rex",
+    "taco",
+    "momie",
+    "bebe",
+    "scaphandre",
+    "yeti",
+    "wub"
+   ],
+   [
+    "hana",
+    "titan",
+    "vesper",
+    "imperia",
+    "sasha",
+    "gus",
+    "dracoule",
+    "pantoufle",
+    "bzzz"
+   ],
+   [
+    "bjorn",
+    "ada",
+    "rafael",
+    "tess",
+    "kiro",
+    "sam",
+    "rouille",
+    "cosmo",
+    "nounours",
+    "arbitre"
+   ]
+  ],
+  "ruleFrom": 3,
+  "ruleChance": 0.4,
+  "bossEvery": 5,
+  "endlessSpeed": 0.03,
+  "endlessDamage": 0.05,
+  "coinsPerWin": 15
+ },
+ "daily": {
+  "coins": 100,
+  "rules": 2
+ },
+ "slowmo": 0.7
+}

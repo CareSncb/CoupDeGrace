@@ -12,7 +12,7 @@ var row_circ: Array = []   # row -> index in circuits
 var scroll := 0.0
 var scroll_to := 0.0
 var _drag := 0.0          # finger travel since touch down (a long drag is not a tap)
-var _locked := {}          # ids that cannot be picked yet
+var _locked := {}          # id -> why it cannot be picked yet
 var _toast := 0.0
 var circuits: Array = []
 var sel := Vector2i(0, 0)
@@ -41,7 +41,12 @@ func _ready() -> void:
 			ids.append(ops.slice(start, start + 4))
 			row_circ.append(ci)
 		if String(circuits[ci].id) == "legendes" and int(save.story) < 16:
-			for id in ops: _locked[id] = true
+			for id in ops: _locked[id] = "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes"
+		var after := String(circuits[ci].get("after", ""))
+		if after != "":
+			var prev: Dictionary = circuits.filter(func(x): return String(x.id) == after)[0]
+			if not (prev.opponents as Array).all(func(o): return save.beaten.has(o)):
+				for id in ops: _locked[id] = ("Bats tous les boxeurs du circuit %s pour faire apparaître le boss secret" % prev.name) if circuits[ci].get("secret", false) else ("Bats tous les boxeurs du circuit %s pour ouvrir le circuit %s" % [prev.name, circuits[ci].name])
 	if GameData.last_opp != "":
 		for r in ids.size():
 			var k: int = (ids[r] as Array).find(GameData.last_opp)
@@ -221,7 +226,11 @@ func _draw() -> void:
 	# the title stays on top of the scrolling cards
 	draw_rect(Rect2(0, 0, 1920, 150), Color("#1b0f24"))
 	_text("COUP DE GRÂCE", Vector2(960, 110), 84, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 12)
+	if GameData.mode == "fous" and not GameData.rules.is_empty():
+		var names := PackedStringArray()
+		for r in GameData.rules: names.append(String(Modes.rule(String(r)).get("name", "")))
+		_text("RÈGLES FOLLES : " + " + ".join(names).to_upper(), Vector2(960, 160), 30, Color("#ff9af0"), HORIZONTAL_ALIGNMENT_CENTER, 6)
 	draw_rect(Rect2(0, 1012, 1920, 68), Color("#07040c"))
-	var hint := "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes" if _toast > 0.0 else ("Touche un boxeur pour le combattre" if GameData.touch_ui() else "Flèches / croix et A pour choisir — Échap : retour")
+	var hint := String(_locked.get(ids[sel.y][sel.x], "")) if _toast > 0.0 else ("Touche un boxeur pour le combattre" if GameData.touch_ui() else "Flèches / croix et A pour choisir — Échap : retour")
 	_text(hint, Vector2(960, 1050), 24, Color("#ffb03a") if _toast > 0.0 else Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
 	if scroll_to < _max_scroll() - 4.0: _text("▼", Vector2(1860, 1000 + sin(time * 5.0) * 5.0), 36, Color(1, 1, 1, 0.6))

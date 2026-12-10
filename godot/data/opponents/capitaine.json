@@ -1,0 +1,456 @@
+{
+ "id": "capitaine",
+ "name": "Capitaine Moussaillon",
+ "nickname": "Mal de Mer",
+ "origin": "Le Rafiot Joyeux",
+ "circuit": "aventure",
+ "record": "26 V – 10 D",
+ "quote": "Hissez les voiles ! Euh… je crois que je vais être malade.",
+ "bio": "Il a fait sept fois le tour du monde et il a eu le mal de mer les sept fois. Son perroquet répète tout ce qu’il dit, surtout les bêtises.",
+ "weaknessText": "Il tangue : ses coups arrivent en retard, attends-les. Quand son Abordage glisse, il reste les bras en l’air : cogne !",
+ "health": 150,
+ "weakness": {
+  "head": 1.15,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "crash",
+  "zone": "any",
+  "label": "ABORDAGE RATÉ"
+ },
+ "gag": {
+  "id": "parrot",
+  "kind": "opp",
+  "frames": 120,
+  "text": "SON PERROQUET RÉPÈTE TOUT !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 48,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 14,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 22,
+  "stunFrames": 84,
+  "riposte": "roulis"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "roulis": {
+   "id": "roulis",
+   "label": "Roulis",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "wind"
+  },
+  "tangage": {
+   "id": "tangage",
+   "label": "Tangage",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 3,
+   "recovery": 34,
+   "recoveryOnHit": 14,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "wind"
+  },
+  "abordage": {
+   "id": "abordage",
+   "label": "À l’abordage !",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 40,
+   "active": 5,
+   "recovery": 40,
+   "recoveryOnHit": 16,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "duckPunish": 1.5,
+   "whiffOpen": 74,
+   "whiffSay": "Le pont est tout mouillé !",
+   "cue": "red",
+   "sound": "charge"
+  },
+  "ancre": {
+   "id": "ancre",
+   "label": "Coup d’ancre",
+   "hand": "L",
+   "anim": "overhead",
+   "telegraph": 40,
+   "active": 4,
+   "recovery": 54,
+   "recoveryOnHit": 18,
+   "damage": 19,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "clank"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Poisson frétillant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "fish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Poisson frétillant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "fish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Poisson frétillant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "fish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Poisson frétillant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "fish",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Mer calme",
+   "speed": 0.96,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "roulis"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "tangage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "abordage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "ancre"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "taunt": 54,
+       "say": "Bleuargh… ça tangue…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tempête",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.08,
+   "jitter": 9,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "tangage"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "abordage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "ancre",
+       "at": 20
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "ancre"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "roulis"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "roulis"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "tangage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e4b08a",
+  "skinShade": "#b4805e",
+  "hair": "#e8e0d0",
+  "hairStyle": "short",
+  "brows": "flat",
+  "eyes": "#2a4a8a",
+  "moustache": true,
+  "shorts": "#1a2a5a",
+  "trim": "#f2c14e",
+  "gloves": "#1a2a5a",
+  "gloveTrim": "#f2c14e",
+  "boots": "#3a2a1a",
+  "shoulders": 1.1,
+  "height": 1,
+  "belly": 0.5,
+  "neck": 1.1,
+  "headScale": 1.2,
+  "acc": [
+   "bicorne",
+   "beard",
+   "parrot"
+  ]
+ },
+ "lines": {
+  "intro": "Moussaillon, en garde !",
+  "knockdown": [
+   "Un homme à la mer…",
+   "Terre… en vue…"
+  ],
+  "win": "Victoire, matelots ! Bleuargh."
+ }
+}

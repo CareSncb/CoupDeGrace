@@ -1,0 +1,449 @@
+{
+ "id": "bebe",
+ "name": "Bébé Costaud",
+ "nickname": "Gros Bébé",
+ "origin": "Chambre d’enfant (le grand lit)",
+ "circuit": "maison",
+ "record": "19 V – 0 D",
+ "quote": "AREUH ! AREUUUH !",
+ "bio": "Il a dix-huit mois et il pèse déjà autant qu’un frigo. Quand il fait un caprice, il ne sent plus rien. Il ne lâche son biberon que pour cogner.",
+ "weaknessText": "Pendant son Caprice, il encaisse tout : esquive. Quand il boit son biberon, frappe-le pour le lui confisquer. Sa Roulade rate souvent : profites-en.",
+ "health": 170,
+ "weakness": {
+  "head": 1.2,
+  "body": 0.85
+ },
+ "weakSpot": {
+  "on": "heal",
+  "zone": "any",
+  "label": "BIBERON CONFISQUÉ"
+ },
+ "gag": {
+  "id": "lullaby",
+  "kind": "opp",
+  "frames": 130,
+  "text": "LE PUBLIC LUI CHANTE UNE BERCEUSE…"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 54,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 15,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.45,
+  "coverFrames": 24,
+  "stunFrames": 90,
+  "riposte": "hochet"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "hochet": {
+   "id": "hochet",
+   "label": "Hochet",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "caprice": {
+   "id": "caprice",
+   "label": "Caprice",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 40,
+   "active": 5,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "stomp"
+  },
+  "roulade": {
+   "id": "roulade",
+   "label": "Roulade",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 38,
+   "active": 5,
+   "recovery": 40,
+   "recoveryOnHit": 16,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "duckPunish": 1.5,
+   "whiffOpen": 70,
+   "whiffSay": "Ouiiin ! Boum la tête !",
+   "cue": "red",
+   "sound": "stomp"
+  },
+  "tapette": {
+   "id": "tapette",
+   "label": "Tapette",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Tétine",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pacifier",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Tétine",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pacifier",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Tétine",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pacifier",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Tétine",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pacifier",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Sieste finie",
+   "speed": 0.95,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "hochet"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "tapette"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "roulade"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "caprice"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 84,
+       "heal": 14,
+       "say": "Glou glou glou…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Grosse colère",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.08,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "caprice"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "roulade"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 74,
+       "heal": 16,
+       "say": "BIBERON !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "hochet"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "hochet"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "caprice"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f6cdb4",
+  "skinShade": "#d4a488",
+  "hair": "#e8b860",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#3a6ac8",
+  "shorts": "#f7f7f7",
+  "trim": "#8ad0ff",
+  "gloves": "#ff9ad0",
+  "gloveTrim": "#f7f7f7",
+  "boots": "#8ad0ff",
+  "shoulders": 1.15,
+  "height": 1.12,
+  "belly": 0.8,
+  "neck": 0.9,
+  "headScale": 1.45,
+  "acc": [
+   "bonnet",
+   "pacifier"
+  ]
+ },
+ "lines": {
+  "intro": "AREUH !",
+  "knockdown": [
+   "Ouiiin…",
+   "Maman…"
+  ],
+  "win": "AREUH AREUH ! (il est content)"
+ }
+}

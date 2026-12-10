@@ -300,6 +300,216 @@ func _draw() -> void:
 				sfx("COUIC !", p + Vector2(120, -170), 64, 0.15, Color("#b8ff7a"))
 			else:
 				sfx("CRAC…", p + Vector2(110, -110), 56, 0.15)
+		"squirt":
+			# the flower on his chest squirts the referee (off to the right)
+			var f := waist + Vector2(-40, -150)
+			for k in 5: _disc(f + Vector2.from_angle(k * TAU / 5.0) * 14, 10, Color("#ffd23a"), 3)
+			_disc(f, 8, Color("#e0262f"), 3)
+			var jet := PackedVector2Array()
+			for i in 14:
+				var u := i / 13.0 * clampf(t * 2.5, 0.0, 1.0)
+				jet.append(f.lerp(Vector2(1780, 320), u) + Vector2(0, -sin(u * PI) * 140))
+			draw_polyline(jet, Color(0.55, 0.85, 1.0, 0.85 * e), 16, true)
+			for i in 8: draw_circle(Vector2(1780, 320) + Vector2(sin(t * 9.0 + i) * 60, fmod(t * 300.0 + i * 50.0, 300.0)), 7, Color(0.6, 0.9, 1.0, 0.8 * e), true, -1.0, true)
+			sfx("PSCHIIIT !", Vector2(1500, 220), 64, 0.1, Color("#9ae8ff"))
+		"rabbit":
+			var p := head + Vector2(0, -150 - minf(t, 0.6) * 160)
+			var bob := sin(t * 10.0) * 6.0
+			_ink(PackedVector2Array([p + Vector2(-50, 40), p + Vector2(50, 40), p + Vector2(40, 90), p + Vector2(-40, 90)]), Color("#1a1420"))
+			for sd in [-1.0, 1.0]: _ink(PackedVector2Array([p + Vector2(sd * 10, -10 + bob), p + Vector2(sd * 24, -96 + bob), p + Vector2(sd * 34, -90 + bob), p + Vector2(sd * 26, -6 + bob)]), Color("#f7f3ea"), 4)
+			_disc(p + Vector2(0, 14 + bob), 34, Color("#f7f3ea"), 4)
+			for sd in [-1.0, 1.0]: draw_circle(p + Vector2(sd * 12, 6 + bob), 5, Color.BLACK, true, -1.0, true)
+			draw_circle(p + Vector2(0, 20 + bob), 5, Color("#ff9ad0"), true, -1.0, true)
+			sfx("TADAAA !", p + Vector2(220, -60), 62, 0.12)
+		"box":
+			# an invisible box: only the mime's hands show where the walls are
+			var c := waist + Vector2(0, -170)
+			var w := 230.0 - sin(t * 3.0) * 20.0
+			for sd in [-1.0, 1.0]:
+				for k in 2:
+					var hp := c + Vector2(sd * w, -60 + k * 120 + sin(t * 6.0 + k) * 8)
+					_disc(hp, 26, Color("#f4f1e8"), 4)
+			var dash := Color(1, 1, 1, 0.35 * e)
+			for i in 12:
+				var y := c.y - 200 + i * 34
+				draw_line(Vector2(c.x - w - 30, y), Vector2(c.x - w - 30, y + 18), dash, 4)
+				draw_line(Vector2(c.x + w + 30, y), Vector2(c.x + w + 30, y + 18), dash, 4)
+			sfx("…", c + Vector2(0, -280), 90, 0.0, Color.WHITE)
+		"sauce":
+			for i in 14:
+				var a := -PI / 2 + (i - 6.5) * 0.3
+				var d := minf(t * 900.0, 380.0 + (i % 3) * 60.0)
+				var q := head + Vector2.from_angle(a) * d + Vector2(0, d * d * 0.001)
+				_disc(q, 14 + (i % 3) * 5, Color("#e0262f") if i % 2 == 0 else Color("#5fbf3a"), 3)
+			sfx("SPLAAATCH !", head + Vector2(0, -200), 76, -0.1, Color("#ff6a3a"))
+		"sheet":
+			var k := clampf(t / dur * 1.6, 0.0, 1.0)
+			var p := (head + Vector2(0, -40)).lerp(head + Vector2(260, -520), k)
+			draw_set_transform(p, sin(t * 6.0) * 0.4, Vector2.ONE)
+			var g := PackedVector2Array()
+			for j in 13: g.append(Vector2(cos(PI + j * PI / 12.0) * 90, sin(PI + j * PI / 12.0) * 110))
+			for j in 7: g.append(Vector2(90 - j * 30, 60 + (j % 2) * 30 + sin(t * 9.0 + j) * 10))
+			_ink(g, Color("#f4f8ff"))
+			for sd in [-1.0, 1.0]: _disc(Vector2(sd * 30, -20), 14, Color(0.05, 0.02, 0.08), 2)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("HOUUUU ?!", Vector2(600, 300), 70, -0.1, Color("#d8e4ff"))
+		"unravel":
+			var spool := waist + Vector2(0, -120)
+			var pts := PackedVector2Array()
+			for i in 40:
+				var u := i / 39.0 * clampf(t * 1.2, 0.0, 1.0)
+				pts.append(spool + Vector2(u * 900 + sin(u * 30.0 + t * 4.0) * 40, u * 300 + cos(u * 20.0) * 60))
+			draw_polyline(pts, Color(0.05, 0.02, 0.08), 22, true)
+			draw_polyline(pts, Color("#ece2c6"), 15, true)
+			sfx("ÇA SE DÉFAIT !", Vector2(1400, 420), 60, 0.08)
+		"garlic":
+			var p := Vector2(560, 760)
+			draw_set_transform(p, sin(t * 4.0) * 0.1, Vector2.ONE * e)
+			_ink(PackedVector2Array([Vector2(0, -80), Vector2(50, -20), Vector2(60, 30), Vector2(20, 60), Vector2(-20, 60), Vector2(-60, 30), Vector2(-50, -20)]), Color("#f4efe0"))
+			for sd in [-1.0, 1.0]: draw_line(Vector2(sd * 22, -40), Vector2(sd * 14, 50), Color(0.7, 0.65, 0.55), 3)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for i in 5:
+				var pts := PackedVector2Array()
+				for j in 8: pts.append(p + Vector2(-60 + i * 30 + sin(t * 5.0 + j + i) * 14, -100 - j * 40))
+				draw_polyline(pts, Color(0.6, 0.85, 0.3, 0.6 * e), 8, true)
+			sfx("BEUAAARK ! DE L’AIL !", head + Vector2(0, -190), 60, -0.08, Color("#c8ff8a"))
+		"squeak":
+			var p := head + Vector2(-190, 40)
+			draw_set_transform(p, -0.6, Vector2.ONE * e)
+			_ink(PackedVector2Array([Vector2(-34, -24), Vector2(34, -24), Vector2(34, 30), Vector2(-34, 30)]), Color("#c8a040"))
+			_ink(PackedVector2Array([Vector2(-6, -24), Vector2(6, -24), Vector2(60, -90), Vector2(52, -96)]), Color("#8a8f99"), 4)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for i in 6:
+				var d := fmod(t * 160.0 + i * 30.0, 180.0)
+				draw_circle(p + Vector2(90 + d, -100 + d * 0.6), 7, Color(0.25, 0.2, 0.1, 0.8 * e), true, -1.0, true)
+			sfx("CRIIIC… CROOOC…", head + Vector2(200, -160), 58, 0.1, Color("#d0d4dc"))
+		"souffle":
+			var p := Vector2(1380, 820)
+			var rise := clampf(t * 1.5, 0.0, 1.0) * (1.0 - clampf((t - 1.2) * 3.0, 0.0, 1.0) * 0.8)
+			draw_set_transform(p, 0.0, Vector2.ONE * e)
+			_ink(PackedVector2Array([Vector2(-80, 0), Vector2(80, 0), Vector2(70, 90), Vector2(-70, 90)]), Color("#f7f3ea"))
+			_ink(PackedVector2Array([Vector2(-76, 0), Vector2(-60, -140 * rise), Vector2(0, -170 * rise), Vector2(60, -140 * rise), Vector2(76, 0)]), Color("#f2c14e"))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("PFFFFT…" if t > 1.2 else "IL MONTE…", p + Vector2(0, -240), 60, 0.06)
+		"lullaby":
+			for i in 8:
+				var q := Vector2(200 + i * 220, 900 - fmod(t * 160.0 + i * 70.0, 500.0)) + Vector2(sin(t * 3.0 + i) * 30, 0)
+				draw_circle(q, 14, Color(1, 1, 1, 0.8 * e), true, -1.0, true)
+				draw_line(q + Vector2(12, 0), q + Vector2(12, -50), Color(1, 1, 1, 0.8 * e), 5)
+			for i in 3: sfx("Z", head + Vector2(80 + i * 50, -120 - i * 60 - sin(t * 2.0 + i) * 10), 40 + i * 14, 0.2, Color("#b8d8ff"), i * 0.3)
+			sfx("FAIS DODO, GROS BÉBÉ !", Vector2(960, 260), 64, -0.06, Color("#ffd0f0"))
+		"vacuum":
+			# the robot sucks up the referee's towel: it flies in, swirling, and vanishes in its mouth
+			var k := clampf(t / dur * 1.4, 0.0, 1.0)
+			var mouth := head + Vector2(0, 40)
+			var p := Vector2(1760, 420).lerp(mouth, k * k)
+			draw_set_transform(p, t * 9.0, Vector2.ONE * (1.0 - k * 0.8))
+			_ink(PackedVector2Array([Vector2(-60, -40), Vector2(60, -30), Vector2(50, 40), Vector2(-56, 30)]), Color("#f4f4f8"))
+			draw_line(Vector2(-50, -10), Vector2(46, 0), Color("#39a0e6"), 6)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for i in 10:
+				var a2 := t * 6.0 + i * TAU / 10.0
+				var r := 120.0 + fmod(t * 300.0 + i * 40.0, 260.0) * -0.4 + 100.0
+				draw_line(mouth + Vector2.from_angle(a2) * r, mouth + Vector2.from_angle(a2 + 0.3) * (r - 40), Color(1, 1, 1, 0.5 * e), 4)
+			sfx("VRRRRRSHHHH !", Vector2(1380, 240), 70, 0.08, Color("#9ae8ff"))
+		"photos":
+			# grandma shows photo after photo of her grandchildren
+			for i in 4:
+				var d := clampf((t - i * 0.35) * 3.0, 0.0, 1.0)
+				if d <= 0.0: continue
+				var p := head + Vector2(-330 + i * 220, 160 - d * 40)
+				draw_set_transform(p, (i - 1.5) * 0.12, Vector2.ONE * d)
+				_ink(PackedVector2Array([Vector2(-80, -64), Vector2(80, -64), Vector2(80, 64), Vector2(-80, 64)]), Color("#f7f3ea"), 4)
+				draw_rect(Rect2(-66, -50, 132, 84), Color("#8ad0ff"))
+				_disc(Vector2(0, -8), 20, Color("#f0c8a8"), 3)
+				draw_arc(Vector2(0, -6), 10, 0.3, PI - 0.3, 8, Color(0.05, 0.02, 0.08), 3)
+				draw_rect(Rect2(-24, 14, 48, 20), Color(["#ff6a8a", "#5fbf3a", "#ffd23a", "#9a6cff"][i]))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("ET LÀ, C’EST LE PETIT AU SKI !", Vector2(960, 230), 56, -0.05, Color("#ffd0f0"))
+		"parrot":
+			var p := head + Vector2(180 + sin(t * 3.0) * 120, -260 + sin(t * 7.0) * 30)
+			var flap := sin(t * 22.0) * 0.8
+			_ink(PackedVector2Array([p + Vector2(-40, 0), p + Vector2(40, -10), p + Vector2(50, 20), p + Vector2(-30, 30)]), Color("#2fae4a"))
+			for sd in [-1.0, 1.0]: _ink(PackedVector2Array([p + Vector2(-6, 0), p + Vector2(10 + sd * 20, -70 * flap * sd), p + Vector2(28, 0)]), Color("#1f8a3a"), 4)
+			_ink(PackedVector2Array([p + Vector2(-40, 0), p + Vector2(-66, 14), p + Vector2(-40, 18)]), Color("#f2c14e"), 3)
+			_ink(PackedVector2Array([p + Vector2(40, 10), p + Vector2(100, 30), p + Vector2(44, 24)]), Color("#e0262f"), 3)
+			sfx("COCO VEUT UN CROUTON !" if t < dur * 0.5 else "MAL DE MER ! MAL DE MER !", p + Vector2(0, -110), 54, -0.06, Color("#b8ff7a"))
+		"octopus":
+			var p := head + Vector2(0, -40)
+			draw_set_transform(p, 0.0, Vector2.ONE * e)
+			for i in 6:
+				var tent := PackedVector2Array()
+				var a0 := PI * 0.15 + i * PI * 0.14
+				for j in 9: tent.append(Vector2.from_angle(a0) * (60 + j * 22) + Vector2(sin(t * 6.0 + j * 0.7 + i) * 18, 0))
+				draw_polyline(tent, Color(0.05, 0.02, 0.08), 26, true)
+				draw_polyline(tent, Color("#c85ad8"), 18, true)
+			_disc(Vector2(0, -90), 80, Color("#c85ad8"))
+			for sd in [-1.0, 1.0]: _disc(Vector2(sd * 30, -80), 16, Color.WHITE, 3)
+			for sd in [-1.0, 1.0]: draw_circle(Vector2(sd * 30 + sin(t * 4.0) * 5, -78), 7, Color.BLACK, true, -1.0, true)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("SPLOUTCH !", head + Vector2(260, -260), 66, 0.12, Color("#e8a8ff"))
+		"avalanche":
+			for i in 24:
+				var x := 120.0 + i * 75.0 + sin(i * 3.7) * 30.0
+				var y := -80.0 + fmod(t * (500.0 + (i % 5) * 80.0) + i * 47.0, 1200.0)
+				_disc(Vector2(x, y), 22 + (i % 4) * 10, Color("#f4f8ff"), 4)
+			var pile := clampf(t * 0.8, 0.0, 1.0) * 140.0
+			_ink(PackedVector2Array([Vector2(0, 1080), Vector2(0, 1080 - pile), Vector2(480, 1080 - pile * 1.4), Vector2(960, 1080 - pile), Vector2(1440, 1080 - pile * 1.3), Vector2(1920, 1080 - pile), Vector2(1920, 1080)]), Color("#f4f8ff"))
+			sfx("BRRRROUMMM !", Vector2(960, 260), 86, -0.06, Color("#d8f0ff"))
+		"alien":
+			var p := Vector2(1600, 700 - absf(sin(t * 4.0)) * 60)
+			_ink(PackedVector2Array([p + Vector2(-90, 30), p + Vector2(90, 30), p + Vector2(60, 60), p + Vector2(-60, 60)]), Color("#8a96a2"))
+			_disc(p + Vector2(0, -10), 46, Color("#7ed957"))
+			for sd in [-1.0, 1.0]:
+				_disc(p + Vector2(sd * 18, -18), 13, Color.BLACK, 3)
+				draw_line(p + Vector2(sd * 20, -54), p + Vector2(sd * 34, -100), Color(0.05, 0.02, 0.08), 5)
+				_disc(p + Vector2(sd * 34, -104), 8, Color("#ffd23a"), 3)
+			var wave := sin(t * 14.0) * 0.6
+			draw_line(p + Vector2(40, 10), p + Vector2(40, 10) + Vector2.from_angle(-1.2 + wave) * 70, Color("#7ed957"), 10)
+			sfx("BLIP BLOP ! COUCOU !", p + Vector2(-60, -200), 56, 0.08, Color("#b8ff7a"))
+		"explosion":
+			var r := minf(t * 900.0, 420.0)
+			for i in 12:
+				var a2 := i * TAU / 12.0 + 0.2
+				_ink(PackedVector2Array([head, head + Vector2.from_angle(a2 - 0.12) * r, head + Vector2.from_angle(a2) * r * 1.25, head + Vector2.from_angle(a2 + 0.12) * r]), Color("#ffd23a") if i % 2 == 0 else Color("#ff6a3a"), 4)
+			for i in 6: draw_circle(head + Vector2.from_angle(i * 1.1 + t) * (r * 0.6), 30 + i * 6, Color(0.3, 0.3, 0.32, 0.55 * e), true, -1.0, true)
+			sfx("KABOUM !", head + Vector2(0, -260), 96, -0.1, Color("#ffe14a"))
+		"bass":
+			for i in 5:
+				var rr := fmod(t * 500.0 + i * 110.0, 560.0)
+				draw_arc(waist + Vector2(0, -100), rr, 0, TAU, 64, Color(1.0, 0.23, 0.94, (1.0 - rr / 560.0) * 0.8 * e), 12, true)
+			for sd in [-1.0, 1.0]:
+				var sp := Vector2(960 + sd * 720, 760)
+				var pump := 1.0 + absf(sin(t * 16.0)) * 0.15
+				_ink(PackedVector2Array([sp + Vector2(-90, -150), sp + Vector2(90, -150), sp + Vector2(90, 150), sp + Vector2(-90, 150)]), Color("#1a1a20"))
+				_disc(sp + Vector2(0, 40), 60 * pump, Color("#3a3a4a"), 4)
+				_disc(sp + Vector2(0, -90), 26 * pump, Color("#3a3a4a"), 3)
+			sfx("BOUM ! BOUM ! BOUM !", Vector2(960, 220), 76, -0.04 + sin(t * 16.0) * 0.04, Color("#ff9af0"))
+		"swarm":
+			for i in 22:
+				var ph := i * 0.9
+				var q := Vector2(1600, 400) + Vector2(cos(t * 5.0 + ph) * (100 + i * 8), sin(t * 7.0 + ph * 1.3) * (60 + i * 5)) + Vector2(-t * 40.0, 0)
+				_disc(q, 10, Color("#ffd23a"), 3)
+				draw_line(q + Vector2(-3, -8), q + Vector2(-3, 8), Color.BLACK, 3)
+				draw_circle(q + Vector2(2, -10), 6, Color(0.85, 0.95, 1.0, 0.8), true, -1.0, true)
+			sfx("BZZZZZZZ !", Vector2(1500, 200), 76, 0.1, Color("#ffe14a"))
+		"stuffing":
+			for i in 16:
+				var a2 := -PI / 2 + (i - 7.5) * 0.24
+				var d := minf(t * 700.0, 300.0 + (i % 4) * 50.0)
+				var q := waist + Vector2(0, -160) + Vector2.from_angle(a2) * d + Vector2(0, maxf(0.0, t - 0.5) * 240.0)
+				for k in 3: draw_circle(q + Vector2(k * 12 - 12, sin(k + i) * 8), 16, Color(0.98, 0.97, 0.95, e), true, -1.0, true)
+			sfx("POUF ! POUF ! POUF !", Vector2(960, 260), 70, -0.06, Color("#fff4e0"))
+		"yellowcard":
+			# the Referee pulls a yellow card... and shows it to himself
+			var p := head + Vector2(150, -60)
+			draw_set_transform(p, -0.25 + sin(t * 3.0) * 0.08, Vector2.ONE * e)
+			_ink(PackedVector2Array([Vector2(-40, -60), Vector2(40, -60), Vector2(40, 60), Vector2(-40, 60)]), Color("#ffd23a"))
+			_disc(Vector2(-20, 70), 26, Color("#1a1a1a"), 4)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var ar := head + Vector2(110, -120)
+			draw_polyline(PackedVector2Array([ar + Vector2(40, -60), ar + Vector2(0, 0), ar + Vector2(-30, 20)]), Color("#ffe14a"), 8, true)
+			sfx("FAUTE… DE MOI ?!", head + Vector2(0, -260), 66, -0.08)
 
 
 func _head_prop(e: float) -> void:

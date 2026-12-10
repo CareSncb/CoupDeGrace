@@ -54,6 +54,11 @@ var cutin: SuperCutin
 var pause_menu: PauseMenu
 var paused := false
 var fstats := Trophies.new_fight_stats()  # for the trophies
+var coins_won := -1
+var rule_fx: Array = []      # fx ids of the crazy rules in play (data/modes.json)
+var rule_names: Array = []
+var rules_under: RulesFx
+var rules_over: RulesFx                           # coins the fight paid, shown once it is over
 var last_hit_super := false
 var last_throw_call := -1000  # a volley is announced once
 var special_hits := {}     # special move id -> times it hit the player (two: Rocco gives a tip)
@@ -80,7 +85,17 @@ func _ready() -> void:
 	if cap.has("gloves"): glove = _gear_by_id("gloves", String(cap.gloves))
 	if cap.has("item"): item = _gear_by_id("items", String(cap.item))
 	var td: Array = GameData.apply_item(GameData.tuning(), GameData.difficulty("normal"), item)
-	m = Match.new(td[0], def, td[1], int(cap.get("seed", Time.get_ticks_usec() % 100000)) + 1,
+	# crazy rules and tour cards change copies of the tuning too (captures: --rules=savon,poulet)
+	if cap.has("rules"): GameData.rules = String(cap.rules).split(",")
+	for r in GameData.rules:
+		var rd := Modes.rule(String(r))
+		if rd.is_empty(): continue
+		td = Modes.apply_mods(td[0], td[1], rd.get("mods", {}))
+		rule_fx.append(String(rd.fx))
+		rule_names.append(String(rd.name))
+	for em in GameData.extra_mods: td = Modes.apply_mods(td[0], td[1], em)
+	var seed0 := GameData.fight_seed if GameData.fight_seed >= 0 else Time.get_ticks_usec() % 100000
+	m = Match.new(td[0], def, td[1], int(cap.get("seed", seed0)) + 1,
 		int(cap.get("super", GameData.equipped_super())))
 	cam = Camera2D.new()
 	cam.position = Vector2(960, 540)
@@ -91,6 +106,10 @@ func _ready() -> void:
 		if (c.opponents as Array).has(opp_id): circ = c
 	ring.set_circuit(String(circ.id), Color(circ.color))
 	add_child(ring)
+	rules_under = RulesFx.new()
+	rules_under.fx = rule_fx
+	add_child(rules_under)
+	if rule_fx.has("bighead"): look["headScale"] = float(look.get("headScale", 1.2)) * 1.7
 	referee = Referee.new()
 	add_child(referee)
 	referee.kicked.connect(_on_referee_kick)
@@ -102,9 +121,10 @@ func _ready() -> void:
 	pl_view = BoxerView.new()
 	pl_view.view = "back"
 	pl_view.rim = ring.rim_color()
-	pl_view.set_look({"skin": "#c98a62", "skinShade": "#93603f", "hair": "#2a1c14", "hairStyle": "short", "shorts": "#0f8f7a", "trim": "#f4f1e8",
-		"gloves": glove.color, "gloveTrim": glove.trim, "glovePattern": glove.get("pattern", ""), "glovePatternColor": glove.get("patternColor", "#ffffff"),
-		"gloveWire": item.get("wire", false), "shoulders": 1.1, "neck": 1.1, "headScale": 1.0, "arms": 1.05})
+	var pl_look := GameData.player_look(save, glove, item)
+	if rule_fx.has("bighead"): pl_look["headScale"] = 1.7
+	if rule_fx.has("biggloves"): pl_look["gloveScale"] = 1.7
+	pl_view.set_look(pl_look)
 	add_child(pl_view)
 	fx = Fx.new()
 	add_child(fx)
@@ -129,6 +149,16 @@ func _ready() -> void:
 	hud.pl_view = pl_view
 	hud.accent = Color(circ.color)
 	layer.add_child(hud)
+	rules_over = RulesFx.new()
+	rules_over.over = true
+	rules_over.fx = rule_fx
+	rules_over.names = rule_names
+	layer.add_child(rules_over)
+	layer.move_child(rules_over, hud.get_index())
+	referee.chicken = rule_fx.has("chicken") or opp_id == "arbitre"  # the Referee boxes: the chicken counts
+	if m.t.has("meterStart"): m.player.meter = float(m.t.meterStart) * float(m.t.meter.perCharge) * float(m.t.meter.charges)
+	if not rule_names.is_empty() and not demo:
+		manga.word("RÈGLE FOLLE : " + " + ".join(PackedStringArray(rule_names)).to_upper(), Vector2(960, 330), 54, Color("#ff9af0"), -0.04, 2.6)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
 	if cap.has("meter"): m.player.meter = float(cap.meter)  # captures: start with the arrow filled
 	if cap.has("oppHp"): m.opp.health = float(cap.oppHp)  # captures: one blow from the floor
@@ -146,6 +176,9 @@ func _ready() -> void:
 	pause_menu.show_button = not demo and cap.is_empty()
 	layer.add_child(pause_menu)
 	_update_views(0.0)
+	if cap.is_empty() and not demo:  # the champion's war cry
+		manga.word(String(GameData.champ_option("cry", String(GameData.champ_of(save).cry)).name), Vector2(960, 880), 64, Color("#ff6a3a"), -0.06, 1.6)
+	hud.player_name = GameData.champ_name(save)
 	if cap.is_empty():
 		Sound.music(Sound.fight_theme(def))
 		Sound.crowd(0.3)
@@ -189,6 +222,10 @@ func _input(e: InputEvent) -> void:
 			GameData.story_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
 			GameData.story_fight = false
 			get_tree().change_scene_to_file("res://scenes/story.tscn")
+		elif GameData.mode in ["tour", "daily"]:
+			# the tour and the daily challenge read the result (Escape mid-fight counts as a loss)
+			GameData.mode_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
+			get_tree().change_scene_to_file("res://scenes/tour.tscn" if GameData.mode == "tour" else "res://scenes/modes.tscn")
 		else:
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		return
@@ -255,6 +292,7 @@ func _track(e: Dictionary) -> void:
 			if e.who == "player": fstats.knockedDown += 1
 			elif last_hit_super: fstats.superKO += 1
 			if e.get("spin", false): fstats.spins += 1
+			if e.who == "opp": fstats.oppDowns += 1
 			if e.who == "opp" and m.down != null and int(m.down.getupAt) > 10 and not e.tko and m.opp.knockdowns == 1: fstats.oneCountKO = 1
 		"gag":
 			fstats.gags += 1
@@ -267,6 +305,7 @@ func _track(e: Dictionary) -> void:
 			fstats.round = int(e.round)
 			if not demo and cap.is_empty():
 				for t in Trophies.record_fight(opp_id, e.winner == "player", String(e.method), fstats): hud.trophy(t)
+				coins_won = Trophies.last_coins
 
 
 func _set_paused(on: bool) -> void:
@@ -325,7 +364,7 @@ func _process(delta: float) -> void:
 	dilate_t = maxf(0.0, dilate_t - delta)
 	var target_dilate := 0.3 if dilate_t > 0.0 else 1.0
 	dilate = move_toward(dilate, target_dilate, delta * (12.0 if target_dilate < dilate else 3.0))
-	var scale_t := m.time_scale() * dilate
+	var scale_t := m.time_scale() * dilate * (float(Modes.data().slowmo) if rule_fx.has("slowmo") else 1.0)
 	if paused or cutin.active: scale_t = 0.0
 	if m.phase != "over":
 		acc += delta * scale_t
@@ -349,7 +388,11 @@ func _process(delta: float) -> void:
 	var lb := 1.0 if m.phase == "intro" or m.phase == "roundBreak" or m.phase == "over" else 0.0
 	hud.letterbox = move_toward(hud.letterbox, lb, delta * 2.5)
 	_capture()
+	var was_over := over_t
 	over_t = over_t + delta if m.phase == "over" else 0.0
+	if coins_won >= 0 and was_over < 1.4 and over_t >= 1.4:  # the purse
+		manga.word("+%d PIÈCES !" % coins_won, Vector2(960, 860), 72, Color("#ffd23a"), -0.05, 2.5)
+		Sound.play("coin", -2.0, 1.0, 0.0)
 	touch.ready_glow = m.player.charges() > 0
 	hud.gauge_at = Vector2(46, 196) if touch.active else Vector2(46, 930)
 	# while the referee counts the opponent out, every punch button wins back a little health
@@ -367,6 +410,7 @@ func _update_views(dt: float) -> void:
 	po["sx"] = OPP_POS.x
 	po["sy"] = OPP_POS.y
 	po["scale"] = OPP_SCALE
+	_rule_pose(po, 0.0)
 	_spin(po)
 	opp_view.pose = po
 	opp_view.glow = to.get("glow")
@@ -380,6 +424,7 @@ func _update_views(dt: float) -> void:
 	pp["sx"] = PL_POS.x
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
+	_rule_pose(pp, 1.3)
 	pl_view.pose = pp
 	_props_flight()
 	gags.head = _opp_head_screen()
@@ -474,6 +519,17 @@ func _props_flight() -> void:
 
 
 ## A stand-in opponent state for end-of-fight poses that the core does not model.
+## Crazy rules that move the bodies: bouncing, floating, slipping, small. ph: a phase offset.
+func _rule_pose(p: Dictionary, ph: float) -> void:
+	var t := anim_o.time + ph
+	if rule_fx.has("bounce"): p.sy = float(p.sy) - absf(sin(t * 4.2)) * 60.0
+	if rule_fx.has("moon"): p.sy = float(p.sy) - 30.0 - sin(t * 1.4) * 26.0
+	if rule_fx.has("soap"): p.sx = float(p.sx) + sin(t * 1.7) * 26.0 + sin(t * 4.3) * 8.0
+	if rule_fx.has("mini"):
+		p.scale = float(p.scale) * 0.68
+		p.sy = float(p.sy) - (0.0 if ph == 0.0 else 120.0)
+
+
 func _fake_state(st: String) -> OpponentAI:
 	var o := m.opp
 	o.state = st

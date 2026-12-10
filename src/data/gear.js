@@ -1,3 +1,4 @@
+import { applyMods } from './modes.js';
 /**
  * The locker (VESTIAIRE): gloves to wear and one special item to equip.
  * Gloves only change the look. An item changes the fight a little (mods, applied by applyItem to
@@ -48,12 +49,5 @@ export function gearUnlocked(g, save) {
  * @returns {{tuning:object, difficulty:object}}
  */
 export function applyItem(tuning, difficulty, item) {
-  const t = structuredClone(tuning), d = { ...difficulty }, m = item?.mods ?? {};
-  if (m.playerDamage) d.playerDamage *= m.playerDamage;
-  if (m.meterMult) for (const k of ['onHit', 'onCounter', 'onDodge', 'onPerfectDodge']) t.meter[k] *= m.meterMult;
-  if (m.punchRecovery) t.punch.recovery = Math.max(2, t.punch.recovery + m.punchRecovery);
-  if (m.perfectWithin) t.dodge.perfectWithin += m.perfectWithin;
-  if (m.dodgeInvuln) { t.dodge.invulnTo += m.dodgeInvuln; t.dodge.total += m.dodgeInvuln; }
-  if (m.oneCountKO) t.oneCountKO.base += m.oneCountKO;
-  return { tuning: t, difficulty: d };
+  return applyMods(tuning, difficulty, item?.mods ?? {});
 }

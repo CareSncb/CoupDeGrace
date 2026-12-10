@@ -486,6 +486,31 @@ const THEMES = {
     bassPat: [[0, 0, 1], [2, 7, 1]],
     mel: [[[0, 74, 0.5], [0.5, 71, 0.5], [1, 67, 0.5], [1.5, 71, 0.5], [2, 74, 1], [3, 79, 1]], [[0, 78, 0.5], [0.5, 76, 0.5], [1, 74, 1], [2, 71, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 84, 1], [3, 79, 1]], [[0, 78, 1], [1, 74, 1], [2, 81, 2]],
       [[0, 74, 0.5], [0.5, 71, 0.5], [1, 67, 0.5], [1.5, 71, 0.5], [2, 74, 1], [3, 79, 1]], [[0, 79, 0.5], [0.5, 83, 0.5], [1, 86, 1], [2, 83, 1], [3, 79, 1]], [[0, 76, 1], [1, 79, 1], [2, 78, 1], [3, 74, 1]], [[0, 79, 2], [2, 67, 1], [3, 79, 1]]] }),
+  // Fête Foraine: a fairground brass march with an oompah bass
+  fight_foraine: () => styledTheme({ bpm: 152, prog: ['C', 'C', 'F', 'G', 'C', 'Am', 'Dm', 'G'], lead: 'brass', comp: 'oompah', drums: 'swing',
+    bassPat: [[0, 0, 1], [2, 7, 1]],
+    mel: [[[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 76, 0.5], [2.5, 79, 0.5], [3, 84, 1]], [[0, 83, 1], [1, 81, 0.5], [1.5, 79, 0.5], [2, 76, 2]], [[0, 77, 0.5], [0.5, 81, 0.5], [1, 84, 1], [2, 81, 1], [3, 77, 1]], [[0, 79, 1.5], [1.5, 77, 0.5], [2, 74, 2]],
+      [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 84, 1], [3, 88, 1]], [[0, 86, 1], [1, 84, 1], [2, 81, 2]], [[0, 77, 1], [1, 81, 1], [2, 84, 1], [3, 83, 1]], [[0, 79, 3]]] }),
+  // Frisson: a creepy music box over a choir
+  fight_frisson: () => styledTheme({ bpm: 124, prog: ['Dm', 'Dm', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'], lead: 'glock', comp: 'choir', drums: 'swing',
+    bassPat: [[0, 0, 1], [1, 7, 1], [2, 0, 1], [3, 8, 1]],
+    mel: [[[0, 74, 1], [1, 77, 1], [2, 81, 1], [3, 77, 1]], [[0, 76, 1], [1, 74, 0.5], [1.5, 73, 0.5], [2, 74, 2]], [[0, 79, 1], [1, 82, 1], [2, 86, 1], [3, 82, 1]], [[0, 81, 1.5], [1.5, 79, 0.5], [2, 76, 1], [3, 73, 1]],
+      [[0, 74, 1], [1, 77, 1], [2, 81, 1], [3, 86, 1]], [[0, 84, 1], [1, 82, 1], [2, 77, 2]], [[0, 79, 1], [1, 77, 1], [2, 76, 1], [3, 74, 1]], [[0, 73, 2], [2, 69, 2]]], wet: 0.35 }),
+  // À la Maison: a bouncy piano tune, four on the floor
+  fight_maison: () => styledTheme({ bpm: 132, prog: ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D'], lead: 'glock', comp: 'piano', drums: 'four',
+    bassPat: [[0, 0, 0.5], [1, 7, 0.5], [2, 12, 0.5], [3, 7, 0.5]],
+    mel: [[[0, 79, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2, 79, 1], [3, 74, 1]], [[0, 76, 1], [1, 79, 1], [2, 83, 2]], [[0, 84, 0.5], [0.5, 83, 0.5], [1, 81, 1], [2, 79, 1], [3, 76, 1]], [[0, 78, 2], [2, 81, 2]],
+      [[0, 79, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2, 86, 1], [3, 83, 1]], [[0, 88, 1], [1, 86, 1], [2, 83, 2]], [[0, 84, 1], [1, 81, 1], [2, 78, 1], [3, 81, 1]], [[0, 79, 3]]] }),
+  // Grande Aventure: a sweeping strings tune, the call of the open sea
+  fight_aventure: () => styledTheme({ bpm: 140, prog: ['D', 'Bm', 'G', 'A', 'D', 'Bm', 'G', 'A'], lead: 'strings', comp: 'piano', drums: 'latin',
+    bassPat: [[0, 0, 1], [1.5, 7, 0.5], [2, 12, 1], [3, 7, 1]],
+    mel: [[[0, 74, 1], [1, 78, 0.5], [1.5, 81, 0.5], [2, 86, 2]], [[0, 83, 1], [1, 81, 1], [2, 78, 2]], [[0, 79, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2, 86, 1], [3, 83, 1]], [[0, 81, 3], [3, 76, 1]],
+      [[0, 74, 1], [1, 78, 0.5], [1.5, 81, 0.5], [2, 86, 1], [3, 88, 1]], [[0, 90, 1.5], [1.5, 88, 0.5], [2, 85, 2]], [[0, 86, 1], [1, 83, 1], [2, 79, 1], [3, 81, 1]], [[0, 78, 1], [1, 76, 1], [2, 74, 2]]], wet: 0.3 }),
+  // Bizarre-Bizarre: a wobbly synth over an arpeggio, slightly off-kilter
+  fight_bizarre: () => styledTheme({ bpm: 128, prog: ['Am', 'F', 'Bb', 'E', 'Am', 'F', 'D', 'E'], lead: 'synth', comp: 'arp', drums: 'four',
+    bassPat: [[0, 0, 0.5], [0.5, 0, 0.5], [1.5, 12, 0.5], [2.5, 6, 0.5], [3, 7, 1]],
+    mel: [[[0, 69, 0.5], [0.5, 72, 0.5], [1, 76, 0.5], [1.5, 75, 0.5], [2, 76, 2]], [[0, 77, 1], [1, 76, 0.5], [1.5, 72, 0.5], [2, 69, 2]], [[0, 70, 0.5], [0.5, 74, 0.5], [1, 77, 1], [2, 82, 1], [3, 81, 1]], [[0, 80, 2], [2, 76, 1], [3, 71, 1]],
+      [[0, 81, 0.5], [0.5, 80, 0.5], [1, 81, 0.5], [1.5, 76, 0.5], [2, 72, 2]], [[0, 77, 1], [1, 81, 1], [2, 84, 2]], [[0, 86, 1], [1, 84, 0.5], [1.5, 81, 0.5], [2, 78, 2]], [[0, 80, 1], [1, 76, 1], [2, 71, 2]]] }),
   // the bosses (the Empress, the Old Lion, Rex): choir, timpani and low brass
   fight_boss: () => styledTheme({ bpm: 100, prog: ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'C', 'A'], lead: 'brass', comp: 'choir', drums: 'epic',
     bassPat: [[0, 0, 0.5], [0.5, 0, 0.5], [1, 0, 0.5], [1.5, 0, 0.5], [2, 0, 0.5], [2.5, 0, 0.5], [3, 0, 0.5], [3.5, 0, 0.5]],
@@ -618,6 +643,7 @@ const SFX = {
   menu_select: () => mix([tone(0.2, 660, 660, { wave: 'square', decay: 15, vol: 0.25 })], [tone(0.3, 990, 990, { wave: 'square', decay: 12, vol: 0.25 }), 0.07]),
   type: () => tone(0.03, 1200, 1100, { wave: 'square', decay: 80, vol: 0.12 }),
   page: () => sweep(0.12, { from: 2000, to: 5000, q: 0.8, attack: 0.3, vol: 0.4 }),
+  coin: () => mix([tone(0.12, 1976, 1976, { wave: 'square', decay: 20, vol: 0.22 })], [tone(0.5, 2637, 2637, { wave: 'square', decay: 8, vol: 0.22 }), 0.08]),
   unlock: () => { const b = buffer(1.4, SR); [[0, 74], [0.1, 78], [0.2, 81], [0.3, 86]].forEach(([t, n]) => brass(b, SR, t, mtof(n), t === 0.3 ? 0.8 : 0.12, 0.8, { bright: 1.3 })); const out = mix([b], [tone(1, 2093, 2093, { decay: 4, vol: 0.2 }), 0.3]); reverb(out, SR, { room: 0.8, wet: 0.3 }); return out; },
 };
 
@@ -653,6 +679,27 @@ const GAGS = {
   roller: () => mix([sweep(0.9, { from: 1200, to: 400, q: 2, attack: 0.1, vol: 0.6 })], [punch(0.3), 0.8]),
   sock: () => mix([honk(140)], [slide(500, 150, 0.6, 0.3), 0.3]),
   egg: () => mix([punch(0.2, { slap: 1.5, low: 0.2 })], [punch(0.2, { slap: 1.5, low: 0.2 }), 0.3], [squeak(), 0.7]),
+  squirt: () => mix([honk(330)], [sweep(0.9, { from: 2500, to: 5000, type: 'hp', q: 0.6, attack: 0.1, vol: 0.6 }), 0.2]),
+  rabbit: () => mix([sweep(0.4, { from: 300, to: 3000, q: 0.5, attack: 0.05, vol: 0.6 })], [fanfare(), 0.2]),
+  box: () => mix(...Array.from({ length: 4 }, (_, k) => [tone(0.08, 500 + k * 40, 480, { wave: 'tri', decay: 30, vol: 0.25 }), k * 0.3])),
+  sauce: () => mix(...Array.from({ length: 6 }, (_, k) => [pop(), k * 0.08])),
+  sheet: () => mix([voice(0.9, 300, 200, VOW.u, { breath: 0.5, env: (u) => Math.sin(Math.PI * u) })], [sweep(0.8, { from: 600, to: 2000, q: 0.6, attack: 0.5, vol: 0.4 }), 0.3]),
+  unravel: () => mix([sweep(1.2, { from: 2000, to: 500, q: 2, attack: 0.1, vol: 0.5 })], [boing(), 1.0]),
+  garlic: () => mix([voice(0.5, 220, 140, VOW.e, { breath: 0.5 })], [honk(150), 0.4]),
+  squeak: () => mix(...Array.from({ length: 3 }, (_, k) => [slide(900 + k * 200, 1400, 0.25, 0.35), k * 0.3])),
+  souffle: () => mix([slide(300, 900, 0.8, 0.3)], [slide(900, 150, 0.7, 0.35), 1.0]),
+  vacuum: () => mix([sweep(1.6, { from: 200, to: 1400, q: 0.7, attack: 0.3, vol: 0.7 })], [pop(), 1.5]),
+  photos: () => mix(...Array.from({ length: 4 }, (_, k) => [camera(), k * 0.35])),
+  parrot: () => mix([voice(0.25, 900, 1100, VOW.a, { breath: 0.4, jitter: 0.06 })], [voice(0.3, 1000, 800, VOW.o, { breath: 0.4, jitter: 0.06 }), 0.3], [voice(0.25, 1100, 900, VOW.e, { breath: 0.4, jitter: 0.06 }), 0.7]),
+  octopus: () => mix(...Array.from({ length: 4 }, (_, k) => [slide(300 - k * 30, 120, 0.25, 0.4), k * 0.2]), [punch(0.3, { slap: 1.2, low: 0.4 }), 0.05]),
+  avalanche: () => mix([sweep(1.8, { from: 150, to: 600, type: 'lp', q: 0.7, attack: 0.2, vol: 1 })], [punch(0.6, { low: 2 }), 0.3], [punch(0.5, { low: 2 }), 0.9]),
+  alien: () => mix(...Array.from({ length: 5 }, (_, k) => [tone(0.12, 600 + (k % 2) * 500, 900 + (k % 2) * 400, { wave: 'square', decay: 10, vol: 0.25 }), k * 0.16])),
+  explosion: () => mix([punch(1, { low: 2.5, slap: 0.6 })], [sweep(1.2, { from: 2000, to: 200, q: 0.5, attack: 0.02, vol: 0.9 }), 0.02]),
+  bass: () => { const b = buffer(2.0, SR); for (let k = 0; k < 8; k++) kick(b, SR, k * 0.25, 1); return b; },
+  swarm: () => { const b = buffer(1.6, SR); let ph = 0; for (let i = 0; i < b.length; i++) { const t = i / SR, f = 240 + 30 * Math.sin(TAU * 11 * t) + 20 * Math.sin(TAU * 3 * t); ph = (ph + f / SR) % 1; b[i] = (ph < 0.5 ? 0.22 : -0.22) * Math.sin(Math.PI * t / 1.6); } return b; },
+  stuffing: () => mix(...Array.from({ length: 5 }, (_, k) => [sweep(0.15, { from: 800, to: 400, q: 0.5, vol: 0.5 }), k * 0.15])),
+  yellowcard: () => mix([tone(0.25, 2800, 2800, { wave: 'square', decay: 2, vol: 0.25 })], [tone(0.5, 2800, 2600, { wave: 'square', decay: 2, vol: 0.25 }), 0.35], [honk(160), 0.9]),
+  lullaby: () => { const b = buffer(2.2, SR); [[0, 79], [0.4, 76], [0.8, 79], [1.2, 76], [1.6, 72]].forEach(([t, n]) => brass(b, SR, t, mtof(n), 0.35, 0.35, { voices: 1 })); return b; },
 };
 
 // the boxers' attack cues (one family per boxer)
@@ -672,6 +719,8 @@ const CUES = {
   clank: () => SFX.clank(), hush: () => sweep(0.5, { from: 2500, to: 3000, type: 'hp', q: 0.8, attack: 0.3, vol: 0.5 }),
   gong: () => mix([tone(0.9, 196, 192, { decay: 3, vol: 0.6 })], [tone(0.6, 293, 293, { wave: 'tri', decay: 5, vol: 0.2 })]),
   fermata: () => tone(0.7, 330, 495, { wave: 'tri', decay: 2, vol: 0.4 }),
+  honk: () => honk(300), boing: () => boing(),
+  pouf: () => mix([sweep(0.4, { from: 300, to: 3000, q: 0.5, attack: 0.05, vol: 0.7, shape: 2 })], [tone(0.3, 1800, 2400, { wave: 'tri', decay: 8, vol: 0.2 }), 0.05]),
 };
 
 for (const [id, f] of Object.entries(SFX)) wav(join(ROOT, 'sfx', `${id}.wav`), f(), SR, id === 'crowd' ? [0, f === SFX.crowd ? Math.floor(7 * SR) : 0] : null);

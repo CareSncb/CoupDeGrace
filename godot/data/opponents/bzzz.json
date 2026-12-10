@@ -1,0 +1,460 @@
+{
+ "id": "bzzz",
+ "name": "Reine Bzzz",
+ "nickname": "Miel",
+ "origin": "Ruche Royale du Grand Pré",
+ "circuit": "bizarre",
+ "record": "38 V – 3 D",
+ "quote": "Bzzz… À genoux devant ta reine !",
+ "bio": "La reine de la plus grande ruche du pays. Elle pique plus vite qu’on ne la voit, et quand elle se lèche les gants pleins de miel, elle repart de plus belle.",
+ "weaknessText": "Ses piqûres arrivent par trois : esquive à gauche, à droite, puis baisse-toi. Quand elle mange son miel, frappe-la pour renverser le pot.",
+ "health": 170,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "heal",
+  "zone": "any",
+  "label": "POT RENVERSÉ"
+ },
+ "gag": {
+  "id": "swarm",
+  "kind": "opp",
+  "frames": 120,
+  "text": "SES ABEILLES POURSUIVENT L’ARBITRE !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.7,
+  "coverFrames": 18,
+  "stunFrames": 78,
+  "riposte": "bzz"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "bzz": {
+   "id": "bzz",
+   "label": "Bzz",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 12,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 9,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "whirr"
+  },
+  "dard": {
+   "id": "dard",
+   "label": "Dard",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 10,
+   "recoveryOnHit": 8,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "chain": "dard2",
+   "cue": "red",
+   "sound": "blade"
+  },
+  "dard2": {
+   "id": "dard2",
+   "label": "Dard (2)",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 10,
+   "recoveryOnHit": 8,
+   "damage": 9,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "chain": "dard3",
+   "cue": "red",
+   "sound": "blade"
+  },
+  "dard3": {
+   "id": "dard3",
+   "label": "Dard royal",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 16,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 16,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blade"
+  },
+  "essaim": {
+   "id": "essaim",
+   "label": "Essaim",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 16,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Abeille",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bee",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Abeille",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bee",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Abeille",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bee",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Abeille",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "bee",
+    "flight": 20,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Butinage",
+   "speed": 1.08,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "bzz"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "bzz"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "essaim"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "dard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "taunt": 78,
+       "heal": 14,
+       "say": "Mmmh, du miel…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ruche en colère",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.16,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "essaim"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "dard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "feint": "dard",
+       "at": 14
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "dard"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "taunt": 66,
+       "heal": 16,
+       "say": "Encore un peu de miel…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e8b890",
+  "skinShade": "#b88864",
+  "hair": "#1a1210",
+  "hairStyle": "long",
+  "brows": "arched",
+  "eyes": "#3a2a10",
+  "lips": "#c8503a",
+  "top": "#ffd23a",
+  "shorts": "#1a1210",
+  "trim": "#ffd23a",
+  "gloves": "#ffd23a",
+  "gloveTrim": "#1a1210",
+  "boots": "#1a1210",
+  "shoulders": 0.95,
+  "height": 1.02,
+  "neck": 0.95,
+  "headScale": 1.2,
+  "acc": [
+   "antennae",
+   "crown"
+  ]
+ },
+ "lines": {
+  "intro": "Bzzz ! Place à la reine !",
+  "knockdown": [
+   "Mes ailes…",
+   "Bzz… bzz…"
+  ],
+  "win": "Vive la reine ! Bzzz !"
+ }
+}

@@ -1,0 +1,547 @@
+{
+ "id": "rouille",
+ "name": "Sire Rouillé",
+ "nickname": "Le Chevalier",
+ "origin": "Salle des Armures",
+ "circuit": "frisson",
+ "record": "41 V – 5 D",
+ "boss": true,
+ "quote": "Halte-là ! *grince* Nul ne passe !",
+ "bio": "Une armure qui monte la garde au manoir depuis le Moyen Âge. Personne ne sait s’il y a quelqu’un dedans. Elle grince à chaque pas et n’a pas vu une goutte d’huile depuis six cents ans.",
+ "weaknessText": "Ses grands coups encaissent tes poings : esquive-les. Après son Estoc, il reste grippé : c’est le moment de cogner fort.",
+ "health": 180,
+ "weakness": {
+  "head": 1,
+  "body": 0.85
+ },
+ "weakSpot": {
+  "on": "crash",
+  "zone": "any",
+  "label": "ARMURE GRIPPÉE"
+ },
+ "gag": {
+  "id": "squeak",
+  "kind": "opp",
+  "frames": 110,
+  "text": "IL GRINCE ! QUELQU’UN A DE L’HUILE ?"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 16,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 26,
+  "stunFrames": 86,
+  "riposte": "gantelet"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "gantelet": {
+   "id": "gantelet",
+   "label": "Gantelet",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "clank"
+  },
+  "bouclier": {
+   "id": "bouclier",
+   "label": "Coup de bouclier",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 34,
+   "recoveryOnHit": 14,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "clank"
+  },
+  "masse": {
+   "id": "masse",
+   "label": "Masse d’armes",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 44,
+   "active": 5,
+   "recovery": 58,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "estoc": {
+   "id": "estoc",
+   "label": "Estoc",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 42,
+   "active": 5,
+   "recovery": 44,
+   "recoveryOnHit": 18,
+   "damage": 19,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "duckPunish": 1.5,
+   "whiffOpen": 80,
+   "whiffSay": "*CRIIIC* … Je suis grippé !",
+   "cue": "red",
+   "sound": "charge"
+  },
+  "visiere": {
+   "id": "visiere",
+   "label": "Coup de visière",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "gong"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Burette d’huile",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "oilcan",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Burette d’huile",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "oilcan",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Burette d’huile",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "oilcan",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Burette d’huile",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "oilcan",
+    "flight": 22,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "La garde",
+   "speed": 0.9,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 48
+      },
+      {
+       "move": "gantelet"
+      },
+      {
+       "wait": 22
+      },
+      {
+       "move": "bouclier"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 46
+      },
+      {
+       "move": "estoc"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 46
+      },
+      {
+       "move": "masse"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "taunt": 60,
+       "say": "*grince* Halte-là !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "La charge",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "bouclier"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "estoc"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "visiere"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "masse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 32
+      },
+      {
+       "feint": "estoc",
+       "at": 22
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "estoc"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le dernier rempart",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.08,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "masse"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "estoc"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "gantelet"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "gantelet"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "visiere"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#d8b090",
+  "skinShade": "#a8805e",
+  "hair": "#5a4a3a",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#ffb02e",
+  "lashes": false,
+  "top": "#8a7a6a",
+  "shorts": "#6a5a4a",
+  "trim": "#c86a3a",
+  "gloves": "#8a8f99",
+  "gloveTrim": "#c86a3a",
+  "boots": "#6a6f7a",
+  "shoulders": 1.3,
+  "height": 1.12,
+  "neck": 1.25,
+  "headScale": 1.2,
+  "acc": [
+   "knighthelm"
+  ]
+ },
+ "lines": {
+  "intro": "*grince* En garde !",
+  "knockdown": [
+   "*CLONG*",
+   "Mes… boulons…"
+  ],
+  "win": "*grince* Victoire… du royaume."
+ }
+}

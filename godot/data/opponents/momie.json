@@ -1,0 +1,465 @@
+{
+ "id": "momie",
+ "name": "Bandelette",
+ "nickname": "La Momie",
+ "origin": "Pyramide de Carton (au sous-sol)",
+ "circuit": "frisson",
+ "record": "30 V – 11 D",
+ "quote": "Trois mille ans que j’attends un adversaire…",
+ "bio": "Elle a dormi trois mille ans dans un sarcophage et elle s’est réveillée de très mauvaise humeur. Quand elle se rembobine, elle oublie de se protéger.",
+ "weaknessText": "Sa Bandelette part et revient : esquive deux fois. Quand elle se rembobine, cogne ! Son Sarcophage encaisse tes coups : esquive-le.",
+ "health": 145,
+ "weakness": {
+  "head": 1.1,
+  "body": 0.9
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "BANDE DÉFAITE"
+ },
+ "gag": {
+  "id": "unravel",
+  "kind": "opp",
+  "frames": 120,
+  "text": "ELLE SE DÉROULE COMME UNE PELOTE !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 56,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 15,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.45,
+  "coverFrames": 24,
+  "stunFrames": 88,
+  "riposte": "poussiere"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.6,
+   0.4,
+   0.25
+  ]
+ },
+ "moves": {
+  "poussiere": {
+   "id": "poussiere",
+   "label": "Poussière",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tock"
+  },
+  "bandelette": {
+   "id": "bandelette",
+   "label": "Bandelette",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 28,
+   "active": 3,
+   "recovery": 12,
+   "recoveryOnHit": 8,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "chain": "bandelette2",
+   "cue": "white",
+   "sound": "whirr"
+  },
+  "bandelette2": {
+   "id": "bandelette2",
+   "label": "Retour de bande",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 40,
+   "recoveryOnHit": 14,
+   "damage": 9,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "whirr"
+  },
+  "sarcophage": {
+   "id": "sarcophage",
+   "label": "Sarcophage",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 44,
+   "active": 5,
+   "recovery": 58,
+   "recoveryOnHit": 20,
+   "damage": 21,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "malediction": {
+   "id": "malediction",
+   "label": "Malédiction",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 16,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 50,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Scarabée",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "scarab",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Scarabée",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "scarab",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Scarabée",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "scarab",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Scarabée",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "scarab",
+    "flight": 22,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Réveil",
+   "speed": 0.92,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 46
+      },
+      {
+       "move": "poussiere"
+      },
+      {
+       "wait": 22
+      },
+      {
+       "move": "bandelette"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 46
+      },
+      {
+       "move": "sarcophage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "malediction"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 70,
+       "say": "Je me rembobine…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Colère du pharaon",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.05,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 32
+      },
+      {
+       "move": "bandelette"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "sarcophage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "malediction",
+       "at": 18
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "malediction"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 56,
+       "say": "Ça se défait encore…"
+      },
+      {
+       "move": "bandelette"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e0d2ae",
+  "skinShade": "#a89a76",
+  "hair": "#e0d2ae",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#2a6ad8",
+  "lips": "#8a6a4a",
+  "top": "#ece2c6",
+  "shorts": "#c9a34a",
+  "trim": "#2a6ad8",
+  "gloves": "#c9a34a",
+  "gloveTrim": "#2a6ad8",
+  "boots": "#ece2c6",
+  "shoulders": 1,
+  "height": 1.06,
+  "neck": 1,
+  "headScale": 1.2,
+  "acc": [
+   "bandages"
+  ]
+ },
+ "lines": {
+  "intro": "Qui a ouvert mon sarcophage ?!",
+  "knockdown": [
+   "Je me… déroule…",
+   "Encore trois mille ans de sieste…"
+  ],
+  "win": "Retourne dans ta pyramide !"
+ }
+}

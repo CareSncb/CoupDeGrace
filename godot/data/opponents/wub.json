@@ -1,0 +1,456 @@
+{
+ "id": "wub",
+ "name": "DJ Wub",
+ "nickname": "Boum-Boum",
+ "origin": "Boîte de nuit Le Caisson",
+ "circuit": "bizarre",
+ "record": "31 V – 6 D",
+ "quote": "Mets le son plus fort ! BOUM ! BOUM !",
+ "bio": "Il ne parle qu’en rythme et ne boxe qu’en musique. Quand il fait monter le son, prépare-toi : le « drop » arrive, et ça secoue tout le ring.",
+ "weaknessText": "Quand il scratche son disque, il est grand ouvert : frappe ! Son Drop encaisse tes coups : esquive-le au dernier moment.",
+ "health": 165,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "DISQUE RAYÉ"
+ },
+ "gag": {
+  "id": "bass",
+  "kind": "opp",
+  "frames": 110,
+  "text": "LES BASSES FONT TREMBLER TOUT LE RING !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 32,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.6,
+  "coverFrames": 18,
+  "stunFrames": 78,
+  "riposte": "boum"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "boum": {
+   "id": "boum",
+   "label": "Boum",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 8,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "chain": "tchak",
+   "cue": "white",
+   "sound": "tock"
+  },
+  "tchak": {
+   "id": "tchak",
+   "label": "Tchak",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 30,
+   "recoveryOnHit": 12,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "basse": {
+   "id": "basse",
+   "label": "Grosse basse",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 38,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "stomp"
+  },
+  "drop": {
+   "id": "drop",
+   "label": "LE DROP",
+   "hand": "L",
+   "anim": "overhead",
+   "telegraph": 48,
+   "active": 5,
+   "recovery": 60,
+   "recoveryOnHit": 20,
+   "damage": 24,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "stomp"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Disque vinyle",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "vinyl",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Disque vinyle",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "vinyl",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Disque vinyle",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "vinyl",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Disque vinyle",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "vinyl",
+    "flight": 20,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Échauffement",
+   "speed": 1.05,
+   "jitter": 2,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "boum"
+      },
+      {
+       "wait": 30
+      },
+      {
+       "move": "basse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 56,
+       "say": "Wiki-wiki-wiki !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 30,
+       "say": "Le son monte…"
+      },
+      {
+       "move": "drop"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "parry": 56,
+       "open": 40,
+       "say": "Rewind !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le drop",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.15,
+   "jitter": 2,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "boum"
+      },
+      {
+       "wait": 22
+      },
+      {
+       "move": "boum"
+      },
+      {
+       "wait": 22
+      },
+      {
+       "move": "drop"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "feint": "drop",
+       "at": 26
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "basse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "taunt": 48,
+       "say": "Wiki-wiki !"
+      },
+      {
+       "move": "basse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#6e4a34",
+  "skinShade": "#4a2e1e",
+  "hair": "#39e6ff",
+  "hairStyle": "mohawk",
+  "brows": "flat",
+  "eyes": "#1a1210",
+  "shorts": "#1a1a2a",
+  "trim": "#ff3af0",
+  "gloves": "#ff3af0",
+  "gloveTrim": "#39e6ff",
+  "boots": "#1a1a2a",
+  "shoulders": 1.05,
+  "height": 1.04,
+  "neck": 1,
+  "headScale": 1.2,
+  "acc": [
+   "headphones"
+  ]
+ },
+ "lines": {
+  "intro": "Mesdames et messieurs… BOUM !",
+  "knockdown": [
+   "Disque… rayé…",
+   "Fin… du set…"
+  ],
+  "win": "Applaudissez le DJ !",
+  "parry": "Rewind !"
+ }
+}

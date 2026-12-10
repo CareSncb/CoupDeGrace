@@ -1,0 +1,543 @@
+{
+ "id": "pantoufle",
+ "name": "Mamie Pantoufle",
+ "nickname": "La Savate",
+ "origin": "Fauteuil du salon",
+ "circuit": "maison",
+ "record": "52 V – 4 D",
+ "boss": true,
+ "quote": "Mets un pull, tu vas attraper froid. Et prends ça !",
+ "bio": "La terreur du salon. Sa pantoufle vole plus vite que le chat, son sac à main pèse une tonne et ses bonbons à la menthe lui redonnent des forces.",
+ "weaknessText": "Son Sac à main revient en deux temps : esquive deux fois. Quand elle suce un bonbon à la menthe, frappe-la pour le lui faire avaler de travers.",
+ "health": 175,
+ "weakness": {
+  "head": 1.15,
+  "body": 0.9
+ },
+ "weakSpot": {
+  "on": "heal",
+  "zone": "any",
+  "label": "BONBON VOLÉ"
+ },
+ "gag": {
+  "id": "photos",
+  "kind": "opp",
+  "frames": 130,
+  "text": "ELLE MONTRE LES PHOTOS DE SES PETITS-ENFANTS…"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.7,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "pichenette"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "pichenette": {
+   "id": "pichenette",
+   "label": "Pichenette",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "sac": {
+   "id": "sac",
+   "label": "Sac à main",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 3,
+   "recovery": 12,
+   "recoveryOnHit": 8,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "chain": "sac2",
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "sac2": {
+   "id": "sac2",
+   "label": "Retour de sac",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 42,
+   "recoveryOnHit": 14,
+   "damage": 10,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "whirr"
+  },
+  "savate": {
+   "id": "savate",
+   "label": "La savate",
+   "hand": "R",
+   "anim": "kick",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 16,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "heel"
+  },
+  "rouleau": {
+   "id": "rouleau",
+   "label": "Rouleau à pâtisserie",
+   "hand": "L",
+   "anim": "overhead",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 54,
+   "recoveryOnHit": 18,
+   "damage": 19,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "stomp"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Pantoufle volante",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "slipper",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Pantoufle volante",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "slipper",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Pantoufle volante",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "slipper",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Pantoufle volante",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "slipper",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Le goûter",
+   "speed": 1.02,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "sac"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "savate"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 80,
+       "heal": 14,
+       "say": "Un petit bonbon à la menthe…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le feuilleton",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "sac"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "savate"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "rouleau",
+       "at": 20
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 70,
+       "heal": 16,
+       "say": "Ah, ça fait du bien !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Au lit !",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.18,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "savate"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "sac"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "taunt": 60,
+       "heal": 18,
+       "say": "Allez, encore un !"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f0cdb6",
+  "skinShade": "#c49c86",
+  "hair": "#d8d8e4",
+  "hairStyle": "bun",
+  "brows": "arched",
+  "eyes": "#4a3a6a",
+  "lips": "#c86a8a",
+  "top": "#b89ad8",
+  "shorts": "#6a4a8a",
+  "trim": "#ffd8f0",
+  "gloves": "#ff9ad0",
+  "gloveTrim": "#6a4a8a",
+  "boots": "#e05a8a",
+  "shoulders": 0.95,
+  "height": 0.92,
+  "belly": 0.3,
+  "neck": 0.95,
+  "headScale": 1.25,
+  "acc": [
+   "glasses",
+   "curlers"
+  ]
+ },
+ "lines": {
+  "intro": "Tu as bien mangé, au moins ?",
+  "knockdown": [
+   "Mon dos…",
+   "Où sont mes lunettes ?"
+  ],
+  "win": "Allez, au lit maintenant !"
+ }
+}

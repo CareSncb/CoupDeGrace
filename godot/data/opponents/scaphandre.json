@@ -1,0 +1,455 @@
+{
+ "id": "scaphandre",
+ "name": "Scaphandre",
+ "nickname": "Bulle",
+ "origin": "Fosse des Abysses",
+ "circuit": "aventure",
+ "record": "33 V – 5 D",
+ "quote": "Blub. Blub blub. (Ça veut dire : tu vas couler.)",
+ "bio": "Il a passé vingt ans au fond de l’océan et il a oublié comment on enlève son casque. Là-dessous, tout est lent, lourd… et très sombre.",
+ "weaknessText": "Ses grands coups encaissent tout : un Coup de grâce les fait éclater. Dans le noir des abysses, suis ses bulles.",
+ "health": 170,
+ "weakness": {
+  "head": 0.95,
+  "body": 1.1
+ },
+ "weakSpot": {
+  "on": "armor",
+  "zone": "any",
+  "label": "CASQUE FÊLÉ"
+ },
+ "gag": {
+  "id": "octopus",
+  "kind": "opp",
+  "frames": 120,
+  "text": "UNE PIEUVRE S’ACCROCHE À SON CASQUE !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 15,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.55,
+  "coverFrames": 24,
+  "stunFrames": 86,
+  "riposte": "bulle"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "bulle": {
+   "id": "bulle",
+   "label": "Bulle",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tock"
+  },
+  "pression": {
+   "id": "pression",
+   "label": "Haute pression",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 34,
+   "recoveryOnHit": 14,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "tock"
+  },
+  "plomb": {
+   "id": "plomb",
+   "label": "Semelle de plomb",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 46,
+   "active": 5,
+   "recovery": 58,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "harpon": {
+   "id": "harpon",
+   "label": "Harpon",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "gong"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Étoile de mer",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "starfish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Étoile de mer",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "starfish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Étoile de mer",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "starfish",
+    "flight": 21,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Étoile de mer",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 39,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "starfish",
+    "flight": 21,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Plongée",
+   "speed": 0.9,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 46
+      },
+      {
+       "move": "bulle"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "pression"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 48
+      },
+      {
+       "move": "plomb"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 44
+      },
+      {
+       "move": "harpon"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "dark": 320,
+       "say": "Blub… (on descend)"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Abysses",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "dark": 420
+      },
+      {
+       "move": "pression"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "plomb"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 32
+      },
+      {
+       "feint": "harpon",
+       "at": 20
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "harpon"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "bulle"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "bulle"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "plomb"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#d8a888",
+  "skinShade": "#a8785e",
+  "hair": "#3a2a1a",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#2a3a4a",
+  "top": "#c88a3a",
+  "lashes": false,
+  "shorts": "#2a4a5a",
+  "trim": "#e3b23c",
+  "gloves": "#c88a3a",
+  "gloveTrim": "#2a4a5a",
+  "boots": "#3a3a40",
+  "shoulders": 1.3,
+  "height": 1.08,
+  "belly": 0.4,
+  "neck": 1.3,
+  "headScale": 1.2,
+  "acc": [
+   "divinghelm"
+  ]
+ },
+ "lines": {
+  "intro": "Blub !",
+  "knockdown": [
+   "Blub… blub…",
+   "Remontée… d’urgence…"
+  ],
+  "win": "Bloub bloub ! (victoire)"
+ }
+}

@@ -141,7 +141,7 @@ func _process(_dt: float) -> void:
 		var G := _glove_of(sd)
 		var g: Part = _glove_p[sd]
 		g.position = Vector2(G.x, G.y)
-		g.scale = Vector2.ONE * maxf(0.3, G.z)
+		g.scale = Vector2.ONE * maxf(0.3, G.z) * L("gloveScale", 1.0)
 		g.want(0)
 		for fp in _flame_p[sd]:
 			fp.visible = fire > 0.01

@@ -23,6 +23,81 @@
   ]
  },
  {
+  "id": "foraine",
+  "name": "Fête Foraine",
+  "color": "#ff5fa8",
+  "bonus": true,
+  "opponents": [
+   "pouet",
+   "abraca",
+   "mime",
+   "taco"
+  ]
+ },
+ {
+  "id": "frisson",
+  "name": "Circuit Frisson",
+  "color": "#9a6cff",
+  "bonus": true,
+  "after": "foraine",
+  "opponents": [
+   "boo",
+   "momie",
+   "dracoule",
+   "rouille"
+  ]
+ },
+ {
+  "id": "maison",
+  "name": "À la Maison",
+  "color": "#ffb03a",
+  "bonus": true,
+  "after": "frisson",
+  "opponents": [
+   "flambe",
+   "bebe",
+   "robot",
+   "pantoufle"
+  ]
+ },
+ {
+  "id": "aventure",
+  "name": "Grande Aventure",
+  "color": "#3ac8c0",
+  "bonus": true,
+  "after": "maison",
+  "opponents": [
+   "capitaine",
+   "scaphandre",
+   "yeti",
+   "cosmo"
+  ]
+ },
+ {
+  "id": "bizarre",
+  "name": "Bizarre-Bizarre",
+  "color": "#b8ff3a",
+  "bonus": true,
+  "after": "aventure",
+  "opponents": [
+   "electron",
+   "wub",
+   "bzzz",
+   "nounours"
+  ]
+ },
+ {
+  "id": "secret",
+  "name": "Boss secret",
+  "color": "#ffffff",
+  "bonus": true,
+  "secret": true,
+  "after": "bizarre",
+  "opponents": [
+   "arbitre"
+  ]
+ },
+ {
   "id": "argent",
   "name": "Circuit Argent",
   "color": "#c9d2dc",

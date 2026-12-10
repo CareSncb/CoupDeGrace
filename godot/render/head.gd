@@ -33,6 +33,7 @@ static func draw(ci: CanvasItem, pose: Dictionary, look: Dictionary, skin: Dicti
 	if flash > 0: Vec.fill(ci, shape, Color(1, 0.3, 0.25, flash * 0.5))
 	if back:
 		_hair_back_view(ci, st, hair, shape)
+		_back_extras(ci, st, look, hair, pose)
 		return
 	_face(ci, face, look, skin, pose)
 	_hair_front(ci, st, hair)
@@ -72,11 +73,16 @@ static func _face(ci: CanvasItem, F: Dictionary, look: Dictionary, skin: Diction
 		var mk := Vec.path(Vector2(-46, -14)).cubic(Vector2(-40, -36), Vector2(-14, -30), Vector2(0, -20)).cubic(Vector2(14, -30), Vector2(40, -36), Vector2(46, -14)) \
 			.cubic(Vector2(44, 6), Vector2(20, 10), Vector2(4, 0)).quad(Vector2(0, -4), Vector2(-4, 0)).cubic(Vector2(-20, 10), Vector2(-44, 6), Vector2(-46, -14)).done()
 		Vec.cel(ci, mk, Vec.pal(Color.html(look.get("shorts", "#111111")).lightened(0.08)), 4, 0.5)
+	if acc.has("mimepaint"):
+		# black teardrops through the eyes and two arched brows painted high on the forehead
+		for sd in [-1.0, 1.0]:
+			Vec.fill(ci, Vec.path(Vector2(sd * 20, -24)).quad(Vector2(sd * 30, -7), Vector2(sd * 20, 14)).quad(Vector2(sd * 10, -7), Vector2(sd * 20, -24)).done(), Color(0.08, 0.06, 0.1, 0.85))
+			Vec.stroke(ci, Vec.path(Vector2(sd * 8, -38)).quad(Vector2(sd * 22, -50), Vector2(sd * 36, -38)).done(), INK, 3.5)
 	# shōnen cheekbones: a short hard stroke under each eye
 	for sd in [-1.0, 1.0]:
 		Vec.taper(ci, PackedVector2Array([Vector2(sd * 24, 12), Vector2(sd * 31, 8), Vector2(sd * 36, 2)]), 3.5, skin.deep, 0.3, 0.3)
 	# the fringe throws a hard shadow on the forehead
-	if String(look.get("hairStyle", "short")) not in ["bald", "buzz"]:
+	if String(look.get("hairStyle", "short")) not in ["bald", "buzz", "clown"]:
 		var band := PackedVector2Array([Vector2(-50, -60), Vector2(50, -60), Vector2(50, -30)])
 		for i in 9: band.append(Vector2(44 - i * 11, -30 + (8.0 if i % 2 == 0 else 0.0)))
 		band.append(Vector2(-50, -30))
@@ -87,7 +93,7 @@ static func _face(ci: CanvasItem, F: Dictionary, look: Dictionary, skin: Diction
 	for sd in [-1.0, 1.0]:
 		var ex := Vector2(sd * 20, -7)
 		_eye(ci, ex, sd, eyes, lid, gaze, eye_col, skin, float(F.get("pupil", 1.0)), float(pose.get("time", 0.0)))
-	if look.has("top") and not (eyes in ["x", "dizzy"]):
+	if look.has("top") and look.get("lashes", true) and not (eyes in ["x", "dizzy"]):
 		# lashes at the outer corners
 		for sd in [-1.0, 1.0]:
 			var ec := Vector2(sd * 18, -8)
@@ -104,7 +110,7 @@ static func _face(ci: CanvasItem, F: Dictionary, look: Dictionary, skin: Diction
 		Vec.taper(ci, Vec.translated(b, Vector2(0, 1.5)), 6.0, bc.lightened(0.1), 0.1, 0.6)
 	_nose(ci, String(look.get("nose", "")), skin)
 	var mouth := String(F.get("mouth", "flat"))
-	if look.has("top") and mouth in ["flat", "smirk", "smile", "frown"]:
+	if look.has("top") and look.get("lashes", true) and mouth in ["flat", "smirk", "smile", "frown"]:
 		Vec.fill(ci, Vec.ellipse(Vector2(1, 39), Vector2(12, 6)), Color.html(look.get("lips", "#b5525a")))
 	_mouth(ci, mouth, skin, float(pose.get("jaw", 0.0)), float(pose.get("time", 0.0)))
 	if look.get("moustache", false): _moustache(ci, Color.html(look.get("hair", "#222")))
@@ -243,6 +249,12 @@ static func _hair_back(ci: CanvasItem, st: String, hair: Dictionary, pose: Dicti
 			Vec.cel(ci, Vec.ellipse(Vector2(0, -66), Vector2(24, 22)), hair, 4.5, 0.8)
 		"afro":
 			Vec.cel(ci, Vec.ellipse(Vector2(0, -26), Vector2(70, 68)), hair, 5, 0.8)
+		"clown":
+			for sd in [-1.0, 1.0]:
+				var puff := Vec.ellipse(Vector2(sd * 54, -14), Vector2(30, 30))
+				for q in [Vector2(sd * 70, -36), Vector2(sd * 72, 6), Vector2(sd * 46, -44), Vector2(sd * 52, 22)]:
+					puff = Geometry2D.merge_polygons(puff, Vec.ellipse(q, Vector2(20, 20)))[0]
+				Vec.cel(ci, puff, hair, 5, 0.8)
 
 
 static func _hair_front(ci: CanvasItem, st: String, hair: Dictionary) -> void:
@@ -255,7 +267,7 @@ static func _hair_front(ci: CanvasItem, st: String, hair: Dictionary) -> void:
 			Vec.stroke(ci, Vec.path(Vector2(-30, -44)).quad(Vector2(-14, -60), Vector2(-2, -58)).done(), Color(1, 1, 1, 0.55), 4)
 			Vec.stroke(ci, Vec.path(Vector2(14, -58)).quad(Vector2(28, -56), Vector2(36, -42)).done(), Color(1, 1, 1, 0.4), 3)
 			Vec.stroke(ci, PackedVector2Array([Vector2(2, -62), Vector2(2, -44)]), hair.line, 2.5)
-		"bald":
+		"bald", "clown":
 			Vec.stroke(ci, Vec.path(Vector2(-30, -40)).quad(Vector2(-16, -54), Vector2(4, -54)).done(), Color(1, 1, 1, 0.55), 5)
 		"buzz":
 			var b := Vec.path(Vector2(-42, -8)).cubic(Vector2(-46, -60), Vector2(46, -60), Vector2(42, -8)).cubic(Vector2(30, -30), Vector2(-30, -30), Vector2(-42, -8)).done()
@@ -305,6 +317,9 @@ static func _spiky(ci: CanvasItem, hair: Dictionary) -> void:
 
 
 static func _hair_back_view(ci: CanvasItem, st: String, hair: Dictionary, head: PackedVector2Array) -> void:
+	if st == "bald":
+		Vec.stroke(ci, Vec.path(Vector2(-28, -40)).quad(Vector2(-12, -54), Vector2(8, -52)).done(), Color(1, 1, 1, 0.5), 5)
+		return
 	if st == "short" or st == "spiky":
 		# seen from behind, shōnen hair: spikes over the crown, jagged locks down to the nape
 		var pts := PackedVector2Array()
@@ -328,6 +343,63 @@ static func _hair_back_view(ci: CanvasItem, st: String, hair: Dictionary, head: 
 	for p in Geometry2D.intersect_polygons(head, cap):
 		Vec.cel(ci, p, hair, 0.0, 0.7)
 	Vec.outline(ci, head, Color(0.1, 0.05, 0.09), 5.5)
+
+
+## Seen from behind (the player): the hair that shows past the skull, then the hats.
+static func _back_extras(ci: CanvasItem, st: String, look: Dictionary, hair: Dictionary, pose: Dictionary) -> void:
+	match st:
+		"afro":
+			Vec.cel(ci, Vec.ellipse(Vector2(0, -24), Vector2(70, 66)), hair, 5, 0.8)
+			for q in [Vector2(-30, -50), Vector2(20, -60), Vector2(-10, -10), Vector2(34, -14)]:
+				ci.draw_arc(q, 10, 0.5, 3.6, 8, Color(hair.line, 0.6), 2.5, true)
+		"bun":
+			Vec.cel(ci, Vec.ellipse(Vector2(0, -60), Vector2(26, 24)), hair, 4.5, 0.8)
+			Vec.stroke(ci, Vec.path(Vector2(-14, -66)).quad(Vector2(0, -50), Vector2(14, -66)).done(), hair.line, 2.5)
+		"ponytail":
+			var sw := sin(float(pose.get("time", 0.0)) * 6.0) * 10.0 + float(pose.get("headX", 0.0)) * 0.5
+			Vec.cel(ci, Vec.path(Vector2(-14, -6)).cubic(Vector2(-20 + sw, 40), Vector2(-10 + sw, 90), Vector2(sw, 120)).cubic(Vector2(14 + sw, 90), Vector2(22 + sw, 40), Vector2(14, -6)).done(), hair, 4.5, 0.7)
+			Vec.cel(ci, Vec.ellipse(Vector2(0, -6), Vector2(14, 8)), Vec.pal(Color.html(look.get("trim", "#ff4f9a"))), 3, 0.4)
+		"long":
+			Vec.cel(ci, Vec.path(Vector2(-50, -30)).cubic(Vector2(-60, 40), Vector2(-50, 90), Vector2(-40, 104)).line(Vector2(-20, 92)).line(Vector2(0, 108)).line(Vector2(20, 92)).line(Vector2(40, 104)).cubic(Vector2(50, 90), Vector2(60, 40), Vector2(50, -30)).done(), hair, 5, 0.7)
+		"mohawk":
+			var m := Vec.path(Vector2(-12, 30))
+			for i in 6: m.line(Vector2(-2 + (i % 2) * -24, 20 - i * 22)).line(Vector2(10, 10 - i * 22))
+			Vec.cel(ci, m.line(Vector2(12, 30)).done(), hair, 4, 0.6)
+	var acc: Array = look.get("acc", [])
+	if acc.has("headband") or acc.has("bandana"):
+		var col := Vec.pal(Color("#d8232f") if acc.has("bandana") else Color.html(look.get("trim", "#ffffff")))
+		Vec.cel(ci, Vec.path(Vector2(-46, -22)).quad(Vector2(0, -8), Vector2(46, -22)).line(Vector2(45, -10)).quad(Vector2(0, 4), Vector2(-45, -10)).done(), col, 3.5, 0.5)
+		for sd in [-1.0, 1.0]:  # the knot's two tails
+			Vec.cel(ci, Vec.path(Vector2(0, -6)).line(Vector2(sd * 20, 34)).line(Vector2(sd * 30, 26)).line(Vector2(sd * 6, -10)).done(), col, 3, 0.4)
+	if acc.has("helmet"):
+		Vec.cel(ci, Vec.path(Vector2(-52, -4)).cubic(Vector2(-54, -84), Vector2(54, -84), Vector2(52, -4)).quad(Vector2(0, 8), Vector2(-52, -4)).done(), Vec.pal(Color("#f4f1e8")), 4.5, 0.8)
+		ci.draw_colored_polygon(Fx.star(Vector2(0, -40), 15, 6, 5, 0.0), Color.html(look.get("trim", "#ff4f9a")))
+	if acc.has("ears"):
+		var fur := Vec.pal(Color.html(look.get("hair", "#c4672e")))
+		for sd in [-1.0, 1.0]:
+			Vec.cel(ci, Vec.path(Vector2(sd * 22, -50)).quad(Vector2(sd * 46, -110), Vector2(sd * 34, -136)).quad(Vector2(sd * 14, -104), Vector2(sd * 8, -54)).done(), fur, 4, 0.6)
+		Vec.cel(ci, Vec.path(Vector2(-44, -38)).quad(Vector2(0, -60), Vector2(44, -38)).line(Vector2(43, -30)).quad(Vector2(0, -52), Vector2(-43, -30)).done(), Vec.pal(Color("#2a2a2a")), 3, 0.4)
+	if acc.has("dinohood"):
+		Vec.cel(ci, Vec.ellipse(Vector2(0, -8), Vector2(56, 70)), Vec.pal(Color("#3d9a3a")), 4.5, 0.8)
+		for k in 6:  # spikes down the back
+			var y := -70.0 + k * 22.0
+			Vec.cel(ci, PackedVector2Array([Vector2(-10, y + 8), Vector2(0, y - 14), Vector2(10, y + 8)]), Vec.pal(Color("#ffd23a")), 3, 0.4)
+	if acc.has("crown"):
+		var cr := Vec.path(Vector2(-34, -58)).line(Vector2(-38, -96)).line(Vector2(-20, -76)).line(Vector2(0, -104)).line(Vector2(20, -76)).line(Vector2(38, -96)).line(Vector2(34, -58)).quad(Vector2(0, -64), Vector2(-34, -58)).done()
+		Vec.cel(ci, cr, Vec.pal(Color("#e3b23c")), 4, 0.7)
+		for q in [Vector2(-38, -96), Vector2(0, -104), Vector2(38, -96)]: ci.draw_circle(q, 5, Color("#ffe9a8"), true, -1.0, true)
+	if acc.has("toque"):
+		var white := Vec.pal(Color("#f7f3ea"))
+		var puff := Vec.ellipse(Vector2(0, -98), Vector2(50, 34))
+		for q in [Vector2(-34, -80), Vector2(34, -80), Vector2(0, -122)]:
+			puff = Geometry2D.merge_polygons(puff, Vec.ellipse(q, Vector2(28, 26)))[0]
+		Vec.cel(ci, puff, white, 4.5, 0.8)
+		Vec.cel(ci, Vec.path(Vector2(-40, -72)).line(Vector2(40, -72)).line(Vector2(42, -48)).quad(Vector2(0, -56), Vector2(-42, -48)).done(), white, 4.5, 0.5)
+	if acc.has("flower"):
+		for k in 5: Vec.cel(ci, Vec.ellipse(Vector2(-40, -40) + Vector2.from_angle(k * TAU / 5.0) * 12, Vector2(9, 9)), Vec.pal(Color("#ff6fb5")), 2.5, 0.4)
+		ci.draw_circle(Vector2(-40, -40), 6, Color("#ffd23a"), true, -1.0, true)
+	if acc.has("goggles"):
+		Vec.stroke(ci, Vec.path(Vector2(-46, -18)).quad(Vector2(0, -6), Vector2(46, -18)).done(), Color(0.25, 0.18, 0.1), 7)
 
 
 static func _accessories(ci: CanvasItem, look: Dictionary, skin: Dictionary, hair: Dictionary, face: Dictionary) -> void:
@@ -418,6 +490,211 @@ static func _accessories(ci: CanvasItem, look: Dictionary, skin: Dictionary, hai
 		Vec.cel(ci, cr, gold, 4, 0.7)
 		for q in [Vector2(-38, -96), Vector2(0, -104), Vector2(38, -96)]: ci.draw_circle(q, 5, Color("#ffe9a8"), true, -1.0, true)
 		Vec.cel(ci, Vec.ellipse(Vector2(0, -72), Vector2(7, 6)), Vec.pal(Color("#c21f4a")), 2.5, 0.4)
+	_costumes(ci, look, skin, face)
+
+
+## The fairground, haunted-house and home boxers' headgear and face props.
+static func _costumes(ci: CanvasItem, look: Dictionary, skin: Dictionary, face: Dictionary) -> void:
+	var acc: Array = look.get("acc", [])
+	var trim := Color.html(look.get("trim", "#ffffff"))
+	var head := _head_shape(String(look.get("jaw", "square")))
+	if acc.has("bandages"):
+		# strips wound round the head, leaving the eyes and the mouth free
+		var wrap := Vec.pal(Color("#ece2c6"))
+		for band in [[-64.0, -44.0, 0.06], [-40.0, -26.0, -0.05], [6.0, 20.0, 0.08], [48.0, 66.0, -0.06]]:
+			var y0: float = band[0]
+			var y1: float = band[1]
+			var tl: float = band[2]
+			var strip := PackedVector2Array([Vector2(-60, y0 - 60 * tl), Vector2(60, y0 + 60 * tl), Vector2(60, y1 + 60 * tl), Vector2(-60, y1 - 60 * tl)])
+			for q in Geometry2D.intersect_polygons(head, strip):
+				Vec.cel(ci, q, wrap, 3, 0.5)
+				Vec.stroke(ci, PackedVector2Array([Vector2(-30, (y0 + y1) / 2 - 30 * tl + 2), Vector2(26, (y0 + y1) / 2 + 26 * tl - 2)]), Color(0.6, 0.52, 0.38, 0.6), 2)
+		var loose := Vec.path(Vector2(40, 54)).quad(Vector2(62, 70), Vector2(56, 96)).line(Vector2(46, 92)).quad(Vector2(50, 74), Vector2(32, 62)).done()
+		Vec.cel(ci, loose, wrap, 3, 0.4)
+	if acc.has("ghostsheet"):
+		# a sheet over the head: wavy hem at the shoulders, a little point on top
+		var sheet := Vec.pal(Color("#f4f8ff"))
+		var hood := Vec.path(Vector2(-58, 40)).cubic(Vector2(-70, -60), Vector2(-30, -96), Vector2(0, -118)).cubic(Vector2(30, -96), Vector2(70, -60), Vector2(58, 40))
+		for k in 5: hood.quad(Vector2(50 - k * 10, 58 + (k % 2) * 6), Vector2(44 - k * 10, 46))
+		hood.line(Vector2(46, 30)).cubic(Vector2(46, -48), Vector2(-46, -48), Vector2(-46, 30))
+		for k in 3: hood.quad(Vector2(-48 - k * 4, 52), Vector2(-52 - k * 2, 40))
+		Vec.cel(ci, hood.done(), sheet, 4.5, 0.7)
+		Vec.stroke(ci, Vec.path(Vector2(-30, -60)).quad(Vector2(-10, -90), Vector2(0, -112)).done(), Color(1, 1, 1, 0.8), 4)
+	if acc.has("knighthelm"):
+		# a rusty great helm: the eyes glow behind the visor slit
+		var steel := Vec.pal(Color("#8a8f99"))
+		var helm := Vec.path(Vector2(-50, 64)).line(Vector2(-54, -10)).cubic(Vector2(-56, -80), Vector2(56, -80), Vector2(54, -10)).line(Vector2(50, 64)).quad(Vector2(0, 76), Vector2(-50, 64)).done()
+		Vec.cel(ci, helm, steel, 5, 0.8)
+		for q in [Vector2(-30, -40), Vector2(24, 30), Vector2(36, -20), Vector2(-20, 44), Vector2(10, -56)]:
+			Vec.fill(ci, Vec.ellipse(q, Vector2(9, 6), q.x * 0.03), Color(0.62, 0.32, 0.14, 0.55))
+		Vec.fill(ci, Vec.path(Vector2(-44, -18)).line(Vector2(44, -18)).line(Vector2(42, -2)).line(Vector2(-42, -2)).done(), Color(0.06, 0.05, 0.06))
+		var glow := Color.html(look.get("eyes", "#ffb02e"))
+		var shut := String(face.get("eyes", "open")) in ["squeeze", "x", "happy"]
+		for sd in [-1.0, 1.0]:
+			if shut: Vec.stroke(ci, PackedVector2Array([Vector2(sd * 26, -10), Vector2(sd * 12, -10)]), glow, 3)
+			else:
+				ci.draw_circle(Vector2(sd * 19, -10), 7, Color(glow, 0.35), true, -1.0, true)
+				ci.draw_circle(Vector2(sd * 19, -10), 3.5, glow.lightened(0.4), true, -1.0, true)
+		Vec.stroke(ci, PackedVector2Array([Vector2(0, -70), Vector2(0, -20)]), Color(0.3, 0.3, 0.34), 3)
+		for k in 4: ci.draw_circle(Vector2(-10 + (k % 2) * 20, 20 + (k / 2) * 16), 2.5, Color(0.25, 0.25, 0.28), true, -1.0, true)
+		for k in 3: ci.draw_circle(Vector2(-12 + k * 12, 34), 3, Color(0.06, 0.05, 0.06), true, -1.0, true)
+		var plume := Vec.path(Vector2(-4, -70)).cubic(Vector2(-10, -110), Vector2(20, -140), Vector2(50, -128)).cubic(Vector2(26, -116), Vector2(14, -96), Vector2(6, -70)).done()
+		Vec.cel(ci, plume, Vec.pal(trim), 3.5, 0.6)
+	if acc.has("tacohood"):
+		# the taco shell round the face, with salad, tomato and cheese
+		var shell := Vec.pal(Color("#f2c14e"))
+		var out := Vec.path(Vector2(-62, 46)).cubic(Vector2(-76, -70), Vector2(76, -70), Vector2(62, 46)).line(Vector2(48, 40)).cubic(Vector2(54, -44), Vector2(-54, -44), Vector2(-48, 40)).done()
+		var salad := Vec.path(Vector2(-50, 30))
+		for k in 9:
+			var a := lerpf(PI * 0.92, PI * 0.08, k / 8.0)
+			salad.quad(Vector2(cos(a) * 60, -10 - sin(a) * 58), Vector2(cos(a) * 52, -2 - sin(a) * 46))
+		salad.line(Vector2(48, 30)).cubic(Vector2(52, -36), Vector2(-52, -36), Vector2(-50, 30))
+		Vec.cel(ci, salad.done(), Vec.pal(Color("#5fbf3a")), 3, 0.5)
+		for k in 5:
+			var a := lerpf(PI * 0.85, PI * 0.15, k / 4.0)
+			Vec.cel(ci, Vec.ellipse(Vector2(cos(a) * 50, -4 - sin(a) * 44), Vector2(9, 7)), Vec.pal(Color("#e0262f")), 2.5, 0.4)
+		Vec.cel(ci, out, shell, 5, 0.7)
+		for k in 7:
+			var a := lerpf(PI * 0.9, PI * 0.1, k / 6.0)
+			ci.draw_circle(Vector2(cos(a) * 62, -6 - sin(a) * 58), 3, Color(0.75, 0.5, 0.15), true, -1.0, true)
+	if acc.has("tophat"):
+		var black := Vec.pal(Color("#1a1420"))
+		Vec.cel(ci, Vec.path(Vector2(-34, -62)).line(Vector2(-38, -150)).quad(Vector2(0, -160), Vector2(38, -150)).line(Vector2(34, -62)).done(), black, 4.5, 0.6)
+		Vec.fill(ci, Vec.path(Vector2(-35, -80)).line(Vector2(35, -80)).line(Vector2(35, -66)).line(Vector2(-35, -66)).done(), trim)
+		Vec.cel(ci, Vec.ellipse(Vector2(0, -60), Vector2(66, 12)), black, 4.5, 0.5)
+		Vec.stroke(ci, PackedVector2Array([Vector2(-22, -140), Vector2(-24, -90)]), Color(1, 1, 1, 0.35), 4)
+	if acc.has("beret"):
+		Vec.cel(ci, Vec.ellipse(Vector2(-6, -60), Vector2(56, 22), -0.18), Vec.pal(Color("#1a1a1a")), 4, 0.5)
+		Vec.stroke(ci, PackedVector2Array([Vector2(-8, -80), Vector2(-4, -92)]), INK, 5)
+	if acc.has("bonnet"):
+		# a frilly baby bonnet tied under the chin
+		var lace := Vec.pal(Color("#f7f7ff"))
+		var cap := Vec.path(Vector2(-50, 24)).cubic(Vector2(-60, -72), Vector2(60, -72), Vector2(50, 24)).line(Vector2(42, 20)).cubic(Vector2(46, -40), Vector2(-46, -40), Vector2(-42, 20)).done()
+		Vec.cel(ci, cap, lace, 4, 0.6)
+		for k in 9:
+			var a := lerpf(PI * 0.95, PI * 0.05, k / 8.0)
+			Vec.cel(ci, Vec.ellipse(Vector2(cos(a) * 46, 4 - sin(a) * 44), Vector2(8, 8)), lace, 2.5, 0.3)
+		for sd in [-1.0, 1.0]:
+			Vec.stroke(ci, Vec.path(Vector2(sd * 46, 20)).quad(Vector2(sd * 40, 56), Vector2(sd * 10, 70)).done(), trim, 5)
+		Vec.cel(ci, Vec.ellipse(Vector2(-12, 72), Vector2(12, 8), 0.4), Vec.pal(trim), 2.5, 0.4)
+		Vec.cel(ci, Vec.ellipse(Vector2(12, 72), Vector2(12, 8), -0.4), Vec.pal(trim), 2.5, 0.4)
+	if acc.has("fangs"):
+		for sd in [-1.0, 1.0]:
+			Vec.cel(ci, PackedVector2Array([Vector2(sd * 10, 37), Vector2(sd * 4, 37), Vector2(sd * 7, 50)]), Vec.pal(Color.WHITE), 2, 0.2)
+	if acc.has("collar"):
+		# the vampire's high cape collar, red inside
+		for sd in [-1.0, 1.0]:
+			var c := Vec.path(Vector2(sd * 34, 76)).quad(Vector2(sd * 50, 30), Vector2(sd * 54, -14)).line(Vector2(sd * 78, -24)).quad(Vector2(sd * 80, 36), Vector2(sd * 58, 84)).done()
+			Vec.cel(ci, c, Vec.pal(Color("#b0122a")), 4, 0.6)
+			Vec.fill(ci, Vec.path(Vector2(sd * 70, 50)).quad(Vector2(sd * 78, 14), Vector2(sd * 78, -24)).line(Vector2(sd * 72, -14)).quad(Vector2(sd * 72, 30), Vector2(sd * 58, 84)).done(), Color("#1a1020"))
+	if acc.has("robothead"):
+		# a square robot head with a screen face: two glowing eyes and a pixel mouth
+		var metal := Vec.pal(Color("#d0d8e0"))
+		Vec.cel(ci, Vec.path(Vector2(-54, -72)).line(Vector2(54, -72)).line(Vector2(56, 60)).line(Vector2(-56, 60)).done(), metal, 5, 0.8)
+		Vec.fill(ci, Vec.path(Vector2(-42, -48)).line(Vector2(42, -48)).line(Vector2(42, 40)).line(Vector2(-42, 40)).done(), Color("#12202a"))
+		var glow := Color.html(look.get("eyes", "#39e6ff"))
+		var shut := String(face.get("eyes", "open")) in ["squeeze", "x", "happy", "dizzy"]
+		for sd in [-1.0, 1.0]:
+			if shut: Vec.stroke(ci, PackedVector2Array([Vector2(sd * 28, -12), Vector2(sd * 10, -12)]), glow, 5)
+			else: ci.draw_rect(Rect2(Vector2(sd * 19 - 9, -22), Vector2(18, 18)), glow)
+		var mouth := String(face.get("mouth", "flat"))
+		for k in 6:
+			var my := 18.0 + (4.0 if mouth in ["shout", "open", "ouch"] and k % 2 == 0 else 0.0) - (4.0 if mouth in ["smile", "grin"] and (k == 0 or k == 5) else 0.0)
+			ci.draw_rect(Rect2(Vector2(-27 + k * 9, my), Vector2(7, 7)), glow)
+		Vec.stroke(ci, PackedVector2Array([Vector2(0, -72), Vector2(0, -100)]), INK, 4)
+		Vec.cel(ci, Vec.ellipse(Vector2(0, -104), Vector2(8, 8)), Vec.pal(Color("#ff3b4f")), 3, 0.4)
+		for sd in [-1.0, 1.0]: Vec.cel(ci, Vec.ellipse(Vector2(sd * 58, -8), Vector2(8, 18)), Vec.pal(Color("#8a96a2")), 3, 0.5)
+	if acc.has("divinghelm"):
+		# a round brass diving helmet; the face shows through the front window
+		var brass := Vec.pal(Color("#c88a3a"))
+		for q in _ring(Vec.ellipse(Vector2(0, -6), Vector2(76, 80)), Vec.ellipse(Vector2(0, -2), Vector2(44, 52))): Vec.cel(ci, q, brass, 5, 0.8)
+		Vec.fill(ci, Vec.ellipse(Vector2(0, -2), Vector2(44, 52)), Color(0.6, 0.85, 1.0, 0.18))
+		ci.draw_arc(Vector2(0, -2), 48, 0, TAU, 40, Color("#e3b23c"), 6, true)
+		for k in 8: ci.draw_circle(Vector2(0, -2) + Vector2.from_angle(k * TAU / 8.0) * 60, 4, Color("#7a4a1a"), true, -1.0, true)
+		Vec.stroke(ci, Vec.path(Vector2(-30, -40)).quad(Vector2(-20, -50), Vector2(-6, -50)).done(), Color(1, 1, 1, 0.6), 4)
+		for k in 3: ci.draw_circle(Vector2(60 + k * 8, -70 - k * 22), 6 + k * 2, Color(0.8, 0.95, 1.0, 0.6), true, -1.0, true)
+	if acc.has("spacehelm"):
+		# a glass bubble helmet with a gold rim and an antenna light
+		Vec.fill(ci, Vec.ellipse(Vector2(0, -6), Vector2(74, 80)), Color(0.75, 0.9, 1.0, 0.18))
+		ci.draw_arc(Vector2(0, -6), 76, 0, TAU, 48, INK, 7, true)
+		ci.draw_arc(Vector2(0, -6), 76, 0, TAU, 48, Color(0.85, 0.95, 1.0, 0.8), 3, true)
+		Vec.stroke(ci, Vec.path(Vector2(-50, -50)).quad(Vector2(-30, -78), Vector2(0, -84)).done(), Color(1, 1, 1, 0.75), 6)
+		Vec.cel(ci, Vec.path(Vector2(-60, 54)).quad(Vector2(0, 76), Vector2(60, 54)).line(Vector2(56, 72)).quad(Vector2(0, 92), Vector2(-56, 72)).done(), Vec.pal(Color("#e8e8f0")), 4, 0.6)
+		Vec.cel(ci, Vec.ellipse(Vector2(-30, 74), Vector2(9, 6)), Vec.pal(trim), 2.5, 0.4)
+	if acc.has("furhood"):
+		# white yeti fur all round the face
+		var fur := Vec.pal(Color("#f4f8ff"))
+		var outer := Vec.ellipse(Vector2(0, -8), Vector2(64, 76))
+		for k in 14:
+			var a := k * TAU / 14.0
+			outer = Geometry2D.merge_polygons(outer, Vec.ellipse(Vector2(0, -8) + Vector2(cos(a) * 62, sin(a) * 74), Vector2(18, 18)))[0]
+		for q in _ring(outer, Vec.ellipse(Vector2(0, 4), Vector2(42, 52))): Vec.cel(ci, q, fur, 5, 0.8)
+		for sd in [-1.0, 1.0]: Vec.cel(ci, PackedVector2Array([Vector2(sd * 30, -70), Vector2(sd * 44, -112), Vector2(sd * 50, -66)]), Vec.pal(Color("#d8d0c0")), 3, 0.4)
+	if acc.has("bicorne"):
+		var navy := Vec.pal(Color("#1a2a5a"))
+		Vec.cel(ci, Vec.path(Vector2(-84, -58)).quad(Vector2(-40, -70), Vector2(0, -116)).quad(Vector2(40, -70), Vector2(84, -58)).quad(Vector2(0, -44), Vector2(-84, -58)).done(), navy, 5, 0.7)
+		Vec.stroke(ci, Vec.path(Vector2(-70, -60)).quad(Vector2(0, -50), Vector2(70, -60)).done(), Color("#f2c14e"), 4)
+		Vec.cel(ci, Vec.ellipse(Vector2(0, -82), Vector2(12, 12)), Vec.pal(Color("#f2c14e")), 3, 0.5)
+	if acc.has("parrot"):
+		# a green parrot perched on his shoulder, talking
+		var pc := Vector2(84, 52)
+		Vec.cel(ci, Vec.ellipse(pc + Vector2(0, 30), Vector2(20, 30), 0.2), Vec.pal(Color("#2fae4a")), 4, 0.6)
+		Vec.cel(ci, PackedVector2Array([pc + Vector2(-6, 54), pc + Vector2(-2, 90), pc + Vector2(10, 56)]), Vec.pal(Color("#e0262f")), 3, 0.4)
+		Vec.cel(ci, Vec.ellipse(pc, Vector2(16, 15)), Vec.pal(Color("#2fae4a")), 4, 0.6)
+		Vec.cel(ci, PackedVector2Array([pc + Vector2(-12, -2), pc + Vector2(-26, 8), pc + Vector2(-10, 10)]), Vec.pal(Color("#f2c14e")), 3, 0.3)
+		ci.draw_circle(pc + Vector2(-2, -4), 3.5, INK, true, -1.0, true)
+	if acc.has("headphones"):
+		Vec.stroke(ci, Vec.path(Vector2(-52, -4)).cubic(Vector2(-56, -92), Vector2(56, -92), Vector2(52, -4)).done(), INK, 12)
+		Vec.stroke(ci, Vec.path(Vector2(-52, -4)).cubic(Vector2(-56, -92), Vector2(56, -92), Vector2(52, -4)).done(), Color("#3a3a4a"), 7)
+		for sd in [-1.0, 1.0]:
+			Vec.cel(ci, Vec.ellipse(Vector2(sd * 52, 4), Vector2(16, 24)), Vec.pal(Color("#ff3af0")), 4, 0.6)
+			ci.draw_circle(Vector2(sd * 52, 4), 7, Color("#39e6ff"), true, -1.0, true)
+	if acc.has("antennae"):
+		for sd in [-1.0, 1.0]:
+			Vec.stroke(ci, Vec.path(Vector2(sd * 14, -58)).quad(Vector2(sd * 20, -110), Vector2(sd * 44, -124)).done(), INK, 5)
+			Vec.cel(ci, Vec.ellipse(Vector2(sd * 46, -126), Vector2(9, 9)), Vec.pal(Color("#ffd23a")), 3, 0.5)
+	if acc.has("bearears"):
+		var fur2 := Vec.pal(Color.html(look.get("skin", "#c08a52")))
+		for sd in [-1.0, 1.0]:
+			Vec.cel(ci, Vec.ellipse(Vector2(sd * 40, -54), Vector2(22, 22)), fur2, 4.5, 0.7)
+			Vec.fill(ci, Vec.ellipse(Vector2(sd * 40, -52), Vector2(12, 12)), Color("#f2d0a8"))
+		Vec.cel(ci, Vec.ellipse(Vector2(0, 26), Vector2(24, 18)), Vec.pal(Color("#f2d0a8")), 3, 0.4)
+		Vec.cel(ci, Vec.ellipse(Vector2(0, 16), Vector2(11, 8)), Vec.pal(Color("#2a1a10")), 3, 0.6)
+	if acc.has("stitches"):
+		Vec.stroke(ci, PackedVector2Array([Vector2(0, -60), Vector2(0, -36)]), Color(0.35, 0.2, 0.1), 3)
+		for k in 4: Vec.stroke(ci, PackedVector2Array([Vector2(-6, -58 + k * 7), Vector2(6, -56 + k * 7)]), Color(0.35, 0.2, 0.1), 2.5)
+	if acc.has("glasses"):
+		for sd in [-1.0, 1.0]:
+			ci.draw_arc(Vector2(sd * 20, -7), 15, 0, TAU, 28, INK, 6, true)
+			ci.draw_arc(Vector2(sd * 20, -7), 15, 0, TAU, 28, Color("#c8a0e8"), 3, true)
+		Vec.stroke(ci, PackedVector2Array([Vector2(-5, -9), Vector2(5, -9)]), INK, 3)
+	if acc.has("curlers"):
+		for k in 4:
+			var cc := Vector2(-36 + k * 24, -60 - (6.0 if k in [1, 2] else 0.0))
+			Vec.cel(ci, Vec.path(cc + Vector2(-11, -8)).line(cc + Vector2(11, -8)).line(cc + Vector2(11, 8)).line(cc + Vector2(-11, 8)).done(), Vec.pal(Color("#ff9ad0") if k % 2 == 0 else Color("#8ad0ff")), 3, 0.5)
+	if acc.has("whistle"):
+		Vec.stroke(ci, Vec.path(Vector2(-30, 56)).quad(Vector2(-10, 80), Vector2(10, 84)).done(), Color(0.2, 0.2, 0.22), 2.5)
+		Vec.cel(ci, Vec.path(Vector2(8, 78)).line(Vector2(32, 76)).line(Vector2(32, 92)).line(Vector2(8, 92)).done(), Vec.pal(Color("#c8ccd6")), 3, 0.5)
+	if acc.has("clownnose"):
+		Vec.cel(ci, Vec.ellipse(Vector2(4, 12), Vector2(13, 12)), Vec.pal(Color("#e0262f")), 3.5, 0.8)
+		ci.draw_circle(Vector2(0, 7), 4, Color(1, 1, 1, 0.8), true, -1.0, true)
+	if acc.has("pacifier"):
+		Vec.cel(ci, Vec.ellipse(Vector2(0, 40), Vector2(20, 11)), Vec.pal(Color("#8ad0ff")), 3.5, 0.6)
+		ci.draw_arc(Vector2(0, 56), 11, 0, TAU, 20, INK, 6, true)
+		ci.draw_arc(Vector2(0, 56), 11, 0, TAU, 20, Color("#ff9ad0"), 3.5, true)
+
+
+
+## A shape with a hole cut out, as two C-shaped halves (a polygon with a hole cannot be filled).
+static func _ring(outer: PackedVector2Array, hole: PackedVector2Array) -> Array:
+	var out := []
+	for half in [Rect2(-200, -200, 200, 400), Rect2(0, -200, 200, 400)]:
+		var r: Rect2 = half
+		var box := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+		for a in Geometry2D.intersect_polygons(outer, box):
+			for q in Geometry2D.clip_polygons(a, hole):
+				if not Geometry2D.is_polygon_clockwise(q): out.append(q)
+	return out
 
 
 static func _stars(ci: CanvasItem, time: float) -> void:

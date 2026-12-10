@@ -1,0 +1,457 @@
+{
+ "id": "dracoule",
+ "name": "Comte Dracoule",
+ "nickname": "Croc",
+ "origin": "Château de Clairdelune",
+ "circuit": "frisson",
+ "record": "35 V – 7 D",
+ "quote": "Je ne bois que… du jus de tomate. Bien frais.",
+ "bio": "Un vampire de très bonne famille, allergique à l’ail et au soleil. Il ne mord personne : il croque ta jauge de Coup de grâce, et il boit du jus de tomate pour se remettre.",
+ "weaknessText": "Sa Morsure vide ta jauge : esquive-la à droite. Quand il boit son jus de tomate, frappe-le au visage pour lui faire tout renverser.",
+ "health": 150,
+ "weakness": {
+  "head": 1.15,
+  "body": 0.95
+ },
+ "weakSpot": {
+  "on": "heal",
+  "zone": "head",
+  "label": "JUS RENVERSÉ"
+ },
+ "gag": {
+  "id": "garlic",
+  "kind": "opp",
+  "frames": 110,
+  "text": "QUELQU’UN A MANGÉ DE L’AIL !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.65,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "griffe"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "griffe": {
+   "id": "griffe",
+   "label": "Griffe",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 15,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "cape": {
+   "id": "cape",
+   "label": "Coup de cape",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 3,
+   "recovery": 32,
+   "recoveryOnHit": 12,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "wind"
+  },
+  "morsure": {
+   "id": "morsure",
+   "label": "Morsure",
+   "hand": "L",
+   "anim": "charge",
+   "telegraph": 32,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 16,
+   "damage": 13,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 100,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "chauvesouris": {
+   "id": "chauvesouris",
+   "label": "Nuée de chauves-souris",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "vanish": 0.5,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Tomate bien mûre",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "tomato",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Tomate bien mûre",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "tomato",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Tomate bien mûre",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "tomato",
+    "flight": 22,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Tomate bien mûre",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 40,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 12,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.32,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "tomato",
+    "flight": 22,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Crépuscule",
+   "speed": 1.02,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "griffe"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "cape"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "morsure"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 80,
+       "heal": 14,
+       "say": "Un petit jus de tomate…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "chauvesouris"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pleine lune",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "cape"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "morsure"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "dark": 300,
+       "say": "Que la nuit tombe !"
+      },
+      {
+       "move": "chauvesouris"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 70,
+       "heal": 16,
+       "say": "Glou… glou…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "feint": "morsure",
+       "at": 18
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "morsure"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 11
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e4dce8",
+  "skinShade": "#a898b4",
+  "hair": "#1a1020",
+  "hairStyle": "slick",
+  "brows": "arched",
+  "eyes": "#b0122a",
+  "shorts": "#1a1020",
+  "trim": "#b0122a",
+  "gloves": "#b0122a",
+  "gloveTrim": "#1a1020",
+  "boots": "#1a1020",
+  "shoulders": 1,
+  "height": 1.1,
+  "neck": 1,
+  "headScale": 1.2,
+  "acc": [
+   "fangs",
+   "collar"
+  ]
+ },
+ "lines": {
+  "intro": "Bienvenue… dans mon ring.",
+  "knockdown": [
+   "Le soleil… se lève ?",
+   "Mon jus… de tomate…"
+  ],
+  "win": "Délicieux combat."
+ }
+}

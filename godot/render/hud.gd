@@ -19,6 +19,7 @@ const MED_R := 68.0
 var m: Match
 var opp_view: BoxerView
 var pl_view: BoxerView
+var player_name := "TOI"  # the champion's name on the plate
 var accent := Color("#e9c548")     # circuit colour: frames and medallions
 var popups: Array = []
 var letterbox := 0.0       # 0..1, eased in the scene
@@ -360,7 +361,7 @@ func _draw() -> void:
 		var ho := m.opp.health / float(m.opp.def.health)
 		_health_bar("p", P_BAR, hp, Color("#9ff7d6"), Color("#0d9a78"), false)
 		_health_bar("o", O_BAR, ho, Color("#ffe08a"), Color("#e0710e"), true)
-		_name_plate("NINO" if GameData.story_fight else "TOI", 214, false)
+		_name_plate("NINO" if GameData.story_fight and player_name == "TOI" else player_name, 214, false)
 		var nick: String = m.opp.def.get("nickname", m.opp.def.name)
 		_name_plate(nick.to_upper(), 1706, true)
 		_kd_pips(int(m.round_kd.player), 544, false)

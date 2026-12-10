@@ -7,7 +7,7 @@ extends RefCounted
 ## Stats of one fight, filled by fight.gd from the events (see src/data/trophies.js for the list).
 static func new_fight_stats() -> Dictionary:
 	return {"hitsTaken": 0, "counters": 0, "perfectDodges": 0, "maxCombo": 0, "weakSpots": 0, "supers": 0, "superKO": 0,
-		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0}
+		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0, "oppDowns": 0}
 
 
 static func all() -> Array:
@@ -16,8 +16,14 @@ static func all() -> Array:
 
 ## Adds a finished fight to the career and returns the trophies it unlocked (dictionaries).
 ## won: the player won; method: the result method ("KO", "KO technique", "Décision"...).
+static var last_coins := 0  # the coins the last recorded fight paid
+
+
 static func record_fight(opp: String, won: bool, method: String, fs: Dictionary) -> Array:
 	var save := GameData.load_save()
+	last_coins = GameData.fight_coins({"won": won, "ko": method == "KO", "perfect": won and int(fs.hitsTaken) == 0,
+		"knockdowns": int(fs.get("oppDowns", 0)), "firstWin": won and not (save.beaten as Dictionary).has(opp)})
+	save["coins"] = int(save.get("coins", 0)) + last_coins
 	if won:
 		save.wins = int(save.wins) + 1
 		save.beaten[opp] = int(save.beaten.get(opp, 0)) + 1

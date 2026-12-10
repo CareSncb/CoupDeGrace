@@ -1,0 +1,548 @@
+{
+ "id": "nounours",
+ "name": "Gros Nounours",
+ "nickname": "Câlin",
+ "origin": "Coffre à jouets",
+ "circuit": "bizarre",
+ "record": "44 V – 2 D",
+ "boss": true,
+ "quote": "Viens faire un gros câlin… UN TRÈS GROS CÂLIN !",
+ "bio": "Un ours en peluche géant, tout doux et tout gentil… jusqu’à ce que la cloche sonne. Ses câlins écrasent, et sa bourre ne le protège de rien.",
+ "weaknessText": "Son Gros câlin rate souvent : il reste les bras ouverts, cogne ! Pendant sa Colère d’ours, il encaisse tout : esquive.",
+ "health": 200,
+ "weakness": {
+  "head": 1.1,
+  "body": 0.9
+ },
+ "weakSpot": {
+  "on": "crash",
+  "zone": "any",
+  "label": "CÂLIN DANS LE VIDE"
+ },
+ "gag": {
+  "id": "stuffing",
+  "kind": "opp",
+  "frames": 110,
+  "text": "IL PERD SA BOURRE !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 15,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.65,
+  "coverFrames": 24,
+  "stunFrames": 86,
+  "riposte": "patoune"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "patoune": {
+   "id": "patoune",
+   "label": "Patoune",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tock"
+  },
+  "calin": {
+   "id": "calin",
+   "label": "Gros câlin",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 40,
+   "active": 5,
+   "recovery": 40,
+   "recoveryOnHit": 18,
+   "damage": 21,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "duckPunish": 1.5,
+   "whiffOpen": 80,
+   "whiffSay": "Hé ! Reviens faire un câlin !",
+   "cue": "red",
+   "sound": "stomp"
+  },
+  "colere": {
+   "id": "colere",
+   "label": "Colère d’ours",
+   "hand": "L",
+   "anim": "overhead",
+   "telegraph": 42,
+   "active": 5,
+   "recovery": 56,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "stomp"
+  },
+  "miel": {
+   "id": "miel",
+   "label": "Patte de miel",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 28,
+   "active": 4,
+   "recovery": 36,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "tock"
+  },
+  "berceuse": {
+   "id": "berceuse",
+   "label": "Berceuse",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 50,
+   "recoveryOnHit": 18,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Pot de miel",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "honeypot",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Pot de miel",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "honeypot",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Pot de miel",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "honeypot",
+    "flight": 20,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Pot de miel",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 38,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.33,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "honeypot",
+    "flight": 20,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Tout doux",
+   "speed": 0.98,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "patoune"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "miel"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "calin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "colere"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "taunt": 50,
+       "say": "Un câlin ? Non ? Dommage…"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Plus du tout doux",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.08,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "miel"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "calin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "berceuse"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "colere"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "calin",
+       "at": 22
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "calin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ours en furie",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.16,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "colere"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "calin"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "patoune"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "patoune"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "berceuse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 9
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#c08a52",
+  "skinShade": "#8a5e34",
+  "hair": "#c08a52",
+  "hairStyle": "bald",
+  "brows": "flat",
+  "eyes": "#1a1210",
+  "shorts": "#ff9ad0",
+  "trim": "#f7f3ea",
+  "gloves": "#c08a52",
+  "gloveTrim": "#f2d0a8",
+  "boots": "#c08a52",
+  "shoulders": 1.35,
+  "height": 1.16,
+  "belly": 0.9,
+  "neck": 1.2,
+  "headScale": 1.35,
+  "acc": [
+   "bearears",
+   "stitches"
+  ]
+ },
+ "lines": {
+  "intro": "Câliiin !",
+  "knockdown": [
+   "Ma bourre…",
+   "Je veux… mon coffre à jouets…"
+  ],
+  "win": "Gros câlin de la victoire !"
+ }
+}

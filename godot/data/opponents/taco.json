@@ -1,0 +1,540 @@
+{
+ "id": "taco",
+ "name": "El Taco",
+ "nickname": "Extra Piquant",
+ "origin": "Camion-Cantine de la Fête",
+ "circuit": "foraine",
+ "record": "33 V – 6 D",
+ "boss": true,
+ "quote": "Un taco, ça se mange chaud. Et toi, je te mange tout cru !",
+ "bio": "Il tient le meilleur camion à tacos de la fête foraine. Le soir, il enfile son costume de taco et cogne. Sa sauce secrète lui donne une force… brûlante.",
+ "weaknessText": "Quand il devient tout rouge avec son Piment fort, rien ne l’arrête… sauf ton Coup de grâce, qui le renverse. Esquive sa Salsa par la gauche.",
+ "health": 155,
+ "weakness": {
+  "head": 1.1,
+  "body": 0.95
+ },
+ "weakSpot": {
+  "on": "armor",
+  "zone": "any",
+  "label": "TROP PIQUANT !"
+ },
+ "gag": {
+  "id": "sauce",
+  "kind": "opp",
+  "frames": 110,
+  "text": "LA SAUCE PIQUANTE GICLE PARTOUT !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 14,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.65,
+  "coverFrames": 22,
+  "stunFrames": 82,
+  "riposte": "guacamole"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "guacamole": {
+   "id": "guacamole",
+   "label": "Guacamole",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.35,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "salsa": {
+   "id": "salsa",
+   "label": "Salsa",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 28,
+   "active": 3,
+   "recovery": 36,
+   "recoveryOnHit": 14,
+   "damage": 13,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "tock"
+  },
+  "piment": {
+   "id": "piment",
+   "label": "Piment fort",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 42,
+   "active": 5,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 21,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "charge"
+  },
+  "tortilla": {
+   "id": "tortilla",
+   "label": "Tortilla roulée",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "nacho": {
+   "id": "nacho",
+   "label": "Super Nacho",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 54,
+   "recoveryOnHit": 18,
+   "damage": 18,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Piment volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pepper",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Piment volant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pepper",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Piment volant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pepper",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Piment volant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pepper",
+    "flight": 24,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Doux",
+   "speed": 1.02,
+   "jitter": 5,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "guacamole"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "salsa"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "tortilla"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "nacho"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "piment"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 60,
+       "say": "¡Olé, la sauce !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Piquant",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "salsa"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "piment"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "feint": "nacho",
+       "at": 20
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "nacho"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "guacamole"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "guacamole"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "salsa"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Extra piquant",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.18,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "piment"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "piment"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "tortilla"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "salsa"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "nacho"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#c98a5e",
+  "skinShade": "#9a6440",
+  "hair": "#2a1a10",
+  "hairStyle": "buzz",
+  "brows": "flat",
+  "eyes": "#2a1a10",
+  "moustache": true,
+  "shorts": "#3d9a3a",
+  "trim": "#e0262f",
+  "gloves": "#ffd23a",
+  "gloveTrim": "#e0262f",
+  "boots": "#7a4a2a",
+  "shoulders": 1.15,
+  "height": 1,
+  "belly": 0.6,
+  "neck": 1.15,
+  "headScale": 1.2,
+  "acc": [
+   "tacohood"
+  ]
+ },
+ "lines": {
+  "intro": "¡Hola! Qui veut goûter ma sauce ?",
+  "knockdown": [
+   "Trop… épicé…",
+   "Il me faut… un verre d’eau…"
+  ],
+  "win": "Servi bien chaud !"
+ }
+}

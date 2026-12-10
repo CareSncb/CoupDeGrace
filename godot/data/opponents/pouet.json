@@ -1,0 +1,434 @@
+{
+ "id": "pouet",
+ "name": "Clown Pouet",
+ "nickname": "Nez Rouge",
+ "origin": "Chapiteau Zigzag",
+ "circuit": "foraine",
+ "record": "18 V – 12 D",
+ "quote": "Pouet pouet ! Tu veux voir un tour ?",
+ "bio": "Il a été renvoyé du cirque parce qu’il faisait trop rire les lions. Ses chaussures font du 60, et son nez couine à chaque coup.",
+ "weaknessText": "Quand il klaxonne son nez, il ne se protège plus : cogne ! Sa Grosse godasse arrive au corps : esquive sur le côté.",
+ "health": 110,
+ "weakness": {
+  "head": 1.15,
+  "body": 1.1
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "NEZ QUI COUINE"
+ },
+ "gag": {
+  "id": "squirt",
+  "kind": "opp",
+  "frames": 110,
+  "text": "SA FLEUR ARROSE L’ARBITRE !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 50,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 14,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.45,
+  "coverFrames": 22,
+  "stunFrames": 85,
+  "riposte": "pif"
+ },
+ "getup": {
+  "counts": [
+   4,
+   6,
+   8
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "pif": {
+   "id": "pif",
+   "label": "Pif",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "paf": {
+   "id": "paf",
+   "label": "Paf",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.45,
+   "cue": "white",
+   "sound": "honk"
+  },
+  "godasse": {
+   "id": "godasse",
+   "label": "Grosse godasse",
+   "hand": "R",
+   "anim": "kick",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 48,
+   "recoveryOnHit": 16,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "honk"
+  },
+  "ressort": {
+   "id": "ressort",
+   "label": "Gant à ressort",
+   "hand": "L",
+   "anim": "uppercut",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 52,
+   "recoveryOnHit": 18,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "boing"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Tarte à la crème",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pie",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Tarte à la crème",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pie",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Tarte à la crème",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pie",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Tarte à la crème",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "pie",
+    "flight": 24,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Le numéro",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "pif"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "paf"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "godasse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 64,
+       "say": "Pouet ! Pouet !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "ressort"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le grand final",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "paf"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "godasse"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "ressort",
+       "at": 18
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "ressort"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "taunt": 54,
+       "say": "POUEEET !"
+      },
+      {
+       "move": "pif"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f2d3bd",
+  "skinShade": "#c9a48a",
+  "hair": "#39d353",
+  "hairStyle": "clown",
+  "brows": "arched",
+  "eyes": "#1a3a8a",
+  "shorts": "#ffd23a",
+  "trim": "#e0262f",
+  "gloves": "#e0262f",
+  "gloveTrim": "#ffd23a",
+  "boots": "#e0262f",
+  "shoulders": 1,
+  "height": 1,
+  "belly": 0.35,
+  "neck": 1,
+  "headScale": 1.25,
+  "acc": [
+   "clownnose",
+   "bowtie"
+  ]
+ },
+ "lines": {
+  "intro": "Mesdames, messieurs, les enfants !",
+  "knockdown": [
+   "Pouet…",
+   "Mon nez… il couine plus…"
+  ],
+  "win": "Et c’est le clown qui gagne !"
+ }
+}

@@ -41,7 +41,7 @@ function bot(m, i) {
 }
 
 test('every opponent definition is complete and consistent', () => {
-  assert.equal(ALL.length, 28);
+  assert.equal(ALL.length, 49);
   const ids = new Set();
   for (const d of ALL) {
     assert.ok(!ids.has(d.id), `duplicate id ${d.id}`); ids.add(d.id);
@@ -74,6 +74,15 @@ test('progression: circuits and boxers open in order', () => {
   assert.equal(circuitUnlocked(sauvage, {}), true, 'the bonus circuit is open from the start');
   assert.equal(circuitUnlocked(argent, {}), false);
   assert.equal(circuitUnlocked(argent, bronze), true, 'the bonus circuit does not block the next one');
+  const idx = (id) => CIRCUITS.findIndex((c) => c.id === id);
+  const all = (id) => Object.fromEntries(CIRCUITS[idx(id)].opponents.map((o) => [o.id, true]));
+  assert.equal(circuitUnlocked(idx('foraine'), {}), true, 'the Fête Foraine is open from the start');
+  assert.equal(circuitUnlocked(idx('frisson'), {}), false, 'Frisson waits for the Fête Foraine');
+  assert.equal(circuitUnlocked(idx('frisson'), all('foraine')), true);
+  assert.equal(circuitUnlocked(idx('maison'), all('foraine')), false, 'À la Maison waits for Frisson');
+  assert.equal(circuitUnlocked(idx('maison'), all('frisson')), true);
+  assert.equal(circuitUnlocked(idx('secret'), all('aventure')), false, 'the Referee waits for Bizarre-Bizarre');
+  assert.equal(circuitUnlocked(idx('secret'), all('bizarre')), true);
   assert.equal(opponentUnlocked(argent, 0, bronze), true);
 });
 
@@ -368,13 +377,13 @@ test('story: one fight per opponent, in circuit order, with known speakers and m
   for (const c of CIRCUITS) if (!c.bonus) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
 });
 
-test('trophies: 41, unique, each refers to something that exists', async () => {
+test('trophies: 67, unique, each refers to something that exists', async () => {
   const { TROPHIES } = await import('../../src/data/trophies.js');
   const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
   const circuits = ['*', ...CIRCUITS.map((c) => c.id)];
   const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags', 'spins', 'oneCountKO'];
-  assert.equal(TROPHIES.length, 41);
-  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 41);
+  assert.equal(TROPHIES.length, 67);
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 67);
   for (const t of TROPHIES) {
     assert.ok(t.name && t.desc && t.icon, t.id);
     if (t.kind === 'beat') assert.ok(ids.includes(t.opp), t.id);

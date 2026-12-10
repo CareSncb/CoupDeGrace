@@ -9,6 +9,14 @@ static var last_opp := ""
 ## Story mode: whether the next fight belongs to the story, and how it ended ("win" / "lose").
 static var story_fight := false
 static var story_result := ""
+## The next fight's mode: "" (free fight), "fous" (free fight with crazy rules), "tour" or "daily";
+## its crazy rules (ids in data/modes.json), extra mods (tour cards), seed (-1: random), and how
+## it ended ("win" / "lose", read by the mode's scene).
+static var mode := ""
+static var rules: Array = []
+static var extra_mods: Array = []
+static var fight_seed := -1
+static var mode_result := ""
 ## Last input was a finger (no keyboard or pad hints then). Phones and tablets always count as touch.
 static var touched := false
 
@@ -44,7 +52,7 @@ static func erase_slot(i: int) -> void:
 static func load_save(i := 0) -> Dictionary:
 	var path := slot_path(i if i > 0 else slot)
 	slot_used(1)
-	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun"}
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun", "coins": 0, "owned": [], "champ": {}, "tour": {}, "tourBest": 0, "dailyDone": "", "dailyStreak": 0}
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
@@ -74,6 +82,84 @@ static func equipped_super() -> int:
 static func gear() -> Dictionary: return load_json("res://data/gear.json")
 
 
+# ---------------------------------------------------------------- MON CHAMPION (src/data/champion.js)
+
+static func champion() -> Dictionary: return load_json("res://data/champion.json")
+
+
+## The save's champion, every field filled in (the defaults for missing ones).
+static func champ_of(save: Dictionary) -> Dictionary:
+	var c: Dictionary = (champion().champ as Dictionary).duplicate()
+	c.merge(save.get("champ", {}), true)
+	return c
+
+
+## Option `id` of `kind`, or the first one (mirrors option in champion.js).
+static func champ_option(kind: String, id: String) -> Dictionary:
+	var opts: Array = champion().options[kind]
+	for o in opts:
+		if String(o.id) == id: return o
+	return opts[0]
+
+
+static func champ_owned(kind: String, opt: Dictionary, save: Dictionary) -> bool:
+	return not opt.has("price") or (save.get("owned", []) as Array).has("%s:%s" % [kind, opt.id])
+
+
+## Buys an option in place; false when free, already owned or too dear (mirrors buy).
+static func champ_buy(save: Dictionary, kind: String, opt: Dictionary) -> bool:
+	if not opt.has("price") or champ_owned(kind, opt, save) or int(save.get("coins", 0)) < int(opt.price): return false
+	save["coins"] = int(save.coins) - int(opt.price)
+	(save["owned"] as Array).append("%s:%s" % [kind, opt.id])
+	return true
+
+
+## Coins for a finished fight (mirrors fightCoins). r: won, ko, perfect, knockdowns, firstWin.
+static func fight_coins(r: Dictionary) -> int:
+	var C: Dictionary = champion().coins
+	var kd := int(C.knockdown) * int(r.get("knockdowns", 0))
+	if not r.get("won", false): return int(C.loss) + kd
+	return int(C.win) + (int(C.ko) if r.get("ko", false) else 0) + (int(C.perfect) if r.get("perfect", false) else 0) \
+		+ (int(C.firstWin) if r.get("firstWin", false) else 0) + kd
+
+
+## The champion's look for BoxerView, gloves aside (mirrors champLook).
+static func champ_look(champ: Dictionary) -> Dictionary:
+	var sk := champ_option("skin", String(champ.skin))
+	var face := champ_option("face", String(champ.face))
+	var hat := champ_option("hat", String(champ.hat))
+	var acc: Array = []
+	acc.append_array(face.get("acc", []))
+	acc.append_array(hat.get("acc", []))
+	return {"skin": sk.skin, "skinShade": sk.shade, "hair": champ_option("hair", String(champ.hair)).color,
+		"hairStyle": champ_option("hairStyle", String(champ.hairStyle)).id, "eyes": champ_option("eyes", String(champ.eyes)).color,
+		"shorts": champ_option("shorts", String(champ.shorts)).color, "trim": champ_option("trim", String(champ.trim)).color,
+		"moustache": face.get("moustache", false), "acc": acc, "jaw": "square", "nose": "button"}
+
+
+## The player's full look in a fight: the champion plus the locker's gloves and item.
+static func player_look(save: Dictionary, glove: Dictionary = {}, item: Dictionary = {}) -> Dictionary:
+	var g := glove if not glove.is_empty() else gear_pick("gloves", String(save.gloves), save)
+	var it := item if not item.is_empty() else gear_pick("items", String(save.item), save)
+	var l := champ_look(champ_of(save))
+	l.merge({"gloves": g.color, "gloveTrim": g.trim, "glovePattern": g.get("pattern", ""), "glovePatternColor": g.get("patternColor", "#ffffff"),
+		"gloveWire": it.get("wire", false), "shoulders": 1.1, "neck": 1.1, "headScale": 1.0, "arms": 1.05}, true)
+	return l
+
+
+## The name on the player's plate: the champion's, or TOI.
+static func champ_name(save: Dictionary) -> String:
+	var n := String(champ_of(save).name).strip_edges()
+	return n.to_upper() if n != "" else "TOI"
+
+
+## A random nickname ("La Tornade en Pyjama").
+static func random_nickname() -> String:
+	var N: Dictionary = champion().nick
+	var n: Array = (N.nouns as Array).pick_random()
+	return "%s %s %s" % [n[0], n[1], (N.tails as Array).pick_random()]
+
+
 ## Whether a glove or item (data/gear.json) is open in this save (mirrors gearUnlocked in gear.js).
 static func gear_unlocked(g: Dictionary, save: Dictionary) -> bool:
 	if not g.has("unlock"): return true
@@ -94,19 +180,7 @@ static func gear_pick(what: String, id: String, save: Dictionary) -> Dictionary:
 
 ## Copies of the tuning and difficulty with the item's mods (mirrors applyItem in gear.js).
 static func apply_item(T: Dictionary, D: Dictionary, item: Dictionary) -> Array:
-	var t := T.duplicate(true)
-	var d := D.duplicate(true)
-	var m: Dictionary = item.get("mods", {})
-	if m.has("playerDamage"): d.playerDamage = float(d.playerDamage) * float(m.playerDamage)
-	if m.has("meterMult"):
-		for k in ["onHit", "onCounter", "onDodge", "onPerfectDodge"]: t.meter[k] = float(t.meter[k]) * float(m.meterMult)
-	if m.has("punchRecovery"): t.punch.recovery = maxf(2.0, float(t.punch.recovery) + float(m.punchRecovery))
-	if m.has("perfectWithin"): t.dodge.perfectWithin = float(t.dodge.perfectWithin) + float(m.perfectWithin)
-	if m.has("dodgeInvuln"):
-		t.dodge.invulnTo = float(t.dodge.invulnTo) + float(m.dodgeInvuln)
-		t.dodge.total = float(t.dodge.total) + float(m.dodgeInvuln)
-	if m.has("oneCountKO"): t.oneCountKO.base = float(t.oneCountKO.base) + float(m.oneCountKO)
-	return [t, d]
+	return Modes.apply_mods(T, D, item.get("mods", {}))
 
 
 static func write_save(d: Dictionary) -> void:

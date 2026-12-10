@@ -38,6 +38,27 @@ export const PROPS = {
   zaza: { prop: 'wheel', label: 'Roulette folle' },
   gaspard: { prop: 'boot', label: 'Vieille botte' },
   rex: { prop: 'bone', label: 'Os de dino' },
+  pouet: { prop: 'pie', label: 'Tarte à la crème' },
+  abraca: { prop: 'card', label: 'Carte magique' },
+  mime: { prop: 'invisible', label: 'Objet invisible' },
+  taco: { prop: 'pepper', label: 'Piment volant' },
+  boo: { prop: 'ghostlet', label: 'Petit fantôme' },
+  momie: { prop: 'scarab', label: 'Scarabée' },
+  dracoule: { prop: 'tomato', label: 'Tomate bien mûre' },
+  rouille: { prop: 'oilcan', label: 'Burette d’huile' },
+  flambe: { prop: 'crepe', label: 'Crêpe brûlante' },
+  bebe: { prop: 'pacifier', label: 'Tétine' },
+  robot: { prop: 'sock', label: 'Chaussette sale' },
+  pantoufle: { prop: 'slipper', label: 'Pantoufle volante' },
+  capitaine: { prop: 'fish', label: 'Poisson frétillant' },
+  scaphandre: { prop: 'starfish', label: 'Étoile de mer' },
+  yeti: { prop: 'snowflake', label: 'Flocon géant' },
+  cosmo: { prop: 'asteroid', label: 'Petit astéroïde' },
+  electron: { prop: 'flask', label: 'Fiole bouillonnante' },
+  wub: { prop: 'vinyl', label: 'Disque vinyle' },
+  bzzz: { prop: 'bee', label: 'Abeille' },
+  nounours: { prop: 'honeypot', label: 'Pot de miel' },
+  arbitre: { prop: 'redcard', label: 'Carton rouge' },
 };
 
 /** Volley per circuit: objects, gap between throws, flight frames, damage, pattern weight. */
@@ -48,6 +69,12 @@ const VOLLEY = {
   platine: { n: 4, gap: 10, flight: 21, damage: 10, w: 2, lob: true },
   legendes: { n: 5, gap: 8, flight: 19, damage: 11, w: 2, lob: true },
   sauvage: { n: 3, gap: 13, flight: 24, damage: 9, w: 1, lob: true },
+  foraine: { n: 3, gap: 13, flight: 24, damage: 9, w: 1, lob: true },
+  frisson: { n: 4, gap: 11, flight: 22, damage: 10, w: 2, lob: true },
+  maison: { n: 4, gap: 10, flight: 21, damage: 10, w: 2, lob: true },
+  aventure: { n: 4, gap: 10, flight: 21, damage: 10, w: 2, lob: true },
+  bizarre: { n: 4, gap: 9, flight: 20, damage: 11, w: 2, lob: true },
+  secret: { n: 5, gap: 8, flight: 19, damage: 11, w: 2, lob: true },
 };
 const WINDUP = 18;
 

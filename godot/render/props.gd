@@ -226,5 +226,105 @@ static func shape(ci: CanvasItem, prop: String, t: float, a := 1.0) -> void:
 				_disc(ci, Vector2(sd * 30, -8), 10, Color("#f4efe0"), a, 3)
 				_disc(ci, Vector2(sd * 30, 8), 10, Color("#f4efe0"), a, 3)
 			_blob(ci, _rect(Rect2(-30, -7, 60, 14)), Color("#f4efe0"), a, 3)
+		"pie":
+			_blob(ci, PackedVector2Array([Vector2(-32, 4), Vector2(32, 4), Vector2(26, 20), Vector2(-26, 20)]), Color("#c88a4a"), a, 3)
+			_blob(ci, _ellipse(Vector2(0, 0), 32, 12), Color("#fffaf0"), a, 3)
+			for k in 4: _disc(ci, Vector2(-18 + k * 12, -10 - (k % 2) * 6), 8, Color("#fffaf0"), a, 2.5)
+			_disc(ci, Vector2(0, -20), 6, Color("#e0262f"), a, 2.5)
+		"card":
+			# a spinning playing card (squashed as it turns)
+			var tf := Transform2D(sin(t * 14.0) * 0.6, Vector2(absf(cos(t * 9.0)) * 0.8 + 0.2, 1.0), 0.0, Vector2.ZERO)
+			_blob(ci, tf * _rect(Rect2(-18, -26, 36, 52)), Color("#f7f3ea"), a, 3)
+			_blob(ci, tf * _ellipse(Vector2.ZERO, 8, 8), Color("#e0262f"), a, 2)
+		"invisible":
+			# nothing to see… only a dotted outline and a shimmer
+			for k in 16:
+				var u := k * TAU / 16.0 + t * 2.0
+				ci.draw_circle(Vector2(cos(u) * 26, sin(u) * 20), 2.5, Color(1, 1, 1, 0.55 * a), true, -1.0, true)
+			ci.draw_arc(Vector2.ZERO, 14, t * 6.0, t * 6.0 + 1.5, 8, Color(0.8, 0.95, 1.0, 0.5 * a), 2.5, true)
+		"pepper":
+			_blob(ci, PackedVector2Array([Vector2(-30, -10), Vector2(-10, 10), Vector2(20, 18), Vector2(34, 8), Vector2(18, 2), Vector2(-4, -12)]), Color("#e0262f"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(-34, -16), Vector2(-24, -24), Vector2(-20, -12)]), Color("#3d9a3a"), a, 2.5)
+		"ghostlet":
+			var g := PackedVector2Array()
+			for k in 13: g.append(Vector2(cos(PI + k * PI / 12.0) * 22, -6 + sin(PI + k * PI / 12.0) * 24))
+			for k in 5: g.append(Vector2(22 - k * 11, 22 + (k % 2) * -8 + sin(t * 10.0 + k) * 3))
+			_blob(ci, g, Color("#f4f8ff"), a, 3)
+			for sd in [-1.0, 1.0]: ci.draw_circle(Vector2(sd * 8, -6), 4, Color(INK, a), true, -1.0, true)
+			ci.draw_circle(Vector2(0, 6), 4, Color(INK, a), true, -1.0, true)
+		"scarab":
+			_blob(ci, _ellipse(Vector2(0, 2), 18, 22), Color("#2a8a7a"), a, 3)
+			ci.draw_line(Vector2(0, -16), Vector2(0, 22), Color(INK, a), 3)
+			_disc(ci, Vector2(0, -22), 8, Color("#1e5a50"), a, 2.5)
+			for sd in [-1.0, 1.0]:
+				for k in 3: ci.draw_line(Vector2(sd * 16, -6 + k * 10), Vector2(sd * 28, -10 + k * 12 + sin(t * 20.0 + k) * 3), Color(INK, a), 3)
+		"tomato":
+			_disc(ci, Vector2.ZERO, 24, Color("#e0262f"), a)
+			ci.draw_circle(Vector2(-8, -8), 6, Color(1, 1, 1, 0.6 * a))
+			_blob(ci, PackedVector2Array([Vector2(-12, -22), Vector2(0, -16), Vector2(12, -22), Vector2(4, -26), Vector2(0, -34), Vector2(-4, -26)]), Color("#3d9a3a"), a, 2.5)
+		"oilcan":
+			_blob(ci, _rect(Rect2(-18, -14, 36, 30)), Color("#c8a040"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(-6, -14), Vector2(6, -14), Vector2(2, -40), Vector2(-2, -40)]), Color("#8a8f99"), a, 2.5)
+			ci.draw_arc(Vector2(18, 0), 10, -1.4, 1.4, 10, Color(INK, a), 4)
+		"crepe":
+			# a flipping pancake (squashed as it turns over)
+			var tf := Transform2D(t * 8.0, Vector2(1.0, 0.45 + 0.4 * absf(sin(t * 7.0))), 0.0, Vector2.ZERO)
+			_blob(ci, tf * _ellipse(Vector2.ZERO, 28, 28), Color("#f2c87a"), a, 3)
+			for q in [Vector2(-10, -6), Vector2(8, 8), Vector2(12, -10)]: ci.draw_circle(tf * q, 4, Color(0.7, 0.45, 0.2, a))
+		"pacifier":
+			_blob(ci, _ellipse(Vector2(0, 0), 22, 12), Color("#8ad0ff"), a, 3)
+			_disc(ci, Vector2(0, -10), 8, Color("#fff0c8"), a, 2.5)
+			ci.draw_arc(Vector2(0, 16), 11, 0, TAU, 20, Color(INK, a), 6, true)
+			ci.draw_arc(Vector2(0, 16), 11, 0, TAU, 20, Color("#ff9ad0", a), 3.5, true)
+		"sock":
+			_blob(ci, PackedVector2Array([Vector2(-10, -30), Vector2(10, -30), Vector2(10, 8), Vector2(30, 14), Vector2(28, 28), Vector2(-4, 26), Vector2(-10, 12)]), Color("#e8e4d8"), a, 3)
+			ci.draw_rect(Rect2(-10, -24, 20, 6), Color("#e0262f", a))
+			for k in 3: ci.draw_arc(Vector2(-14 + k * 14, -40 - k * 4), 6, PI, TAU, 8, Color(0.5, 0.8, 0.3, 0.7 * a), 3)
+		"slipper":
+			_blob(ci, _ellipse(Vector2.ZERO, 34, 15), Color("#e05a8a"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(-6, -14), Vector2(28, -12), Vector2(30, 6), Vector2(-4, 4)]), Color("#ff9ad0"), a, 3)
+			_disc(ci, Vector2(12, -14), 8, Color("#fff4fa"), a, 2.5)
+		"fish":
+			var wag := sin(t * 18.0) * 8.0
+			_blob(ci, _ellipse(Vector2.ZERO, 28, 14), Color("#5aa8d8"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(24, 0), Vector2(42, -14 + wag), Vector2(42, 14 + wag)]), Color("#5aa8d8"), a, 3)
+			ci.draw_circle(Vector2(-16, -3), 3.5, Color(INK, a))
+		"starfish":
+			var st := PackedVector2Array()
+			for k in 10: st.append(Vector2.from_angle(k * PI / 5.0 - PI / 2 + t * 3.0) * (28.0 if k % 2 == 0 else 12.0))
+			_blob(ci, st, Color("#ff8a5a"), a, 3)
+		"snowflake":
+			for k in 6:
+				var d := Vector2.from_angle(k * TAU / 6.0 + t * 2.0)
+				ci.draw_line(Vector2.ZERO, d * 28, Color(INK, a), 8)
+				ci.draw_line(Vector2.ZERO, d * 28, Color(0.9, 0.97, 1.0, a), 4)
+				ci.draw_line(d * 16, d * 16 + d.rotated(0.8) * 10, Color(0.9, 0.97, 1.0, a), 3)
+				ci.draw_line(d * 16, d * 16 + d.rotated(-0.8) * 10, Color(0.9, 0.97, 1.0, a), 3)
+		"asteroid":
+			var ast := PackedVector2Array()
+			for k in 9: ast.append(Vector2.from_angle(k * TAU / 9.0 + t * 2.0) * (22.0 + (k * 7 % 5) * 2.0))
+			_blob(ci, ast, Color("#8a7a6a"), a, 3)
+			for q in [Vector2(-6, -4), Vector2(8, 6)]: ci.draw_circle(q, 5, Color(0.4, 0.34, 0.3, a))
+			for k in 3: ci.draw_line(Vector2(20 + k * 4, -10 + k * 10), Vector2(44 + k * 6, -16 + k * 10), Color(1, 0.7, 0.3, 0.7 * a), 3)
+		"flask":
+			_blob(ci, PackedVector2Array([Vector2(-6, -30), Vector2(6, -30), Vector2(6, -10), Vector2(22, 20), Vector2(-22, 20), Vector2(-6, -10)]), Color("#e8f4ff"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(-14, 4), Vector2(14, 4), Vector2(22, 20), Vector2(-22, 20)]), Color("#39e639"), a, 2)
+			for k in 3: ci.draw_circle(Vector2(-6 + k * 6, -36 - fmod(t * 60.0 + k * 10.0, 30.0)), 4, Color(0.6, 1.0, 0.6, 0.7 * a))
+		"vinyl":
+			_disc(ci, Vector2.ZERO, 28, Color("#1a1a20"), a)
+			ci.draw_arc(Vector2.ZERO, 18, t * 8.0, t * 8.0 + 1.2, 8, Color(1, 1, 1, 0.35 * a), 2)
+			_disc(ci, Vector2.ZERO, 9, Color("#ff3af0"), a, 2)
+		"bee":
+			for sd in [-1.0, 1.0]: _blob(ci, _ellipse(Vector2(sd * 8, -16), 10, 14), Color(0.85, 0.95, 1.0, 0.8), a, 2)
+			_blob(ci, _ellipse(Vector2.ZERO, 22, 15), Color("#ffd23a"), a, 3)
+			for k in 2: ci.draw_rect(Rect2(-6 + k * 12, -14, 6, 28), Color(INK, a))
+			ci.draw_circle(Vector2(-16, -3), 3, Color(INK, a))
+		"honeypot":
+			_blob(ci, PackedVector2Array([Vector2(-22, -14), Vector2(22, -14), Vector2(26, 10), Vector2(18, 26), Vector2(-18, 26), Vector2(-26, 10)]), Color("#e8a83a"), a, 3)
+			_blob(ci, _rect(Rect2(-18, -24, 36, 10)), Color("#c8742a"), a, 3)
+			_blob(ci, PackedVector2Array([Vector2(-14, -14), Vector2(-4, -14), Vector2(-6, 0), Vector2(-12, 2)]), Color("#ffd23a"), a, 2)
+		"redcard":
+			var tf := Transform2D(sin(t * 10.0) * 0.3, Vector2(absf(cos(t * 7.0)) * 0.6 + 0.4, 1.0), 0.0, Vector2.ZERO)
+			_blob(ci, tf * _rect(Rect2(-16, -24, 32, 48)), Color("#e0262f"), a, 3)
 		_:
 			_disc(ci, Vector2.ZERO, 22, Color("#ffffff"), a)
