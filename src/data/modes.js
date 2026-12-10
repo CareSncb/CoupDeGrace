@@ -156,3 +156,88 @@ export function tourMods(tour) {
   if (past > 0) out.push({ oppSpeed: 1 + TOUR.endlessSpeed * past, oppDamage: 1 + TOUR.endlessDamage * past });
   return out;
 }
+
+/**
+ * SURVIE: fights in a row against random boxers from every circuit. Your health carries over from
+ * one fight to the next (you get back `heal` of it after each win); every win makes the next
+ * boxer a bit faster and harder. One defeat ends the run.
+ */
+export const SURVIVAL = { heal: 0.35, coinsPerWin: 10, speedStep: 0.025, damageStep: 0.04 };
+
+/** A new survival run. hp: the share of your health you start the next fight with. */
+export function newSurvival(seed) { return { seed, n: 0, hp: 1, next: '', last: '', over: false }; }
+
+/** Chooses the next boxer (never the same twice in a row). */
+export function survivalNext(s) {
+  const r = new Rng(s.seed * 53 + (s.n + 1) * 7919);
+  const pool = TOUR.tiers.flat().filter((id) => id !== s.last);
+  return { ...s, next: pool[r.int(0, pool.length - 1)] };
+}
+
+/** The mods of fight n + 1: harder and harder. */
+export function survivalMods(s) {
+  return [{ oppSpeed: 1 + SURVIVAL.speedStep * s.n, oppDamage: 1 + SURVIVAL.damageStep * s.n }];
+}
+
+/** The fight is over; hpLeft is the share of health the player kept (0..1). */
+export function survivalResult(s, won, hpLeft) {
+  if (!won) return { ...s, over: true };
+  return { ...s, n: s.n + 1, last: s.next, next: '', hp: Math.min(1, Math.max(0.1, hpLeft) + SURVIVAL.heal) };
+}
+
+/**
+ * MODE MIROIR: every boxer is left-handed. Each move comes from the other hand and must be dodged
+ * the other way; a predicting boxer guesses the other way too.
+ */
+export function mirrorDef(def) {
+  const d = structuredClone(def);
+  const flip = { L: 'R', R: 'L', dodgeL: 'dodgeR', dodgeR: 'dodgeL' };
+  for (const mv of Object.values(d.moves)) {
+    if (mv.hand) mv.hand = flip[mv.hand] ?? mv.hand;
+    if (mv.avoid) mv.avoid = mv.avoid.map((a) => flip[a] ?? a);
+  }
+  for (const ph of d.phases) for (const p of ph.patterns) for (const st of p.steps) {
+    if (st.predict) st.predict = { L: st.predict.R, R: st.predict.L };
+    if (st.say && typeof st.say === 'object') st.say = { L: st.say.R, R: st.say.L };
+  }
+  d.mirrored = true;
+  return d;
+}
+
+/**
+ * LE PUNCHING-BALL (mini-game): pads light up on the left or the right, high or low; punch them
+ * with the right fist before they go out. Don't punch the tomatoes! Each hit in a row makes the
+ * next pads come faster.
+ */
+export const MINIGAME = {
+  seconds: 30, life: [1.4, 0.55], speedUp: 0.03, tomato: 0.18, tomatoPenalty: 2, coinDiv: 3, coinMax: 40,
+  /** Points for a hit with a combo of n hits in a row. */
+  points: [1, 1, 2, 2, 3],
+};
+
+/** The life (seconds) of the next pad, for a combo of n. */
+export function padLife(n) { return Math.max(MINIGAME.life[1], MINIGAME.life[0] - MINIGAME.speedUp * n); }
+
+/** The points for one more hit when the combo was n. */
+export function padPoints(n) { return MINIGAME.points[Math.min(MINIGAME.points.length - 1, Math.floor(n / 5))]; }
+
+/** Coins for a score. */
+export function miniCoins(score) { return Math.min(MINIGAME.coinMax, Math.floor(score / MINIGAME.coinDiv)); }
+
+/** The crowd throws bouquets on a knockdown you score, tomatoes when you hit the floor. */
+export const CROWD = { bouquets: 9, tomatoes: 7 };
+
+/** Fake ads shown between rounds (all invented products). */
+export const ADS = [
+  { brand: 'GLOUP-GLOUP', line: 'La boisson qui fait des bulles… dans le nez !', small: 'Ne pas boire en faisant le poirier.', color: '#39e6ff', art: 'bottle' },
+  { brand: 'CHAUSSETTES TURBO', line: 'Esquive 3 fois plus vite. Sent 10 fois plus fort.', small: 'Lavables une fois par an.', color: '#ff6a3a', art: 'sock' },
+  { brand: 'MOUSTACHE-MATIC', line: 'Une moustache de champion en 5 secondes !', small: 'Existe aussi en violet.', color: '#c89aff', art: 'moustache' },
+  { brand: 'CÉRÉALES KO', line: 'Le petit-déjeuner qui te met au tapis… de la cuisine.', small: 'Avec un jouet poulet dans chaque boîte.', color: '#ffd23a', art: 'cereal' },
+  { brand: 'ASSURANCE NEZ-CASSÉ', line: 'Ton nez est assuré. Tes oreilles, on verra.', small: 'Conditions : aucune. Remboursement : jamais.', color: '#7dffb0', art: 'nose' },
+  { brand: 'GANTS FROMAGE', line: 'Ils sentent fort. Ils frappent fort.', small: 'Ne pas donner aux souris.', color: '#ffe14a', art: 'cheese' },
+  { brand: 'LA PIZZA DU COIN', line: 'Livrée entre deux rounds, chaude ou presque !', small: 'Le livreur ne monte pas sur le ring.', color: '#ff5a4a', art: 'pizza' },
+  { brand: 'DENTIFRICE SOURIRE D’OR', line: 'Pour gagner, montre tes dents !', small: 'Goût piment-banane.', color: '#f4f4f8', art: 'tooth' },
+];
+
+/** The ad shown after round r of a fight with this seed. */
+export function adFor(seed, round) { return ADS[(seed * 3 + round * 5) % ADS.length]; }

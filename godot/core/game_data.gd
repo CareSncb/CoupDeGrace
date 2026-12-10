@@ -17,6 +17,8 @@ static var rules: Array = []
 static var extra_mods: Array = []
 static var fight_seed := -1
 static var mode_result := ""
+static var start_hp := -1.0    # SURVIE: the share of health the player starts the fight with (-1: full)
+static var end_hp := 1.0       # SURVIE: the share of health the player ended the fight with
 ## Last input was a finger (no keyboard or pad hints then). Phones and tablets always count as touch.
 static var touched := false
 
@@ -52,7 +54,7 @@ static func erase_slot(i: int) -> void:
 static func load_save(i := 0) -> Dictionary:
 	var path := slot_path(i if i > 0 else slot)
 	slot_used(1)
-	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun", "coins": 0, "owned": [], "champ": {}, "tour": {}, "tourBest": 0, "dailyDone": "", "dailyStreak": 0}
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun", "coins": 0, "owned": [], "champ": {}, "tour": {}, "tourBest": 0, "dailyDone": "", "dailyStreak": 0, "survie": {}, "survieBest": 0, "miniBest": 0, "gold": {}, "difficulty": "normal", "mirror": false}
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
@@ -201,6 +203,13 @@ static func tuning() -> Dictionary: return load_json("res://data/tuning.json")
 static func difficulty(id: String) -> Dictionary: return load_json("res://data/difficulty.json").levels[id]
 static func difficulty_order() -> Array: return load_json("res://data/difficulty.json").order
 static func circuits() -> Array: return load_json("res://data/circuits.json")
+## Every boxer id, circuit after circuit (the album order).
+static func all_opponents() -> Array:
+	var out: Array = []
+	for c in circuits(): out.append_array(c.opponents)
+	return out
+
+
 static func opponent(id: String) -> Dictionary: return load_json("res://data/opponents/%s.json" % id)
 
 

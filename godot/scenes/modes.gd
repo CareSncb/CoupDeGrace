@@ -54,6 +54,8 @@ func _daily_done(won: bool) -> void:
 	var c := int(Modes.data().daily.coins) + 10 * mini(int(save.dailyStreak) - 1, 10)
 	save.coins = int(save.coins) + c
 	GameData.write_save(save)
+	Trophies.check_story()  # records (streak, coins)
+	save = GameData.load_save()
 	Sound.play("unlock", -4.0, 1.0, 0.0)
 	Sound.play("coin", -2.0, 1.0, 0.0)
 	_say("DÉFI RÉUSSI ! +%d pièces — série : %d jour%s" % [c, int(save.dailyStreak), "s" if int(save.dailyStreak) > 1 else ""])
@@ -66,7 +68,14 @@ func _say(s: String) -> void:
 
 # ---------------------------------------------------------------- layout
 
-func _hub_card(i: int) -> Rect2: return Rect2(130 + i * 570, 230, 520, 620)
+func _hub_card(i: int) -> Rect2: return Rect2(130 + (i % 3) * 570, 180 + (i / 3) * 350, 520, 330)
+
+
+## The two fight settings under the cards (difficulty, mirror): indices 6 and 7.
+func _opt_rect(i: int) -> Rect2: return Rect2(300 + i * 680, 900, 640, 84)
+
+
+const HUB_N := 8
 
 
 func _rule_card(i: int) -> Rect2: return Rect2(150 + (i % 4) * 410, 200 + (i / 4) * 215, 390, 200)
@@ -94,6 +103,18 @@ func _choose(i: int) -> void:
 			2:
 				view = "fous"
 				sel = 0
+			3: get_tree().change_scene_to_file("res://scenes/survie.tscn")
+			4: get_tree().change_scene_to_file("res://scenes/minigame.tscn")
+			5: get_tree().change_scene_to_file("res://scenes/album.tscn")
+			6:
+				var order := GameData.difficulty_order()
+				save.difficulty = order[(order.find(String(save.get("difficulty", "normal"))) + 1) % order.size()]
+				GameData.write_save(save)
+				_say("Difficulté : %s" % String(GameData.difficulty(String(save.difficulty)).label))
+			7:
+				save.mirror = not save.get("mirror", false)
+				GameData.write_save(save)
+				_say("MODE MIROIR : tous les boxeurs sont gauchers !" if save.mirror else "Mode miroir désactivé")
 	else:
 		if i == _rules().size():
 			if picked.is_empty():
@@ -140,14 +161,20 @@ func _unhandled_input(e: InputEvent) -> void:
 		var p: Vector2 = e.position
 		if Rect2(40, 30, 260, 80).has_point(p): _back(); return
 		if view == "hub":
-			for i in 3:
+			for i in 6:
 				if _hub_card(i).has_point(p): sel = i; _choose(i); return
+			for i in 2:
+				if _opt_rect(i).has_point(p): sel = 6 + i; _choose(6 + i); return
 		else:
 			if _go_rect().has_point(p): _choose(_rules().size()); return
 			for i in _rules().size():
 				if _rule_card(i).has_point(p): sel = i; _choose(i); return
 	if mv != Vector2i.ZERO:
-		if view == "hub": sel = clampi(sel + mv.x, 0, 2)
+		if view == "hub":
+			if sel >= 6: sel = (sel + mv.x) if mv.x != 0 and clampi(sel + mv.x, 6, 7) == sel + mv.x else (3 + (sel - 6) * 2 if mv.y < 0 else sel)
+			elif mv.y > 0: sel = sel + 3 if sel < 3 else (6 if sel % 3 < 2 else 7)
+			elif mv.y < 0: sel = maxi(sel - 3, sel % 3)
+			else: sel = clampi(sel + mv.x, (sel / 3) * 3, (sel / 3) * 3 + 2)
 		else:
 			var n := _rules().size()
 			if sel == n: sel = n - 2 if mv.y < 0 else n
@@ -212,42 +239,93 @@ func _draw() -> void:
 
 
 func _draw_hub() -> void:
-	_text("MODES DE JEU", Vector2(960, 130), 80, GOLD, 12)
+	_text("MODES DE JEU", Vector2(960, 120), 72, GOLD, 12)
 	var tour: Dictionary = save.get("tour", {})
 	var live: bool = not tour.is_empty() and not tour.get("over", false)
-	var titles := ["LA TOURNÉE", "DÉFI DU JOUR", "COMBATS FOUS"]
-	var cols := [Color("#ff6a3a"), Color("#39e6ff"), PINK]
-	for i in 3:
+	var titles := ["LA TOURNÉE", "DÉFI DU JOUR", "COMBATS FOUS", "SURVIE", "PUNCHING-BALL", "ALBUM DE CARTES"]
+	var cols := [Color("#ff6a3a"), Color("#39e6ff"), PINK, Color("#ff3b4f"), Color("#7dffb0"), GOLD]
+	for i in 6:
 		var r := _hub_card(i)
 		var on := i == sel
 		var k := 1.0 + (0.03 * sin(time * 5.0) if on else 0.0)
 		_panel(Rect2(r.get_center() - r.size * k / 2, r.size * k), on)
 		var c := r.position + Vector2(r.size.x / 2, 0)
-		_text(titles[i], c + Vector2(0, 80), 54, cols[i], 9, HORIZONTAL_ALIGNMENT_CENTER, true, r.size.x)
+		_text(titles[i], c + Vector2(0, 62), 44, cols[i], 8, HORIZONTAL_ALIGNMENT_CENTER, true, r.size.x)
+		var line := func(txt: String, y: float, col: Color = Color.WHITE, b: bool = false) -> void:
+			_text(txt, Vector2(c.x + 70, r.position.y + y), 24 if not b else 26, col, 5 if b else 0, HORIZONTAL_ALIGNMENT_CENTER, b, 340)
 		match i:
 			0:
-				for h in 3: _heart(c + Vector2(-80 + h * 80, 200), 34)
-				_text("Des combats au hasard,", c + Vector2(0, 300), 28, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, false, 500)
-				_text("une carte bonus après", c + Vector2(0, 336), 28, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, false, 500)
-				_text("chaque victoire.", c + Vector2(0, 372), 28, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, false, 500)
-				_text("Jusqu’où iras-tu ?", c + Vector2(0, 426), 30, GOLD, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
-				if live: _text("En cours : combat %d — %d vie%s" % [int(tour.n) + 1, int(tour.lives), "s" if int(tour.lives) > 1 else ""], c + Vector2(0, 500), 28, Color("#7dffb0"), 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
-				_text("Record : %d victoire%s" % [int(save.tourBest), "s" if int(save.tourBest) > 1 else ""], c + Vector2(0, 560), 30, GOLD, 6, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
+				for h in 3: _heart(r.position + Vector2(70 + h * 0, 150 + h * 56), 24)
+				line.call("Combats au hasard,", 140)
+				line.call("une carte bonus", 172)
+				line.call("après chaque victoire.", 204)
+				if live: line.call("En cours : combat %d" % (int(tour.n) + 1), 250, Color("#7dffb0"), true)
+				line.call("Record : %d" % int(save.tourBest), 296, GOLD, true)
 			1:
-				opp_head(self, String(daily.opp), c + Vector2(0, 220), 1.15, time)
+				opp_head(self, String(daily.opp), r.position + Vector2(100, 200), 0.8, time)
 				var d := GameData.opponent(String(daily.opp))
-				_text(String(d.name), c + Vector2(0, 340), 32, Color.WHITE, 6, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
+				line.call(String(d.name), 140, Color.WHITE, true)
 				for j in (daily.rules as Array).size():
-					_text("★ " + String(Modes.rule(String(daily.rules[j])).name), c + Vector2(0, 392 + j * 38), 28, PINK, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
+					line.call("★ " + String(Modes.rule(String(daily.rules[j])).name), 180 + j * 32, PINK)
 				var done := String(save.dailyDone) == String(daily.day)
-				_text("RÉUSSI AUJOURD’HUI ✓" if done else "+%d pièces si tu gagnes" % int(Modes.data().daily.coins), c + Vector2(0, 510), 28, Color("#7dffb0") if done else GOLD, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
-				_text("Série : %d jour%s" % [int(save.dailyStreak), "s" if int(save.dailyStreak) > 1 else ""], c + Vector2(0, 560), 28, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
+				line.call("RÉUSSI ✓" if done else "+%d pièces" % int(Modes.data().daily.coins), 260, Color("#7dffb0") if done else GOLD, true)
+				line.call("Série : %d jour%s" % [int(save.dailyStreak), "s" if int(save.dailyStreak) > 1 else ""], 298)
 			2:
-				for j in 3: _rule_icon(String(["savon", "lune", "poulet"][j]), c + Vector2(-140 + j * 140, 210), 0.9)
-				_text("Ring savonneux, arbitre poulet,", c + Vector2(0, 330), 28, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, false, 500)
-				_text("gants géants, sur la Lune…", c + Vector2(0, 366), 28, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, false, 500)
-				_text("Choisis tes règles,", c + Vector2(0, 430), 30, PINK, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
-				_text("puis ton adversaire !", c + Vector2(0, 470), 30, PINK, 5, HORIZONTAL_ALIGNMENT_CENTER, true, 500)
+				for j in 3: _rule_icon(String(["savon", "lune", "poulet"][j]), r.position + Vector2(100, 130 + j * 70), 0.55)
+				line.call("Ring savonneux,", 150)
+				line.call("arbitre poulet, Lune…", 182)
+				line.call("Choisis tes règles,", 240, PINK, true)
+				line.call("puis ton adversaire !", 276, PINK, true)
+			3:
+				_skull(r.position + Vector2(100, 210))
+				line.call("Combats à la suite,", 150)
+				line.call("ta vie ne remonte pas.", 182)
+				line.call("Une défaite : fini !", 214)
+				line.call("Record : %d" % int(save.survieBest), 286, GOLD, true)
+			4:
+				_pad_icon(r.position + Vector2(100, 210))
+				line.call("Tape les coussins", 150)
+				line.call("du bon poing, vite !", 182)
+				line.call("Pas les tomates !", 214)
+				line.call("Record : %d" % int(save.miniBest), 286, GOLD, true)
+			5:
+				_card_icon(r.position + Vector2(100, 210))
+				var n := (save.beaten as Dictionary).size()
+				line.call("Une carte par boxeur", 150)
+				line.call("battu. Cartes en or", 182)
+				line.call("pour les exploits !", 214)
+				line.call("%d / %d" % [n, GameData.all_opponents().size()], 286, GOLD, true)
+	var dl := String(GameData.difficulty(String(save.get("difficulty", "normal"))).label).to_upper()
+	var opts := ["DIFFICULTÉ : %s" % dl, "MODE MIROIR : %s" % ("OUI" if save.get("mirror", false) else "NON")]
+	for i in 2:
+		var o := _opt_rect(i)
+		_panel(o, sel == 6 + i, Color(0.22, 0.12, 0.3, 0.95) if i == 0 or not save.get("mirror", false) else Color(0.1, 0.3, 0.42, 0.95))
+		_text(opts[i], o.position + Vector2(o.size.x / 2, 56), 34, Color.WHITE, 6, HORIZONTAL_ALIGNMENT_CENTER, true, o.size.x)
+	_text("Ces réglages comptent pour tous les combats.", Vector2(960, 1030), 22, Color(1, 1, 1, 0.55), 0, HORIZONTAL_ALIGNMENT_CENTER, false)
+
+
+func _skull(c: Vector2) -> void:
+	Vec.cel(self, Vec.ellipse(c + Vector2(0, -10), Vector2(52, 48)), Vec.pal(Color("#f4f1e8")), 5, 0.7)
+	Vec.cel(self, Vec.path(c + Vector2(-30, 24)).line(c + Vector2(30, 24)).line(c + Vector2(26, 52)).line(c + Vector2(-26, 52)).done(), Vec.pal(Color("#f4f1e8")), 5, 0.5)
+	for sd in [-1.0, 1.0]: draw_circle(c + Vector2(sd * 20, -10), 13, INK, true, -1.0, true)
+	BoxerView.glove_icon(self, c + Vector2(48, 30), 26, {"color": "#ff3b4f", "trim": "#f4f1e8"})
+
+
+func _pad_icon(c: Vector2) -> void:
+	for k in 3: draw_arc(c, 30 + k * 18, 0, TAU, 32, [Color("#ff3b4f"), Color.WHITE, Color("#ff3b4f")][k], 14, true)
+	draw_circle(c, 18, Color("#ffd23a"), true, -1.0, true)
+	BoxerView.glove_icon(self, c + Vector2(40, 46), 30, {"color": "#2fd6a0", "trim": "#f4f1e8"})
+
+
+func _card_icon(c: Vector2) -> void:
+	for k in 3:
+		var o := c + Vector2(-26 + k * 22, 0)
+		draw_set_transform(o, (k - 1) * 0.18, Vector2.ONE)
+		var p := PackedVector2Array([Vector2(-40, -60), Vector2(40, -60), Vector2(40, 60), Vector2(-40, 60)])
+		draw_colored_polygon(p, [Color("#3a6ac8"), Color("#9a6cff"), GOLD][k])
+		Vec.outline(self, p, INK, 4)
+		draw_circle(Vector2(0, -10), 18, Color(1, 1, 1, 0.5), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_fous() -> void:

@@ -276,5 +276,92 @@
   "coins": 100,
   "rules": 2
  },
- "slowmo": 0.7
+ "slowmo": 0.7,
+ "survival": {
+  "heal": 0.35,
+  "coinsPerWin": 10,
+  "speedStep": 0.025,
+  "damageStep": 0.04
+ },
+ "minigame": {
+  "seconds": 30,
+  "life": [
+   1.4,
+   0.55
+  ],
+  "speedUp": 0.03,
+  "tomato": 0.18,
+  "tomatoPenalty": 2,
+  "coinDiv": 3,
+  "coinMax": 40,
+  "points": [
+   1,
+   1,
+   2,
+   2,
+   3
+  ]
+ },
+ "crowd": {
+  "bouquets": 9,
+  "tomatoes": 7
+ },
+ "ads": [
+  {
+   "brand": "GLOUP-GLOUP",
+   "line": "La boisson qui fait des bulles… dans le nez !",
+   "small": "Ne pas boire en faisant le poirier.",
+   "color": "#39e6ff",
+   "art": "bottle"
+  },
+  {
+   "brand": "CHAUSSETTES TURBO",
+   "line": "Esquive 3 fois plus vite. Sent 10 fois plus fort.",
+   "small": "Lavables une fois par an.",
+   "color": "#ff6a3a",
+   "art": "sock"
+  },
+  {
+   "brand": "MOUSTACHE-MATIC",
+   "line": "Une moustache de champion en 5 secondes !",
+   "small": "Existe aussi en violet.",
+   "color": "#c89aff",
+   "art": "moustache"
+  },
+  {
+   "brand": "CÉRÉALES KO",
+   "line": "Le petit-déjeuner qui te met au tapis… de la cuisine.",
+   "small": "Avec un jouet poulet dans chaque boîte.",
+   "color": "#ffd23a",
+   "art": "cereal"
+  },
+  {
+   "brand": "ASSURANCE NEZ-CASSÉ",
+   "line": "Ton nez est assuré. Tes oreilles, on verra.",
+   "small": "Conditions : aucune. Remboursement : jamais.",
+   "color": "#7dffb0",
+   "art": "nose"
+  },
+  {
+   "brand": "GANTS FROMAGE",
+   "line": "Ils sentent fort. Ils frappent fort.",
+   "small": "Ne pas donner aux souris.",
+   "color": "#ffe14a",
+   "art": "cheese"
+  },
+  {
+   "brand": "LA PIZZA DU COIN",
+   "line": "Livrée entre deux rounds, chaude ou presque !",
+   "small": "Le livreur ne monte pas sur le ring.",
+   "color": "#ff5a4a",
+   "art": "pizza"
+  },
+  {
+   "brand": "DENTIFRICE SOURIRE D’OR",
+   "line": "Pour gagner, montre tes dents !",
+   "small": "Goût piment-banane.",
+   "color": "#f4f4f8",
+   "art": "tooth"
+  }
+ ]
 }

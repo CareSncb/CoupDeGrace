@@ -16,6 +16,9 @@
  * litUp (the arrow caught fire), recovered (health won back on the floor), knockedDown (player),
  * seconds, round, gags, spins (Coup de grâce knockdowns that sent him spinning), oneCountKO.
  *  - gear {what, min}      unlocked gloves or items (data/gear.js) reach min
+ *  - record {key, min}     a value of the save reaches min (a list or a table: its size)
+ *    (tourBest, survieBest, miniBest, dailyStreak, coins, beaten = album cards, gold = gold cards)
+ * Fight stats also: hard (fought in Difficile), mirror (fought in the mirror).
  */
 export const TROPHIES = [
   { id: 'premier_pas', icon: 'glove', name: 'Premier pas', desc: 'Gagne ton premier combat.', kind: 'wins', n: 1 },
@@ -85,4 +88,17 @@ export const TROPHIES = [
   { id: 'the', icon: 'legend', name: 'Thé renversé', desc: 'Bats la Grand-Mère.', kind: 'beat', opp: 'tess' },
   { id: 'lumiere', icon: 'legend', name: 'Lumière !', desc: 'Bats Néon Rouge.', kind: 'beat', opp: 'kiro' },
   { id: 'lion', icon: 'crown', name: 'Cœur de lion', desc: 'Bats le Vieux Lion.', kind: 'beat', opp: 'sam' },
+  { id: 'survivant', icon: 'heart', name: 'Survivant', desc: 'Gagne 3 combats de suite en Survie.', kind: 'record', key: 'survieBest', min: 3 },
+  { id: 'increvable', icon: 'heart', name: 'Increvable', desc: 'Gagne 10 combats de suite en Survie.', kind: 'record', key: 'survieBest', min: 10 },
+  { id: 'globe_trotter', icon: 'star', name: 'Globe-trotter', desc: 'Gagne 10 combats dans une même Tournée.', kind: 'record', key: 'tourBest', min: 10 },
+  { id: 'fidele', icon: 'target', name: 'Fidèle au poste', desc: 'Réussis le Défi du jour 7 jours de suite.', kind: 'record', key: 'dailyStreak', min: 7 },
+  { id: 'poings_rapides', icon: 'glove', name: 'Poings rapides', desc: 'Marque 20 points au Punching-ball.', kind: 'record', key: 'miniBest', min: 20 },
+  { id: 'poings_foudre', icon: 'bolt', name: 'Poings de foudre', desc: 'Marque 50 points au Punching-ball.', kind: 'record', key: 'miniBest', min: 50 },
+  { id: 'collectionneur', icon: 'star', name: 'Collectionneur', desc: 'Gagne 10 cartes dans l’album.', kind: 'record', key: 'beaten', min: 10 },
+  { id: 'grand_album', icon: 'crown', name: 'Album presque plein', desc: 'Gagne 40 cartes dans l’album.', kind: 'record', key: 'beaten', min: 40 },
+  { id: 'or_massif', icon: 'belt', name: 'Or massif', desc: 'Gagne 5 cartes en or.', kind: 'record', key: 'gold', min: 5 },
+  { id: 'tresor', icon: 'legend', name: 'Le trésor', desc: 'Gagne 20 cartes en or.', kind: 'record', key: 'gold', min: 20 },
+  { id: 'sans_pitie', icon: 'fire', name: 'Sans pitié', desc: 'Gagne un combat en Difficile.', kind: 'fight', stat: 'hard', min: 1, win: true },
+  { id: 'gaucher', icon: 'shield', name: 'De l’autre côté', desc: 'Gagne un combat en mode Miroir.', kind: 'fight', stat: 'mirror', min: 1, win: true },
+  { id: 'tirelire', icon: 'heart', name: 'Tirelire pleine', desc: 'Aie 1000 pièces en même temps.', kind: 'record', key: 'coins', min: 1000 },
 ];

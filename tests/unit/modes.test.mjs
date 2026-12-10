@@ -51,3 +51,41 @@ test('modes: a heart gives a life, a bet forces a rule', () => {
   assert.equal(t.coins, 80);
   assert.equal(t.rules.length, 1);
 });
+
+import { newSurvival, survivalNext, survivalResult, survivalMods, SURVIVAL, mirrorDef, padLife, padPoints, miniCoins, MINIGAME, ADS, adFor } from '../../src/data/modes.js';
+
+test('modes: survival carries the health over, heals a bit, climbs and ends on a defeat', () => {
+  let s = survivalNext(newSurvival(3));
+  assert.ok(findOpponent(s.next));
+  s = survivalResult(s, true, 0.4);
+  assert.equal(s.n, 1);
+  assert.equal(s.hp, 0.4 + SURVIVAL.heal);
+  assert.equal(survivalResult(s, true, 1).hp, 1, 'never above full health');
+  const next = survivalNext(s);
+  assert.notEqual(next.next, s.last, 'never the same boxer twice in a row');
+  assert.ok(survivalMods(next)[0].oppSpeed > 1);
+  assert.equal(survivalResult(next, false, 0).over, true);
+});
+
+test('modes: the mirror swaps hands, dodges and predictions, and leaves the original alone', () => {
+  const ada = findOpponent('ada');
+  const before = JSON.stringify(ada);
+  const m = mirrorDef(ada);
+  assert.equal(JSON.stringify(ada), before);
+  for (const [id, mv] of Object.entries(ada.moves)) {
+    if (mv.hand) assert.notEqual(m.moves[id].hand, mv.hand, id);
+    assert.equal(m.moves[id].avoid.includes('dodgeL'), mv.avoid.includes('dodgeR'), id);
+  }
+  const step = (d) => d.phases.flatMap((p) => p.patterns.flatMap((x) => x.steps)).find((s) => s.predict);
+  assert.equal(step(m).predict.L, step(ada).predict.R);
+  assert.deepEqual(mirrorDef(m).moves, ada.moves, 'mirroring twice gives the boxer back');
+});
+
+test('modes: the punching-ball speeds up with the combo, pays capped coins; ads cycle', () => {
+  assert.ok(padLife(20) < padLife(0));
+  assert.equal(padLife(1000), MINIGAME.life[1]);
+  assert.ok(padPoints(30) > padPoints(0));
+  assert.equal(miniCoins(10000), MINIGAME.coinMax);
+  assert.equal(new Set(ADS.map((a) => a.brand)).size, ADS.length);
+  assert.notDeepEqual(adFor(1, 1), adFor(1, 2));
+});

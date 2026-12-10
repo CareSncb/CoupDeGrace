@@ -81,6 +81,9 @@ func _after_fight(won: bool) -> void:
 		_flash("Tu perds une vie ! Encore %d." % int(tour.lives))
 		Sound.play("crowd_ooh", -6.0)
 	_store()
+	if screen == "end":  # records reached: the trophies that read the save
+		Trophies.check_story()
+		save = GameData.load_save()
 
 
 func _flash(s: String) -> void:

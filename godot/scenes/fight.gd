@@ -64,6 +64,8 @@ var last_throw_call := -1000  # a volley is announced once
 var special_hits := {}     # special move id -> times it hit the player (two: Rocco gives a tip)
 var spin_pos := Vector2.ZERO  # where the spinning opponent is (Coup de grâce knockdown), or zero
 var spin_landed := false
+var ads: Ads               # fake ads between rounds
+var crowd_throw: CrowdThrow  # bouquets and tomatoes
 
 
 func _ready() -> void:
@@ -75,6 +77,8 @@ func _ready() -> void:
 		opp_id = GameData.next_opp
 	if cap.has("seed"): seed(int(cap.seed))
 	var def := GameData.opponent(opp_id)
+	var save0 := GameData.load_save()
+	if save0.get("mirror", false) or cap.has("mirror"): def = Modes.mirror_def(def)  # MODE MIROIR: he is left-handed
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(opp_id).get("jaw", "square")
 	look["nose"] = Styles.of(opp_id).get("nose", "")
@@ -84,7 +88,7 @@ func _ready() -> void:
 	var glove := GameData.gear_pick("gloves", String(save.gloves), save)
 	if cap.has("gloves"): glove = _gear_by_id("gloves", String(cap.gloves))
 	if cap.has("item"): item = _gear_by_id("items", String(cap.item))
-	var td: Array = GameData.apply_item(GameData.tuning(), GameData.difficulty("normal"), item)
+	var td: Array = GameData.apply_item(GameData.tuning(), GameData.difficulty(String(cap.get("difficulty", save.get("difficulty", "normal")))), item)
 	# crazy rules and tour cards change copies of the tuning too (captures: --rules=savon,poulet)
 	if cap.has("rules"): GameData.rules = String(cap.rules).split(",")
 	for r in GameData.rules:
@@ -160,6 +164,9 @@ func _ready() -> void:
 	if not rule_names.is_empty() and not demo:
 		manga.word("RÈGLE FOLLE : " + " + ".join(PackedStringArray(rule_names)).to_upper(), Vector2(960, 330), 54, Color("#ff9af0"), -0.04, 2.6)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
+	if GameData.start_hp >= 0.0: m.player.health = float(m.t.player.health) * GameData.start_hp  # SURVIE: health carried over
+	if def.get("mirrored", false) and not demo:
+		manga.word("MODE MIROIR : IL EST GAUCHER !", Vector2(960, 400 if rule_names.is_empty() else 420), 50, Color("#9fe8ff"), 0.04, 2.6)
 	if cap.has("meter"): m.player.meter = float(cap.meter)  # captures: start with the arrow filled
 	if cap.has("oppHp"): m.opp.health = float(cap.oppHp)  # captures: one blow from the floor
 	if cap.has("gag"):
@@ -169,6 +176,13 @@ func _ready() -> void:
 	layer.add_child(touch)
 	if "--touch" in OS.get_cmdline_user_args(): touch.active = true  # to check the layout in captures
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--stick="): touch.demo_stick(a.substr(8))
+	crowd_throw = CrowdThrow.new()
+	layer.add_child(crowd_throw)
+	ads = Ads.new()
+	layer.add_child(ads)
+	if cap.has("ad"): ads.show_ad(Modes.data().ads[int(cap.ad)], 30.0)  # captures: --ad=2
+	if cap.get("crowd", "") == "bouquets": crowd_throw.bouquets(int(Modes.data().crowd.bouquets))
+	if cap.get("crowd", "") == "tomatoes": crowd_throw.tomatoes(int(Modes.data().crowd.tomatoes))
 	cutin = SuperCutin.new()
 	layer.add_child(cutin)
 	pause_menu = PauseMenu.new()
@@ -222,10 +236,11 @@ func _input(e: InputEvent) -> void:
 			GameData.story_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
 			GameData.story_fight = false
 			get_tree().change_scene_to_file("res://scenes/story.tscn")
-		elif GameData.mode in ["tour", "daily"]:
-			# the tour and the daily challenge read the result (Escape mid-fight counts as a loss)
+		elif GameData.mode in ["tour", "daily", "survie"]:
+			# the tour, the daily challenge and the survival read the result (Escape mid-fight counts as a loss)
 			GameData.mode_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
-			get_tree().change_scene_to_file("res://scenes/tour.tscn" if GameData.mode == "tour" else "res://scenes/modes.tscn")
+			GameData.end_hp = clampf(m.player.health / float(m.t.player.health), 0.0, 1.0)
+			get_tree().change_scene_to_file({"tour": "res://scenes/tour.tscn", "daily": "res://scenes/modes.tscn", "survie": "res://scenes/survie.tscn"}[GameData.mode])
 		else:
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		return
@@ -303,6 +318,8 @@ func _track(e: Dictionary) -> void:
 			fstats.maxCombo = int(m.stats.maxCombo)
 			fstats.seconds = float(e.seconds)
 			fstats.round = int(e.round)
+			fstats.hard = 1 if String(GameData.load_save().get("difficulty", "normal")) == "difficile" else 0
+			fstats.mirror = 1 if m.opp.def.get("mirrored", false) else 0
 			if not demo and cap.is_empty():
 				for t in Trophies.record_fight(opp_id, e.winner == "player", String(e.method), fstats): hud.trophy(t)
 				coins_won = Trophies.last_coins
@@ -709,11 +726,16 @@ func _events(evs: Array) -> void:
 				manga.impact(kd_at, 0.12)
 				manga.focus(kd_at, 1.0)
 				referee.enter()
+				var C: Dictionary = Modes.data().crowd
+				if e.who == "opp": crowd_throw.bouquets(int(C.bouquets))
+				else: crowd_throw.tomatoes(int(C.tomatoes))
 				memo["spin"] = int(m.t.match.spinFrames) if e.get("spin", false) else 0
 				spin_landed = false
 				if e.get("spin", false):
 					manga.word("QUELLE TOUPIE !", Vector2(960, 640), 96, Color("#9fe8ff"), -0.1, 1.6)
 					Sound.play("dizzy", -2.0)
+			"roundEnd":
+				ads.show_ad(Modes.ad_for(absi(opp_id.hash()) % 97 + maxi(GameData.fight_seed, 0), int(e.round)), float(m.t.match.breakFrames) / 60.0 - 0.3)
 			"bell":
 				ring.hype = 0.6
 				hud.popup("BOXE !" if e.start else "GONG !", Color.WHITE, Vector2(960, 420), true)

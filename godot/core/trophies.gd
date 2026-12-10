@@ -7,7 +7,7 @@ extends RefCounted
 ## Stats of one fight, filled by fight.gd from the events (see src/data/trophies.js for the list).
 static func new_fight_stats() -> Dictionary:
 	return {"hitsTaken": 0, "counters": 0, "perfectDodges": 0, "maxCombo": 0, "weakSpots": 0, "supers": 0, "superKO": 0,
-		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0, "oppDowns": 0}
+		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0, "oppDowns": 0, "hard": 0, "mirror": 0}
 
 
 static func all() -> Array:
@@ -27,6 +27,10 @@ static func record_fight(opp: String, won: bool, method: String, fs: Dictionary)
 	if won:
 		save.wins = int(save.wins) + 1
 		save.beaten[opp] = int(save.beaten.get(opp, 0)) + 1
+		# the album: a gold card for a win in Difficile, in the mirror, or taking 3 hits at most
+		if int(fs.get("hard", 0)) > 0 or int(fs.get("mirror", 0)) > 0 or int(fs.hitsTaken) <= 3:
+			if not save.has("gold"): save["gold"] = {}
+			save.gold[opp] = true
 	for k in fs:
 		if fs[k] is int or fs[k] is float:
 			save.totals[k] = float(save.totals.get(k, 0)) + float(fs[k])
@@ -77,6 +81,9 @@ static func _met(t: Dictionary, save: Dictionary, fs: Dictionary, won: bool, met
 		"fight":
 			if fs.is_empty() or (t.get("win", false) and not won): return false
 			return float(fs.get(t.stat, 0)) >= float(t.min)
+		"record":
+			var v = save.get(String(t.key), 0)
+			return (float(v.size()) if (v is Dictionary or v is Array) else float(v)) >= float(t.min)
 		"fightMax":
 			if fs.is_empty() or not won: return false
 			if t.has("method") and not method.begins_with(String(t.method)): return false

@@ -10,6 +10,7 @@ const GAP := Vector2(16, 14)
 var list: Array = []
 var have: Array = []
 var sel := 0
+var scroll := 0.0     # the medals scroll under the title (there are more than fit)
 var time := 0.0
 var _font: Font
 var _bold: FontVariation
@@ -28,7 +29,17 @@ func _ready() -> void:
 
 func _tile(i: int) -> Rect2:
 	var w := COLS * TILE.x + (COLS - 1) * GAP.x
-	return Rect2(Vector2((1920.0 - w) / 2.0 + (i % COLS) * (TILE.x + GAP.x), 150 + (i / COLS) * (TILE.y + GAP.y)), TILE)
+	return Rect2(Vector2((1920.0 - w) / 2.0 + (i % COLS) * (TILE.x + GAP.x), 150 + (i / COLS) * (TILE.y + GAP.y) - scroll), TILE)
+
+
+func _max_scroll() -> float:
+	return maxf(0.0, ceil(list.size() / float(COLS)) * (TILE.y + GAP.y) - (1000.0 - 150.0))
+
+
+func _follow() -> void:
+	var top := (sel / COLS) * (TILE.y + GAP.y)
+	if top - scroll < 0.0: scroll = top
+	if top + TILE.y - scroll > 1000.0 - 150.0: scroll = top + TILE.y - (1000.0 - 150.0)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -47,12 +58,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			JOY_BUTTON_DPAD_UP: mv = -COLS
 			JOY_BUTTON_DPAD_DOWN: mv = COLS
 			JOY_BUTTON_B, JOY_BUTTON_START: _back(); return
+	elif e is InputEventScreenDrag:
+		scroll = clampf(scroll - e.relative.y, 0.0, _max_scroll())
+		return
+	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		scroll = clampf(scroll + (-70.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 70.0), 0.0, _max_scroll())
+		return
 	elif (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)) and e.pressed:
 		if Rect2(40, 30, 220, 80).has_point(e.position): _back(); return
 		for i in list.size():
-			if _tile(i).has_point(e.position): sel = i; Sound.play("menu_move", -6.0)
+			if _tile(i).has_point(e.position) and e.position.y > 140 and e.position.y < 1000: sel = i; Sound.play("menu_move", -6.0)
 	if mv != 0:
 		sel = clampi(sel + mv, 0, list.size() - 1)
+		_follow()
 		Sound.play("menu_move", -6.0)
 
 
@@ -82,12 +100,10 @@ func _draw() -> void:
 		var x := 960.0 + sin(time * 0.3 + i * 2.1) * 700.0
 		draw_polygon(PackedVector2Array([Vector2(x - 40, -10), Vector2(x + 40, -10), Vector2(x + 380, 1100), Vector2(x - 380, 1100)]),
 			PackedColorArray([Color(1, 0.9, 0.6, 0.06), Color(1, 0.9, 0.6, 0.06), Color(1, 0.9, 0.6, 0.0), Color(1, 0.9, 0.6, 0.0)]))
-	_text("SALLE DES TROPHÉES", Vector2(960, 100), 70, Color("#ffd23a"), 12)
-	_text("%d / %d" % [have.size(), list.size()], Vector2(1760, 92), 40, Color.WHITE, 8, 300)
-	_text("◀ RETOUR", Vector2(150, 84), 30, Color(1, 1, 1, 0.75), 6, 300)
 	for i in list.size():
 		var t: Dictionary = list[i]
 		var r := _tile(i)
+		if r.end.y < 130.0 or r.position.y > 1000.0: continue
 		var got := have.has(t.id)
 		var on := i == sel
 		var poly := PackedVector2Array([r.position + Vector2(14, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(14, 0), Vector2(r.position.x, r.end.y)])
@@ -96,6 +112,10 @@ func _draw() -> void:
 		var c := r.position + Vector2(TILE.x / 2, 78)
 		_medal(c, String(t.icon), got)
 		_text(String(t.name) if got or on else "???", Vector2(c.x, r.end.y - 22), _fit(String(t.name), 20, TILE.x - 20), Color.WHITE if got else Color(1, 1, 1, 0.45), 4, TILE.x - 10)
+	draw_rect(Rect2(0, 0, 1920, 140), Color("#1c1222"))
+	_text("SALLE DES TROPHÉES", Vector2(960, 100), 70, Color("#ffd23a"), 12)
+	_text("%d / %d" % [have.size(), list.size()], Vector2(1760, 92), 40, Color.WHITE, 8, 300)
+	_text("◀ RETOUR", Vector2(150, 84), 30, Color(1, 1, 1, 0.75), 6, 300)
 	# the selected trophy, in full
 	var t2: Dictionary = list[sel]
 	var got2 := have.has(t2.id)

@@ -377,19 +377,20 @@ test('story: one fight per opponent, in circuit order, with known speakers and m
   for (const c of CIRCUITS) if (!c.bonus) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
 });
 
-test('trophies: 67, unique, each refers to something that exists', async () => {
+test('trophies: 80, unique, each refers to something that exists', async () => {
   const { TROPHIES } = await import('../../src/data/trophies.js');
   const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
   const circuits = ['*', ...CIRCUITS.map((c) => c.id)];
-  const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags', 'spins', 'oneCountKO'];
-  assert.equal(TROPHIES.length, 67);
-  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 67);
+  const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags', 'spins', 'oneCountKO', 'hard', 'mirror'];
+  assert.equal(TROPHIES.length, 80);
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 80);
   for (const t of TROPHIES) {
     assert.ok(t.name && t.desc && t.icon, t.id);
     if (t.kind === 'beat') assert.ok(ids.includes(t.opp), t.id);
     else if (t.kind === 'beatAll') assert.ok(circuits.includes(t.circuit), t.id);
     else if (['fight', 'fightMax', 'total'].includes(t.kind)) assert.ok(stats.includes(t.stat), t.id);
     else if (t.kind === 'gear') assert.ok(['gloves', 'items'].includes(t.what), t.id);
+    else if (t.kind === 'record') assert.ok(['tourBest', 'survieBest', 'miniBest', 'dailyStreak', 'coins', 'beaten', 'gold'].includes(t.key), t.id);
     else assert.ok(['story', 'wins', 'distinctGags'].includes(t.kind), `${t.id}: ${t.kind}`);
   }
 });

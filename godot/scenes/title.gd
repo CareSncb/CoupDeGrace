@@ -40,7 +40,7 @@ func _ready() -> void:
 	else:
 		items.append({"label": "MODE HISTOIRE", "sub": "La salle du Phare", "act": "story"})
 	items.append({"label": "COMBAT LIBRE", "sub": "Choisis ton adversaire", "act": "free"})
-	items.append({"label": "MODES DE JEU", "sub": "Tournée, défi du jour, règles folles", "act": "modes"})
+	items.append({"label": "MODES DE JEU", "sub": "Tournée, survie, défi du jour, mini-jeu, album", "act": "modes"})
 	items.append({"label": "DUEL ENTRE AMIS", "sub": "En ligne, avec un code", "act": "duel"})
 	var nsup := 0
 	for i in (GameData.tuning().super.levels as Array).size():

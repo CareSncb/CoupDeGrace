@@ -144,3 +144,75 @@ static func tour_mods(tour: Dictionary) -> Array:
 	var past := int(tour.n) + 1 - (T.tiers as Array).size() * 3
 	if past > 0: out.append({"oppSpeed": 1.0 + float(T.endlessSpeed) * past, "oppDamage": 1.0 + float(T.endlessDamage) * past})
 	return out
+
+
+# ---------------------------------------------------------------- SURVIE (mirrors modes.js)
+
+static func new_survival(seed_value: int) -> Dictionary:
+	return {"seed": seed_value, "n": 0, "hp": 1.0, "next": "", "last": "", "over": false}
+
+
+static func survival_next(s: Dictionary) -> Dictionary:
+	var r := Rng.new(int(s.seed) * 53 + (int(s.n) + 1) * 7919)
+	var pool: Array = all_tour_opps().filter(func(id): return id != s.get("last", ""))
+	var out := s.duplicate(true)
+	out.next = pool[r.range_int(0, pool.size() - 1)]
+	return out
+
+
+static func survival_mods(s: Dictionary) -> Array:
+	var S: Dictionary = data().survival
+	return [{"oppSpeed": 1.0 + float(S.speedStep) * int(s.n), "oppDamage": 1.0 + float(S.damageStep) * int(s.n)}]
+
+
+static func survival_result(s: Dictionary, won: bool, hp_left: float) -> Dictionary:
+	var out := s.duplicate(true)
+	if not won:
+		out.over = true
+		return out
+	out.n = int(s.n) + 1
+	out.last = s.next
+	out.next = ""
+	out.hp = minf(1.0, maxf(0.1, hp_left) + float(data().survival.heal))
+	return out
+
+
+# ---------------------------------------------------------------- MODE MIROIR
+
+## Every boxer left-handed: hands, dodges and predictions swapped (a copy).
+static func mirror_def(def: Dictionary) -> Dictionary:
+	var d := def.duplicate(true)
+	var flip := {"L": "R", "R": "L", "dodgeL": "dodgeR", "dodgeR": "dodgeL"}
+	for k in d.moves:
+		var mv: Dictionary = d.moves[k]
+		if mv.has("hand"): mv.hand = flip.get(String(mv.hand), mv.hand)
+		if mv.has("avoid"): mv.avoid = (mv.avoid as Array).map(func(a): return flip.get(String(a), a))
+	for ph in d.phases:
+		for p in ph.patterns:
+			for st in p.steps:
+				if st.has("predict"): st.predict = {"L": st.predict.R, "R": st.predict.L}
+				if st.has("say") and st.say is Dictionary: st.say = {"L": st.say.get("R", ""), "R": st.say.get("L", "")}
+	d["mirrored"] = true
+	return d
+
+
+# ---------------------------------------------------------------- PUNCHING-BALL, ads
+
+static func pad_life(n: int) -> float:
+	var M: Dictionary = data().minigame
+	return maxf(float(M.life[1]), float(M.life[0]) - float(M.speedUp) * n)
+
+
+static func pad_points(n: int) -> int:
+	var P: Array = data().minigame.points
+	return int(P[mini(P.size() - 1, n / 5)])
+
+
+static func mini_coins(score: int) -> int:
+	var M: Dictionary = data().minigame
+	return mini(int(M.coinMax), score / int(M.coinDiv))
+
+
+static func ad_for(seed_value: int, round_n: int) -> Dictionary:
+	var A: Array = data().ads
+	return A[(seed_value * 3 + round_n * 5) % A.size()]
