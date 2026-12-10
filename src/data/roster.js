@@ -34,8 +34,17 @@ const RAW = [
   { id: 'legendes', name: 'Circuit Légendes', color: '#ff5a3c', opponents: [SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM] },
 ];
 
-/** Every boxer also gets his thrown-object volley (data/throws.js). */
-export const CIRCUITS = RAW.map((c) => ({ ...c, opponents: c.opponents.map(addThrows) }));
+/**
+ * Toughness: champions resist the knockout. Each point cuts his chance to stay down at the first
+ * count (tuning.oneCountKO) by 35 %, and on the hard levels he gets up from one more knockdown.
+ */
+export const TOUGH = {
+  ixchel: 1, rex: 1, constance: 1, taco: 1, amaru: 1, rouille: 1, imperia: 2, pantoufle: 1, cosmo: 1, nounours: 1,
+  sasha: 1, gus: 1, bjorn: 1, ada: 1, rafael: 1, tess: 1, kiro: 1, sam: 2, arbitre: 3,
+};
+
+/** Every boxer also gets his thrown-object volley (data/throws.js) and his toughness. */
+export const CIRCUITS = RAW.map((c) => ({ ...c, opponents: c.opponents.map((o) => ({ ...addThrows(o), tough: TOUGH[o.id] ?? 0 })) }));
 
 /** @returns {object|undefined} the opponent with this id */
 export function findOpponent(id) {

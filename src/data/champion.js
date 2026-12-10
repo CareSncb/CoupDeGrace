@@ -54,6 +54,12 @@ export const OPTIONS = {
     { id: 'cicatrice', name: 'Cicatrice', acc: ['scar'], price: 40 },
     { id: 'monocle', name: 'Monocle', acc: ['monocle'], price: 70 },
     { id: 'lunettes', name: 'Lunettes d’aviateur', acc: ['goggles'], price: 90 },
+    { id: 'nez', name: 'Nez de clown', acc: ['clownnose'], price: 50 },
+    { id: 'mamie', name: 'Lunettes de mamie', acc: ['glasses'], price: 60 },
+    { id: 'tetine', name: 'Tétine', acc: ['pacifier'], price: 60 },
+    { id: 'crocs', name: 'Dents de vampire', acc: ['fangs'], price: 90 },
+    { id: 'mime', name: 'Maquillage de mime', acc: ['mimepaint'], paint: ['#f4f1ec', '#c8c4bc'], price: 120 },
+    { id: 'perroquet', name: 'Perroquet sur l’épaule', acc: ['parrot'], price: 250 },
   ],
   hat: [
     { id: 'rien', name: 'Rien', acc: [] },
@@ -65,6 +71,18 @@ export const OPTIONS = {
     { id: 'oreilles', name: 'Oreilles de kangourou', acc: ['ears'], price: 120 },
     { id: 'dino', name: 'Capuche dino', acc: ['dinohood'], price: 200 },
     { id: 'couronne', name: 'Couronne', acc: ['crown'], price: 300 },
+    { id: 'beret', name: 'Béret', acc: ['beret'], price: 70, hairStyle: 'buzz' },
+    { id: 'bonnet', name: 'Bonnet de bébé', acc: ['bonnet'], price: 80, hairStyle: 'buzz' },
+    { id: 'bigoudis', name: 'Bigoudis', acc: ['curlers'], price: 90 },
+    { id: 'antennes', name: 'Antennes d’abeille', acc: ['antennae'], price: 110 },
+    { id: 'nounours', name: 'Oreilles de nounours', acc: ['bearears'], price: 120 },
+    { id: 'casque_audio', name: 'Casque de DJ', acc: ['headphones'], price: 150 },
+    { id: 'haut_forme', name: 'Haut-de-forme', acc: ['tophat'], price: 180, hairStyle: 'buzz' },
+    { id: 'pirate', name: 'Bicorne de pirate', acc: ['bicorne'], price: 200, hairStyle: 'buzz' },
+    { id: 'yeti', name: 'Capuche de yéti', acc: ['furhood'], price: 220, hairStyle: 'bald' },
+    { id: 'heaume', name: 'Heaume de chevalier', acc: ['knighthelm'], price: 280, hairStyle: 'bald' },
+    { id: 'astronaute', name: 'Casque d’astronaute', acc: ['spacehelm'], price: 350, hairStyle: 'buzz' },
+    { id: 'robot', name: 'Tête de robot', acc: ['robothead'], price: 400, hairStyle: 'bald' },
   ],
   shorts: [
     { id: 'turquoise', name: 'Turquoise', color: '#0f8f7a' }, { id: 'rouge', name: 'Rouge', color: '#c8202c' },
@@ -134,8 +152,10 @@ export function fightCoins(r, C = COINS) {
 export function champLook(champ) {
   const c = { ...DEFAULT_CHAMP, ...champ };
   const skin = option('skin', c.skin), face = option('face', c.face), hat = option('hat', c.hat);
+  // a hat may squash the hair (hairStyle), a face paint may cover the skin (paint: [skin, shade])
   return {
-    skin: skin.skin, skinShade: skin.shade, hair: option('hair', c.hair).color, hairStyle: option('hairStyle', c.hairStyle).id,
+    skin: face.paint?.[0] ?? skin.skin, skinShade: face.paint?.[1] ?? skin.shade, hair: option('hair', c.hair).color,
+    hairStyle: hat.hairStyle ?? option('hairStyle', c.hairStyle).id,
     eyes: option('eyes', c.eyes).color, shorts: option('shorts', c.shorts).color, trim: option('trim', c.trim).color,
     moustache: !!face.moustache, acc: [...(face.acc ?? []), ...(hat.acc ?? [])], jaw: 'square', nose: 'button',
   };

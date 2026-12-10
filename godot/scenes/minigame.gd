@@ -106,7 +106,7 @@ func _finish() -> void:
 
 func _back() -> void:
 	Sound.play("menu_select", -4.0)
-	get_tree().change_scene_to_file("res://scenes/modes.tscn")
+	get_tree().change_scene_to_file("res://scenes/gym.tscn")
 
 
 func _unhandled_input(e: InputEvent) -> void:

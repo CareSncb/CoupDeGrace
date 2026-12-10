@@ -1,6 +1,7 @@
 /**
  * The player's fighter: a frame-based state machine with an input buffer.
- * States: idle, block, punch, super, dodge, duck, recoil (punch blocked), hit, down, ko, victory.
+ * States: idle, block, punch, super, dodge, duck, recoil (punch blocked), hit, down, ko, victory,
+ * slip (the soap ring: a dodge that skidded out of control).
  */
 export class Player {
   /** @param {object} tuning see data/tuning.js */
@@ -10,7 +11,11 @@ export class Player {
     this.meter = 0;
     /** The super punch equipped (1-based index in tuning.super.levels). */
     this.superLevel = 1;
+    /** The element of the lit arrow (tuning.elements): feu, glace or foudre. */
+    this.element = 'feu';
     this.knockdowns = 0;
+    /** The soap ring: dodges the same way in a row, their side, frames since the last one. */
+    this.soapRun = 0; this.soapDir = ''; this.soapGap = 0;
     this.resetState();
   }
 
@@ -21,6 +26,8 @@ export class Player {
     this.punch = null; this.landed = false;
     this.dodgeDir = 'L'; this.riposte = 0; this.chill = 0;
     this.blockHeld = false; this.upHeld = false;
+    /** A paralysed arm (the final boss's arm lock): frames left and which hand. */
+    this.lock = 0; this.lockHand = 'L';
   }
 
   setState(s, dur = 0) { this.state = s; this.f = 0; this.dur = dur; }
@@ -43,6 +50,10 @@ export class Player {
     let a = null;
     if (inp.punchL) a = { type: 'punch', hand: 'L' };
     if (inp.punchR) a = { type: 'punch', hand: 'R' };
+    if (a && this.lock > 0 && a.hand === this.lockHand) {
+      // the paralysed arm does not answer; hammering its button shakes it free sooner
+      this.lock = Math.max(1, this.lock - this.t.lock.shake); a = null;
+    }
     if (inp.super) a = { type: 'super', hand: 'R' };
     if (inp.duck) a = { type: 'duck' };
     if (inp.left) a = { type: 'dodge', dir: 'L' };
@@ -65,7 +76,7 @@ export class Player {
       if (!attack) return true; // a dodge always cancels the recovery, landed or not
       return this.landed && f >= rec + T.punch.chainFrom;
     }
-    if (s === 'dodge') return f >= (attack ? T.dodge.punchCancelFrom : T.dodge.chainFrom);
+    if (s === 'dodge') return f >= (attack ? T.dodge.punchCancelFrom : T.dodge.chainFrom) + (T.soapOn ? T.soap.slide : 0);
     if (s === 'duck') return f >= (attack ? T.duck.invulnTo : T.duck.chainFrom);
     if (s === 'recoil') return !attack && f >= T.punch.recoilDodgeFrom;
     return false;
@@ -85,12 +96,27 @@ export class Player {
       this.punch = { hand: 'R', high: a.high, super: true, level }; this.landed = false;
       events.push({ type: 'super', high: a.high, level, id: L.id, name: L.name });
     } else if (a.type === 'dodge') {
-      this.setState('dodge', T.dodge.total); this.dodgeDir = a.dir;
+      this.setState('dodge', T.dodge.total + (T.soapOn ? T.soap.slide : 0)); this.dodgeDir = a.dir;
       events.push({ type: 'move', kind: 'dodge' + a.dir });
+      if (T.soapOn) this.soapDodge(a.dir, events);
     } else if (a.type === 'duck') {
       this.setState('duck', T.duck.total);
       events.push({ type: 'move', kind: 'duck' });
     }
+  }
+
+  /**
+   * The soap ring: the same dodge again and again builds up speed. The second one in a row warns
+   * ("ÇA GLISSE !"), the third skids: the attack is still avoided, but you flail for a while.
+   */
+  soapDodge(dir, events) {
+    const S = this.t.soap;
+    this.soapRun = dir === this.soapDir && this.soapGap <= S.window ? this.soapRun + 1 : 1;
+    this.soapDir = dir; this.soapGap = 0;
+    if (this.soapRun >= S.slipAt) {
+      this.setState('slip', S.slipFrames); this.soapRun = 0;
+      events.push({ type: 'slip', dir });
+    } else events.push({ type: 'slide', dir, warn: this.soapRun === S.warnAt });
   }
 
   toIdle() { this.setState(this.blockHeld ? 'block' : 'idle'); }
@@ -104,6 +130,8 @@ export class Player {
     this.f++;
     if (this.riposte > 0) this.riposte--;
     if (this.chill > 0) this.chill--;
+    if (this.lock > 0) this.lock--;
+    if (T.soapOn && this.state !== 'dodge' && this.state !== 'slip') this.soapGap++;
     let impact = null;
     switch (this.state) {
       case 'punch': if (this.f === T.punch.startup) impact = this.punch; if (this.f >= this.dur) this.toIdle(); break;
@@ -118,7 +146,7 @@ export class Player {
         if (this.f >= this.dur) this.toIdle();
         break;
       }
-      case 'dodge': case 'duck': case 'hit': case 'recoil': if (this.f >= this.dur) this.toIdle(); break;
+      case 'dodge': case 'duck': case 'hit': case 'recoil': case 'slip': if (this.f >= this.dur) this.toIdle(); break;
       case 'block': if (!this.blockHeld) this.toIdle(); break;
       case 'idle': if (this.blockHeld) this.setState('block'); break;
     }
@@ -129,7 +157,7 @@ export class Player {
   /** @returns {string|null} the defense active this frame */
   defense() {
     const T = this.t;
-    if (this.state === 'dodge' && this.f >= T.dodge.invulnFrom && this.f <= T.dodge.invulnTo) return 'dodge' + this.dodgeDir;
+    if ((this.state === 'dodge' || this.state === 'slip') && this.f >= T.dodge.invulnFrom && this.f <= T.dodge.invulnTo) return 'dodge' + this.dodgeDir;
     if (this.state === 'duck' && this.f >= T.duck.invulnFrom && this.f <= T.duck.invulnTo) return 'duck';
     if (this.state === 'block' && this.f >= T.block.startup) return 'block';
     return null;

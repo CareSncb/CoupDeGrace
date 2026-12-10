@@ -398,6 +398,37 @@ static func _back_extras(ci: CanvasItem, st: String, look: Dictionary, hair: Dic
 	if acc.has("flower"):
 		for k in 5: Vec.cel(ci, Vec.ellipse(Vector2(-40, -40) + Vector2.from_angle(k * TAU / 5.0) * 12, Vector2(9, 9)), Vec.pal(Color("#ff6fb5")), 2.5, 0.4)
 		ci.draw_circle(Vector2(-40, -40), 6, Color("#ffd23a"), true, -1.0, true)
+	_back_costumes(ci, look)
+
+
+## The shop's hats seen from behind (the player in a fight). Hats that look the same from both
+## sides reuse the front drawing; helmets that hide the face get a plain back.
+static func _back_costumes(ci: CanvasItem, look: Dictionary) -> void:
+	var acc: Array = look.get("acc", [])
+	if acc.has("robothead"):
+		Vec.cel(ci, Vec.path(Vector2(-54, -72)).line(Vector2(54, -72)).line(Vector2(56, 60)).line(Vector2(-56, 60)).done(), Vec.pal(Color("#d0d8e0")), 5, 0.8)
+		for k in 3: ci.draw_rect(Rect2(-30, -30 + k * 22, 60, 8), Color(0.35, 0.4, 0.46))
+		Vec.stroke(ci, PackedVector2Array([Vector2(0, -72), Vector2(0, -100)]), INK, 4)
+		Vec.cel(ci, Vec.ellipse(Vector2(0, -104), Vector2(8, 8)), Vec.pal(Color("#ff3b4f")), 3, 0.4)
+	if acc.has("knighthelm"):
+		Vec.cel(ci, Vec.path(Vector2(-50, 64)).line(Vector2(-54, -10)).cubic(Vector2(-56, -80), Vector2(56, -80), Vector2(54, -10)).line(Vector2(50, 64)).quad(Vector2(0, 76), Vector2(-50, 64)).done(), Vec.pal(Color("#8a8f99")), 5, 0.8)
+		Vec.stroke(ci, PackedVector2Array([Vector2(0, -70), Vector2(0, 60)]), Color(0.3, 0.3, 0.34), 4)
+		Vec.cel(ci, Vec.path(Vector2(-6, -70)).cubic(Vector2(-30, -120), Vector2(30, -130), Vector2(40, -90)).quad(Vector2(10, -96), Vector2(6, -70)).done(), Vec.pal(Color.html(look.get("trim", "#e0262f"))), 4, 0.5)
+	if acc.has("furhood"):
+		var fur := Vec.ellipse(Vector2(0, -8), Vector2(64, 76))
+		for k in 14:
+			var a := k * TAU / 14.0
+			fur = Geometry2D.merge_polygons(fur, Vec.ellipse(Vector2(0, -8) + Vector2(cos(a) * 62, sin(a) * 74), Vector2(18, 18)))[0]
+		Vec.cel(ci, fur, Vec.pal(Color("#f4f8ff")), 5, 0.8)
+		for sd in [-1.0, 1.0]: Vec.cel(ci, PackedVector2Array([Vector2(sd * 30, -70), Vector2(sd * 44, -112), Vector2(sd * 50, -66)]), Vec.pal(Color("#d8d0c0")), 3, 0.4)
+	var same: Array = acc.filter(func(a): return a in ["tophat", "beret", "bonnet", "curlers", "antennae", "bearears", "headphones", "bicorne", "spacehelm", "parrot"])
+	if same.is_empty(): return
+	var l2 := look.duplicate()
+	l2["acc"] = same
+	if same.has("bearears"): l2["acc"] = same.filter(func(a): return a != "bearears")
+	_costumes(ci, l2, Vec.pal(Color("#e8b08a")), {})
+	if same.has("bearears"):  # just the ears from behind (no muzzle)
+		for sd in [-1.0, 1.0]: Vec.cel(ci, Vec.ellipse(Vector2(sd * 40, -54), Vector2(22, 22)), Vec.pal(Color("#c08a52")), 4.5, 0.7)
 	if acc.has("goggles"):
 		Vec.stroke(ci, Vec.path(Vector2(-46, -18)).quad(Vector2(0, -6), Vector2(46, -18)).done(), Color(0.25, 0.18, 0.1), 7)
 
@@ -592,7 +623,7 @@ static func _costumes(ci: CanvasItem, look: Dictionary, skin: Dictionary, face: 
 		var metal := Vec.pal(Color("#d0d8e0"))
 		Vec.cel(ci, Vec.path(Vector2(-54, -72)).line(Vector2(54, -72)).line(Vector2(56, 60)).line(Vector2(-56, 60)).done(), metal, 5, 0.8)
 		Vec.fill(ci, Vec.path(Vector2(-42, -48)).line(Vector2(42, -48)).line(Vector2(42, 40)).line(Vector2(-42, 40)).done(), Color("#12202a"))
-		var glow := Color.html(look.get("eyes", "#39e6ff"))
+		var glow := Color("#39e6ff")
 		var shut := String(face.get("eyes", "open")) in ["squeeze", "x", "happy", "dizzy"]
 		for sd in [-1.0, 1.0]:
 			if shut: Vec.stroke(ci, PackedVector2Array([Vector2(sd * 28, -12), Vector2(sd * 10, -12)]), glow, 5)
@@ -654,7 +685,7 @@ static func _costumes(ci: CanvasItem, look: Dictionary, skin: Dictionary, face: 
 			Vec.stroke(ci, Vec.path(Vector2(sd * 14, -58)).quad(Vector2(sd * 20, -110), Vector2(sd * 44, -124)).done(), INK, 5)
 			Vec.cel(ci, Vec.ellipse(Vector2(sd * 46, -126), Vector2(9, 9)), Vec.pal(Color("#ffd23a")), 3, 0.5)
 	if acc.has("bearears"):
-		var fur2 := Vec.pal(Color.html(look.get("skin", "#c08a52")))
+		var fur2 := Vec.pal(Color("#c08a52"))
 		for sd in [-1.0, 1.0]:
 			Vec.cel(ci, Vec.ellipse(Vector2(sd * 40, -54), Vector2(22, 22)), fur2, 4.5, 0.7)
 			Vec.fill(ci, Vec.ellipse(Vector2(sd * 40, -52), Vector2(12, 12)), Color("#f2d0a8"))

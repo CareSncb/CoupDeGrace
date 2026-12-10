@@ -36,3 +36,11 @@ test('champion: the look carries the chosen colours and accessories', () => {
   assert.equal(l.moustache, true);
   assert.equal(l.shorts, option('shorts', 'rouge').color);
 });
+
+test('champion: a helmet squashes the hair, the mime paint whitens the face', () => {
+  const helm = champLook({ ...DEFAULT_CHAMP, hairStyle: 'afro', hat: 'heaume' });
+  assert.equal(helm.hairStyle, 'bald');
+  assert.ok(helm.acc.includes('knighthelm'));
+  assert.equal(champLook({ ...DEFAULT_CHAMP, hairStyle: 'afro' }).hairStyle, 'afro');
+  assert.equal(champLook({ ...DEFAULT_CHAMP, face: 'mime' }).skin, '#f4f1ec');
+});

@@ -64,6 +64,14 @@ var last_throw_call := -1000  # a volley is announced once
 var special_hits := {}     # special move id -> times it hit the player (two: Rocco gives a tip)
 var spin_pos := Vector2.ZERO  # where the spinning opponent is (Coup de grâce knockdown), or zero
 var spin_landed := false
+var finish_under: FinishFx   # the KO finish's effects, behind and in front of the opponent
+var finish_over: FinishFx
+var finish_u := -1.0          # how far through the finish (for its sounds and words)
+var lock_prev := 0            # the arm lock last frame (shakes and the release)
+var lock_shaken := false
+var shock_t := 0.0            # lightning jolt still showing (seconds)
+var soap_t := 0.0             # the soap: a skid still showing (seconds)
+var opp_slip_t := 0.0         # the soap: he is on his backside (seconds)
 var ads: Ads               # fake ads between rounds
 var crowd_throw: CrowdThrow  # bouquets and tomatoes
 
@@ -88,7 +96,9 @@ func _ready() -> void:
 	var glove := GameData.gear_pick("gloves", String(save.gloves), save)
 	if cap.has("gloves"): glove = _gear_by_id("gloves", String(cap.gloves))
 	if cap.has("item"): item = _gear_by_id("items", String(cap.item))
-	var td: Array = GameData.apply_item(GameData.tuning(), GameData.difficulty(String(cap.get("difficulty", save.get("difficulty", "normal")))), item)
+	var dd := GameData.difficulty(String(cap.get("difficulty", save.get("difficulty", "normal"))))
+	var td: Array = GameData.apply_item(GameData.tuning(), dd, item)
+	if dd.has("mods"): td = Modes.apply_mods(td[0], td[1], dd.mods)  # the level's own changes (dodge windows, arrow)
 	# crazy rules and tour cards change copies of the tuning too (captures: --rules=savon,poulet)
 	if cap.has("rules"): GameData.rules = String(cap.rules).split(",")
 	for r in GameData.rules:
@@ -100,7 +110,7 @@ func _ready() -> void:
 	for em in GameData.extra_mods: td = Modes.apply_mods(td[0], td[1], em)
 	var seed0 := GameData.fight_seed if GameData.fight_seed >= 0 else Time.get_ticks_usec() % 100000
 	m = Match.new(td[0], def, td[1], int(cap.get("seed", seed0)) + 1,
-		int(cap.get("super", GameData.equipped_super())))
+		_cap_super(), String(cap.get("element", GameData.chosen_element(save))))
 	cam = Camera2D.new()
 	cam.position = Vector2(960, 540)
 	add_child(cam)
@@ -121,7 +131,14 @@ func _ready() -> void:
 	opp_view.view = "front"
 	opp_view.rim = ring.rim_color()
 	opp_view.set_look(look)
+	finish_under = FinishFx.new()
+	finish_under.layer = "under"
+	finish_under.ropes = ring.theme.ropes
+	add_child(finish_under)
 	add_child(opp_view)
+	finish_over = FinishFx.new()
+	finish_over.cloth = Color(look.get("top", look.shorts))
+	add_child(finish_over)
 	pl_view = BoxerView.new()
 	pl_view.view = "back"
 	pl_view.rim = ring.rim_color()
@@ -129,6 +146,7 @@ func _ready() -> void:
 	if rule_fx.has("bighead"): pl_look["headScale"] = 1.7
 	if rule_fx.has("biggloves"): pl_look["gloveScale"] = 1.7
 	pl_view.set_look(pl_look)
+	pl_view.element = m.player.element
 	add_child(pl_view)
 	fx = Fx.new()
 	add_child(fx)
@@ -306,7 +324,8 @@ func _track(e: Dictionary) -> void:
 		"knockdown":
 			if e.who == "player": fstats.knockedDown += 1
 			elif last_hit_super: fstats.superKO += 1
-			if e.get("spin", false): fstats.spins += 1
+			if String(e.get("finish", "")) == "spin": fstats.spins += 1
+			if String(e.get("finish", "")) != "": fstats.finish = String(e.finish)
 			if e.who == "opp": fstats.oppDowns += 1
 			if e.who == "opp" and m.down != null and int(m.down.getupAt) > 10 and not e.tko and m.opp.knockdowns == 1: fstats.oneCountKO = 1
 		"gag":
@@ -318,7 +337,9 @@ func _track(e: Dictionary) -> void:
 			fstats.maxCombo = int(m.stats.maxCombo)
 			fstats.seconds = float(e.seconds)
 			fstats.round = int(e.round)
-			fstats.hard = 1 if String(GameData.load_save().get("difficulty", "normal")) == "difficile" else 0
+			var dl := String(GameData.load_save().get("difficulty", "normal"))
+			fstats.hard = 1 if dl == "difficile" or dl == "legende" else 0
+			fstats["expert"] = 1 if dl == "legende" else 0
 			fstats.mirror = 1 if m.opp.def.get("mirrored", false) else 0
 			if not demo and cap.is_empty():
 				for t in Trophies.record_fight(opp_id, e.winner == "player", String(e.method), fstats): hud.trophy(t)
@@ -428,7 +449,9 @@ func _update_views(dt: float) -> void:
 	po["sy"] = OPP_POS.y
 	po["scale"] = OPP_SCALE
 	_rule_pose(po, 0.0)
-	_spin(po)
+	_soap_pose(po, dt)
+	_statuses(dt)
+	_finish(po)
 	opp_view.pose = po
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
@@ -493,30 +516,121 @@ func _on_referee_kick() -> void:
 	Sound.play("crowd_laugh", -6.0)
 
 
-## Floored by a Coup de grâce: he goes once round the ring, spinning on himself, then drops where
-## he started. Moves the drawn opponent along an ellipse (smaller at the back of the ring).
-func _spin(po: Dictionary) -> void:
+## Floored by a Coup de grâce (or a lit punch): the finish of its super or element plays
+## (render/finish.gd) before he lies still. Moves the drawing, feeds the effect layers, and fires
+## the sounds and words at their moments.
+func _finish(po: Dictionary) -> void:
 	var o := m.opp
 	var sf := float(m.t.match.spinFrames)
-	if not (m.phase == "count" and m.down != null and m.down.who == "opp" and m.down.get("spin", false) and o.state == "down" and o.f < sf):
+	var kind := String(memo.get("finish", ""))
+	if not (m.phase == "count" and m.down != null and m.down.who == "opp" and kind != "" and o.state == "down" and o.f < sf):
 		spin_pos = Vector2.ZERO
+		finish_under.kind = ""
+		finish_over.kind = ""
+		opp_view.soot = move_toward(opp_view.soot, 0.0, 0.01)
 		return
-	var u := clampf(float(o.f) / sf, 0.0, 1.0)
-	var th := BoxAnimator.ease_in_out(u) * TAU
-	var depth := 0.5 - 0.5 * cos(th)  # 0 at the front, 1 at the back of the ring
-	po["sx"] = OPP_POS.x + 560.0 * sin(th)
-	po["sy"] = OPP_POS.y - 150.0 * depth
-	po["scale"] = OPP_SCALE * (1.0 - 0.3 * depth)
-	var c := cos(anim_o.time * 11.0)
-	po["flipX"] = signf(c) * maxf(0.3, absf(c))  # never a stick seen edge-on
+	var origin := Vector2(po.sx, po.sy)
+	Finish.place(kind, float(o.f), sf, anim_o.time, po, origin, float(po.scale))
 	spin_pos = Vector2(po.sx, po.sy)
-	if o.f + 2 >= int(sf) and not spin_landed:
-		spin_landed = true
-		trauma = 1.0; zoom_kick = 0.1
-		manga.impact(OPP_POS + Vector2(0, -60), 0.12)
-		manga.word("BADABOUM !", Vector2(960, 420), 130, Color("#ffb02e"), -0.08, 0.9)
-		Sound.play("punch_body", 0.0, 0.6)
-		Sound.play("crowd_roar", -2.0)
+	var u := float(o.f) / sf
+	for fl in [finish_under, finish_over]:
+		fl.kind = kind; fl.u = u; fl.pos = spin_pos; fl.sc = float(po.scale); fl.rot = float(po.get("rot", 0.0))
+		fl.head = spin_pos + Vector2(0, -330.0 * float(po.scale) * float(po.get("sqY", 1.0)))
+	# the element shows on him while he goes down
+	if kind == "ice": opp_view.frost = 1.0
+	if kind == "zap": opp_view.shock = 1.0 if u < 0.62 else 0.0
+	if kind == "blast" and u > 0.05: opp_view.soot = 1.0
+	if m.player.element == "glace" and kind != "ice": opp_view.frost = maxf(opp_view.frost, 0.6)
+	if m.player.element == "foudre" and kind == "spin": opp_view.shock = 0.5
+	var prev := finish_u
+	finish_u = u
+	var at := func(x: float) -> bool: return prev < x and u >= x
+	match kind:
+		"ice":
+			if at.call(0.0): _finish_word("GLAGLA !", Color("#bff4ff"), "ice_freeze"); flash_rect.color = Color(0.8, 0.95, 1, 0.6)
+			if at.call(0.82): _finish_word("CRAAAC !", Color.WHITE, "ice_shatter"); _finish_land()
+		"zap":
+			if at.call(0.0): _finish_word("BZZZZT !", Color("#fff35a"), "zap_shock")
+			if at.call(0.9): _finish_land()
+		"launch":
+			if at.call(0.0): _finish_word("DÉCOLLAGE !", Color("#9fe8ff"), "finish_launch")
+			if at.call(0.47): Sound.play("perfect", -2.0, 1.6, 0.0); manga.word("PING !", Vector2(po.sx + 120, 140), 70, Color.WHITE, 0.1, 0.6)
+			if at.call(0.8): _finish_land()
+		"flatten":
+			if at.call(0.0): _finish_word("SPLATCH !", Color("#ffb02e"), "finish_flatten"); trauma = 1.0
+			if at.call(0.56): Sound.play("cue_boing", -2.0, 1.0, 0.0); manga.word("BOING !", Vector2(po.sx, 420), 90, Color("#7dffb0"), -0.1, 0.7)
+			if at.call(0.92): _finish_land()
+		"wall":
+			if at.call(0.0): _finish_word("DANS LES CORDES !", Color("#ffd23a"), "whoosh_big")
+			if at.call(0.35): Sound.play("finish_wall", 0.0, 1.0, 0.0); trauma = 0.8
+			if at.call(0.85): _finish_land("PATATRAS !")
+		"blast":
+			if at.call(0.0): _finish_word("KABOUM !", Color("#ff8a2a"), "gag_explosion"); flash_rect.color = Color(1, 0.7, 0.3, 0.7); trauma = 1.0
+			if at.call(0.64): Sound.play("pant", -4.0, 0.8); manga.word("KOF KOF…", Vector2(po.sx + 160, 380), 54, Color("#cfcfcf"), 0.1, 0.8)
+			if at.call(0.95): _finish_land()
+		_:
+			if at.call(0.0): Sound.play("spin_whirl", -2.0, 1.0, 0.0)
+			if at.call(0.93): _finish_land()
+
+
+## The statuses drawn on the boxers: his frost and jolts, your locked arm (and the shakes that
+## free it).
+func _statuses(dt: float) -> void:
+	var o := m.opp
+	var step := dt if dt > 0.0 else 1.0 / 60.0
+	opp_view.frost = move_toward(opp_view.frost, 1.0 if o.frost > 0 else 0.0, step * 4.0)
+	shock_t = maxf(0.0, shock_t - step)
+	opp_view.shock = clampf(shock_t / 0.4, 0.0, 1.0)
+	var p := m.player
+	pl_view.cuff_side = -1.0 if p.lock_hand == "L" else 1.0
+	pl_view.cuff = move_toward(pl_view.cuff, 1.0 if p.lock > 0 else 0.0, step * 6.0)
+	if p.lock < lock_prev - 1 and p.lock > 0:
+		# a press of the dead arm's button: it jerks, and frees sooner
+		memo["lockShake"] = 1.0
+		lock_shaken = true
+		Sound.fight_event({"type": "armShake"}, m)
+	memo["lockShake"] = maxf(0.0, float(memo.get("lockShake", 0.0)) - step * 5.0)
+	if lock_prev > 0 and p.lock == 0:
+		hud.popup("BRAS LIBÉRÉ !", Color("#7dffb0"), Vector2(960, 560), true)
+		Sound.fight_event({"type": "armFree"}, m)
+		if lock_shaken: fstats.armFreed = 1
+		lock_shaken = false
+	lock_prev = p.lock
+	soap_t = maxf(0.0, soap_t - step)
+	opp_slip_t = maxf(0.0, opp_slip_t - step)
+
+
+## The soap ring: after a whiff he slides past you, or lands on his backside and sits there.
+func _soap_pose(po: Dictionary, _dt: float) -> void:
+	if opp_slip_t <= 0.0: return
+	var dur := float(memo.get("oppSlipDur", 0.6))
+	var k := 1.0 - opp_slip_t / dur
+	var dir := float(memo.get("oppSlipDir", 1.0))
+	if memo.get("oppFell", false):
+		var down := sin(PI * clampf(k * 1.15, 0.0, 1.0))
+		po["sx"] = float(po.sx) + dir * 140.0 * sin(PI * minf(1.0, k * 2.0)) * 0.7
+		po["sy"] = float(po.sy) + 70.0 * down
+		po["sqY"] = 1.0 - 0.28 * down
+		po["rot"] = float(po.get("rot", 0.0)) + dir * 0.25 * down * sin(anim_o.time * 9.0)
+	else:
+		po["sx"] = float(po.sx) + dir * 170.0 * sin(PI * k)
+		po["rot"] = float(po.get("rot", 0.0)) + dir * 0.16 * sin(PI * k)
+
+
+func _finish_word(text: String, col: Color, snd: String) -> void:
+	manga.word(text, Vector2(960, 560), 110, col, -0.08, 1.2)
+	Sound.play(snd, 0.0, 1.0, 0.0)
+
+
+## The finish ends on the canvas: a big thud, the crowd on its feet.
+func _finish_land(text := "BADABOUM !") -> void:
+	if spin_landed: return
+	spin_landed = true
+	trauma = 1.0; zoom_kick = 0.1
+	manga.impact(OPP_POS + Vector2(0, -60), 0.12)
+	manga.word(text, Vector2(960, 420), 130, Color("#ffb02e"), -0.08, 0.9)
+	Sound.play("knockdown", -2.0)
+	Sound.play("crowd_roar", -2.0)
 
 
 ## The thrown object: leaves the hand at the release, flies for its last thrown.flight frames.
@@ -565,7 +679,9 @@ func _camera(delta: float) -> void:
 	var focus := Vector2(960, 540) + drift
 	var z := 1.0 + zoom_kick
 	if spin_pos != Vector2.ZERO:
-		focus = focus.lerp(spin_pos + Vector2(0, -120), 0.45)
+		# follow the finish, but never above the arena (the launch goes off the top of the screen)
+		var fp := Vector2(clampf(spin_pos.x, 600.0, 1320.0), maxf(spin_pos.y, OPP_POS.y - 160.0))
+		focus = focus.lerp(fp + Vector2(0, -120), 0.45)
 		z -= 0.04
 	elif m.phase == "count" and m.down != null and m.down.who == "opp":
 		focus = focus.lerp(OPP_POS + Vector2(0, -60), 0.35)
@@ -588,6 +704,7 @@ func _events(evs: Array) -> void:
 		match e.type:
 			"super":
 				cutin.title = String(e.get("name", "COUP DE GRÂCE")) + " !"
+				cutin.element = String(m.player.element)
 				cutin.start()
 			"hit":
 				if e.by == "player":
@@ -699,6 +816,57 @@ func _events(evs: Array) -> void:
 					dilate_t = 0.18
 			"stunned":
 				hud.popup("SONNÉ !", Color("#ffb02e"), Vector2(960, 330), true)
+			"frost":
+				fstats.frostHits += 1
+				fx.add("blocked", _opp_head_screen() + Vector2(0, 60), 1.0)
+				if m.opp.frost == int(m.element().get("frost", 0)) and opp_view.frost < 0.3:
+					hud.popup("GELÉ !", Color("#bff4ff"), Vector2(960, 330))
+			"shock":
+				fstats.shocks += 1
+				shock_t = 0.7
+				hud.popup("ÉLECTROCUTÉ !", Color("#fff35a"), Vector2(960, 330), true)
+				flash_rect.color = Color(1, 1, 0.75, 0.45)
+				trauma = maxf(trauma, 0.5)
+			"armLock":
+				# the Referee's lock: CRAC, a whistle, the arm goes dead
+				var side := -1.0 if String(e.hand) == "L" else 1.0
+				manga.word("CRAC !", Vector2(960 + side * 300, 700), 100, Color("#ff5a4a"), side * 0.12, 0.8)
+				hud.popup("BRAS %s BLOQUÉ !" % ("GAUCHE" if String(e.hand) == "L" else "DROIT"), Color("#ff6a5a"), Vector2(960, 420), true)
+				manga.focus(Vector2(960 + side * 300, 760), 0.6)
+				trauma = maxf(trauma, 0.7)
+				dilate_t = 0.3
+				lock_shaken = false
+				if not demo: hud.hint("Ton bras est bloqué ! Tape plusieurs fois avec lui pour le libérer, et frappe de l’autre.")
+			"rage":
+				hud.popup("IL S’ÉNERVE !", Color("#ff5a4a"), Vector2(960, 300), true)
+				anim_o.impulse("y", -500.0)
+				ring.hype = 1.0
+			"combo":
+				manga.word("ENCHAÎNEMENT !", Vector2(960, 260), 60, Color("#ff9a3a"), 0.06, 0.6)
+			"readYou":
+				manga.word("LU !", _opp_head_screen() + Vector2(-160, -120), 70, Color("#ffe14a"), -0.1, 0.6)
+			"slide":
+				soap_t = 0.4
+				fx.add("whiff", PL_POS + Vector2((-1.0 if String(e.dir) == "L" else 1.0) * 300, -60), 1.0)
+				if e.get("warn", false): hud.popup("ÇA GLISSE !", Color("#9fe8ff"), Vector2(960, 860))
+			"slip":
+				hud.popup("OUPS ! ÇA DÉRAPE !", Color("#9fe8ff"), Vector2(960, 820), true)
+				manga.word("ZIIIP !", Vector2(960 + (-1.0 if String(e.dir) == "L" else 1.0) * 380, 760), 80, Color.WHITE, 0.1, 0.7)
+				Sound.play("crowd_laugh", -6.0)
+			"oppSlide", "oppSlip":
+				var fell: bool = e.type == "oppSlip"
+				memo["oppFell"] = fell
+				memo["oppSlipDir"] = 1.0 if String(e.get("dir", "R")) == "L" else -1.0
+				memo["oppSlipDur"] = (float(m.t.soap.oppSlide) + (float(m.t.soap.oppFallFrames) if fell else 0.0) + 20.0) / 60.0
+				opp_slip_t = float(memo.oppSlipDur)
+				if fell:
+					fstats.oppSlips += 1
+					manga.word("PLAF !", OPP_POS + Vector2(0, 20), 90, Color("#9fe8ff"), -0.12, 0.8)
+					hud.popup("IL A GLISSÉ ! FRAPPE !", Color("#7dffb0"), Vector2(960, 330), true)
+					Sound.play("crowd_laugh", -4.0)
+					Sound.play("slip", -2.0, 0.8)
+				else:
+					Sound.play("slide_long", -6.0)
 			"weakSpot":
 				manga.impact(_opp_head_screen(), 0.1)
 				manga.focus(_opp_head_screen(), 0.8)
@@ -714,6 +882,9 @@ func _events(evs: Array) -> void:
 			"parried":
 				hud.popup("PARÉ !", Color("#ffd84a"), Vector2(960, 330), true)
 				trauma = 0.3
+			"armor":
+				hud.popup("TIENS BON !", Color("#fff0a0"), Vector2(560, 640), false)
+				trauma = 0.35
 			"armorBroken":
 				hud.popup("BLINDAGE BRISÉ !", Color("#cfd8e6"), Vector2(960, 330), true)
 				trauma = 0.7
@@ -729,9 +900,18 @@ func _events(evs: Array) -> void:
 				var C: Dictionary = Modes.data().crowd
 				if e.who == "opp": crowd_throw.bouquets(int(C.bouquets))
 				else: crowd_throw.tomatoes(int(C.tomatoes))
-				memo["spin"] = int(m.t.match.spinFrames) if e.get("spin", false) else 0
+				var fin := String(e.get("finish", "")) if e.who == "opp" else ""
+				if cap.has("finish") and fin != "": fin = String(cap.finish)  # captures: --finish=ice
+				memo["finish"] = fin
+				# his own way to fall and to get up: from his id, changing with each knockdown, the
+				# fall turned by where the blow came from
+				var hh := absi(opp_id.hash())
+				memo["fall"] = BoxAnimator.FALL_KINDS[(hh + m.opp.knockdowns + (1 if memo.get("hitDir", 1.0) < 0.0 else 0)) % 4]
+				memo["rise"] = BoxAnimator.RISE_KINDS[(hh / 7 + m.opp.knockdowns) % 4]
+				memo["spin"] = int(m.t.match.spinFrames) if fin != "" else 0
 				spin_landed = false
-				if e.get("spin", false):
+				finish_u = -1.0
+				if fin == "spin":
 					manga.word("QUELLE TOUPIE !", Vector2(960, 640), 96, Color("#9fe8ff"), -0.1, 1.6)
 					Sound.play("dizzy", -2.0)
 			"roundEnd":
@@ -810,6 +990,10 @@ func _capture() -> void:
 	if cap.has("trophyAt") and render_frame == int(cap.trophyAt): hud.trophy(Trophies.all()[11])
 	if cap.has("volleyAt") and render_frame >= int(cap.volleyAt) and m.opp.state == "guard" and not seen.has("throw") and (m.opp.queue.is_empty() or not m.opp.queue[0].has("move") or m.opp.queue[0].move != "jetG"):
 		m.opp.queue = [{"move": "jetG"}, {"wait": 10}, {"move": "jetD"}, {"wait": 10}, {"move": "jetFin"}]
+	if cap.has("lockAt") and render_frame == int(cap.lockAt):  # captures: the arm lock without the grab
+		m.player.lock = 360; m.player.lock_hand = "L"
+		_events([{"type": "armLock", "hand": "L", "frames": 360}])
+	if cap.has("moveAt") and render_frame == int(cap.moveAt): m.opp.queue = [{"move": String(cap.get("move", "cle"))}]  # captures: --moveAt=200 --move=cle
 	if cap.has("tipAt") and render_frame == int(cap.tipAt): hud.hint(_dodge_tip(m.opp.def.moves.values()[1]))
 	if render_frame % 120 == 0 and not cap.is_empty(): print("frame ", render_frame, " ", m.phase, " ", m.opp.state)
 	if render_frame > 60 * 400: get_tree().quit()  # safety: a trigger that never comes
@@ -833,3 +1017,14 @@ func _capture() -> void:
 			if sheet_n == 16:
 				sheet.save_png(cap.sheet)
 				get_tree().quit()
+
+
+## The super for this fight: the equipped one, or --super=N / --super=id in captures.
+func _cap_super() -> int:
+	if not cap.has("super"): return GameData.equipped_super()
+	var v := String(cap.super)
+	if v.is_valid_int(): return int(v)
+	var L: Array = GameData.tuning().super.levels
+	for i in L.size():
+		if String(L[i].id) == v: return i + 1
+	return 1

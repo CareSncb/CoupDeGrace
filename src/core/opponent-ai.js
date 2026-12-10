@@ -22,6 +22,10 @@ export class Opponent {
     this.randomGuard = null; this.randomGuardIdx = -1; this.healing = 0;
     /** Patterns since the last special one, and the moves thrown this fight (see next()). */
     this.sinceSpecial = 0; this.thrown = new Set();
+    /** Frozen by ice punches (frames left: he moves slower), and angry (difficulty rageAt). */
+    this.frost = 0; this.raged = false;
+    /** Follow-up attacks thrown since the last pattern step (difficulty.followUp). */
+    this.followUps = 0;
     this.resetForRound();
   }
 
@@ -34,7 +38,7 @@ export class Opponent {
 
   setState(s, dur = 0) { this.state = s; this.f = 0; this.dur = dur; }
 
-  get speed() { return this.def.phases[this.phase].speed * this.diff.oppSpeed; }
+  get speed() { return this.def.phases[this.phase].speed * this.diff.oppSpeed * (this.raged ? this.diff.rageSpeed : 1); }
 
   /** Scales a duration by the current speed. */
   frames(n) { return Math.max(2, Math.round(n / this.speed)); }
@@ -105,6 +109,49 @@ export class Opponent {
     return this.state === 'telegraph' && !!this.move?.vanish && this.f < this.dur * this.move.vanish;
   }
 
+  /** @returns {string[]} the ids of the moves his current phase uses (no chained second halves) */
+  phaseMoves() {
+    const ids = [];
+    for (const p of this.def.phases[this.phase].patterns) for (const s of p.steps) if (s.move && !ids.includes(s.move)) ids.push(s.move);
+    return ids;
+  }
+
+  /**
+   * The hard levels read habits (difficulty.punish): when the player's last three dodges went the
+   * same way and this move can be dodged that way, he may swap it for one of his moves that cannot.
+   * @returns {object|null} the move to throw instead
+   */
+  punishHabit(m) {
+    const P = this.diff.punish ?? 0, d = this.memory.lastDodges.slice(-3);
+    if (!P || !m || d.length < 3 || d[0] !== d[1] || d[1] !== d[2] || !m.avoid.includes('dodge' + d[0])) return null;
+    if (this.rng.next() >= P) return null;
+    const ok = this.phaseMoves().map((id) => this.def.moves[id]).filter((x) => x && !x.avoid.includes('dodge' + d[0]) && x.avoid.length);
+    if (!ok.length) return null;
+    this.memory.lastDodges = []; // he only reads it once: change and he must read you again
+    return ok[this.rng.int(0, ok.length - 1)];
+  }
+
+  /**
+   * After an attack, the hard levels may throw one more straight away (difficulty.followUp): a
+   * combination in another direction, with a shorter wind-up.
+   * @returns {boolean} whether one was thrown
+   */
+  followUp(events) {
+    const F = this.diff.followUp ?? 0;
+    if (!F || this.followUps >= 1 || this.queue.length || this.rng.next() >= F) return false;
+    const ids = this.phaseMoves().filter((id) => id !== this.move.id && !this.def.moves[id].chain);
+    if (!ids.length) return false;
+    this.followUps++;
+    const m = this.def.moves[ids[this.rng.int(0, ids.length - 1)]];
+    this.startMove(m.id, events);
+    this.state = 'telegraph'; this.dur = Math.max(8, Math.round(this.dur * 0.7));
+    events.push({ type: 'combo' });
+    return true;
+  }
+
+  /** States that ice slows down. */
+  static SLOWED = ['guard', 'telegraph', 'active', 'recover', 'feint', 'block', 'cover', 'taunt'];
+
   /** @returns {boolean} whether a move is special: unblockable, armored, red-cued or a combination */
   static isSpecialMove(m) {
     return !m.blockable || !!m.armored || m.cue === 'red' || !!m.chain;
@@ -122,6 +169,9 @@ export class Opponent {
    */
   next(events) {
     this.updatePhase();
+    if (!this.raged && this.diff.rageAt && this.health < this.def.health * this.diff.rageAt) {
+      this.raged = true; events.push({ type: 'rage' });
+    }
     if (this.queue.length === 0) {
       const usable = this.def.phases[this.phase].patterns.filter((p) => this.condition(p.if));
       let pool = usable;
@@ -135,12 +185,22 @@ export class Opponent {
       this.queue = pick.steps.slice();
     }
     const step = this.queue.shift();
-    this.say = null; this.healing = 0;
+    this.say = null; this.healing = 0; this.followUps = 0;
     if (step.wait !== undefined) {
       const j = this.def.phases[this.phase].jitter ?? 0;
       this.setState('guard', this.frames(step.wait + (j ? this.rng.int(-j, j) : 0)));
-    } else if (step.move) this.startMove(step.move, events);
-    else if (step.feint) {
+    } else if (step.move) {
+      let fm = this.def.moves[step.move], mid = step.move;
+      const alt = this.punishHabit(fm);
+      if (alt) { fm = alt; mid = alt.id; this.say = this.def.lines?.predict ?? 'JE T’AI VU VENIR !'; events.push({ type: 'readYou' }); }
+      if (this.diff.feint && !step.real && fm && this.rng.next() < this.diff.feint) {
+        // a fake first: half a wind-up, then the real one right after
+        this.queue.unshift({ move: mid, real: true });
+        this.move = fm;
+        this.setState('feint', this.frames(Math.round(fm.telegraph * 0.45)));
+        events.push({ type: 'telegraph', move: fm.id, cue: fm.cue, feint: true });
+      } else { const keep = this.say; this.startMove(mid, events); if (alt) this.say = keep; }
+    } else if (step.feint) {
       this.move = this.def.moves[step.feint];
       this.setState('feint', this.frames(step.at));
       events.push({ type: 'telegraph', move: this.move.id, cue: this.move.cue, feint: true });
@@ -177,7 +237,8 @@ export class Opponent {
     if (!m) throw new Error(`Unknown move "${id}" for ${this.def.id}`);
     this.move = m; this.hitsInRow = 0; this.thrown.add(id);
     this.recoverFrames = Math.round(m.recovery * this.diff.recoveryMult);
-    this.setState('telegraph', this.frames(m.telegraph));
+    const j = this.diff.tellJitter ?? 0; // hard levels: no two wind-ups alike
+    this.setState('telegraph', this.frames(j ? m.telegraph * (1 + (this.rng.next() * 2 - 1) * j) : m.telegraph));
     events.push({ type: 'telegraph', move: m.id, cue: m.cue });
   }
 
@@ -192,6 +253,11 @@ export class Opponent {
    * @returns {object|null} the move reaching its impact frame this frame
    */
   tick(events) {
+    if (this.frost > 0) {
+      // frozen: one frame in four stands still
+      this.frost--;
+      if (this.frost % 4 === 1 && Opponent.SLOWED.includes(this.state)) return null;
+    }
     this.f++; this.clock++;
     if (this.dark > 0 && --this.dark === 0) events.push({ type: 'lightsOn' });
     let impact = null;
@@ -202,7 +268,7 @@ export class Opponent {
         if (this.f >= this.dur) {
           // a chained move (boomerang) comes straight back
           if (this.move.chain) { const keep = this.say; this.startMove(this.move.chain, events); this.say = keep; }
-          else this.setState('recover', this.recoverFrames);
+          else if (!this.followUp(events)) this.setState('recover', this.recoverFrames);
         }
         break;
       case 'feint': if (this.f >= this.dur) { events.push({ type: 'feint', move: this.move.id }); this.setState('guard', 14); } break;

@@ -35,6 +35,7 @@ static func apply_mods(T: Dictionary, D: Dictionary, m: Dictionary) -> Array:
 	if m.has("oneCountKO"): t.oneCountKO.base = float(t.oneCountKO.base) + float(m.oneCountKO)
 	if m.has("playerHealth"): t.player.health = float(t.player.health) + float(m.playerHealth)
 	if m.has("meterStart"): t["meterStart"] = minf(1.0, float(t.get("meterStart", 0.0)) + float(m.meterStart))
+	if m.get("soap", 0): t["soapOn"] = true
 	return [t, d]
 
 
@@ -208,9 +209,36 @@ static func pad_points(n: int) -> int:
 	return int(P[mini(P.size() - 1, n / 5)])
 
 
-static func mini_coins(score: int) -> int:
+static func mini_coins(score: int, coin_div := -1) -> int:
 	var M: Dictionary = data().minigame
-	return mini(int(M.coinMax), score / int(M.coinDiv))
+	return mini(int(M.coinMax), score / (int(M.coinDiv) if coin_div <= 0 else coin_div))
+
+
+## The gym's mini-game `id` (data/modes.json "minigames").
+static func minigame(id: String) -> Dictionary:
+	for m in data().minigames:
+		if String(m.id) == id: return m
+	return data().minigames[0]
+
+
+# ---------------------------------------------------------------- ESQUIVE-TOMATES, RELÈVE-TOI !
+
+## What dodges a throw: from the left you go right, from the right you go left, straight you duck.
+static func dodge_need(from: String) -> String:
+	return String({"L": "right", "R": "left", "C": "down"}[from])
+
+
+static func dodge_flight(n: int) -> float:
+	var D: Dictionary = data().dodge
+	return maxf(float(D.flight[1]), float(D.flight[0]) - float(D.speedUp) * n)
+
+
+## Round r of RELÈVE-TOI !: seconds per count, bar per tap (%), drain per second (%).
+static func getup_level(r: int) -> Dictionary:
+	var G: Dictionary = data().getup
+	var k := minf(1.0, float(r) / float(int(G.rounds) - 1))
+	var lerp_of := func(ab: Array) -> float: return float(ab[0]) + (float(ab[1]) - float(ab[0])) * k
+	return {"count": lerp_of.call(G.count), "perTap": lerp_of.call(G.perTap), "drain": lerp_of.call(G.drain)}
 
 
 static func ad_for(seed_value: int, round_n: int) -> Dictionary:

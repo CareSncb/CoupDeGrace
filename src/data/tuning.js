@@ -18,23 +18,51 @@ export const TUNING = {
   meter: { perCharge: 100, charges: 1, onHit: 8, onCounter: 25, onDodge: 6, onPerfectDodge: 12, lossOnHit: 34 },
   fire: { mult: 1.5 },
   /**
+   * What the lit arrow does to ordinary punches (save: element). Fire hits hardest; ice (frost:
+   * frames he moves a quarter slower) and lightning (shock: the chance that a hit jolts him,
+   * stunned for shockFrames) hit a little less but do something to him. beat: won by beating him.
+   */
+  elements: [
+    { id: 'feu', name: 'FEU', mult: 1.5, finish: 'blast', color: '#ff8a2a', desc: 'Tes coups brûlent : les plus forts.' },
+    { id: 'glace', name: 'GLACE', mult: 1.3, frost: 90, finish: 'ice', beat: 'kazimir', color: '#7fe3ff', desc: 'Chaque coup le gèle : il bouge plus lentement.' },
+    { id: 'foudre', name: 'FOUDRE', mult: 1.3, finish: 'zap', shock: 0.3, shockFrames: 40, beat: 'hana', color: '#fff14a', desc: 'Un coup sur trois l’électrocute : il reste sonné.' },
+  ],
+  /** The arm lock of the final boss: each press of the dead arm's button frees it this much sooner. */
+  lock: { shake: 14 },
+  /**
+   * The soap ring (rule savon, mods.soap): every dodge slides `slide` frames further and comes back
+   * later. Three dodges the same way within `window` frames of each other and the third one skids
+   * out of control (`slipFrames`, the attack is still avoided but you flail); the second warns.
+   * His whiffs slide him past you: `oppSlide` more frames open, and `oppFall` chance he lands on his
+   * backside (`oppFallFrames` more).
+   */
+  soap: { slide: 6, window: 70, warnAt: 2, slipAt: 3, slipFrames: 44, oppSlide: 12, oppFall: 0.2, oppFallFrames: 40 },
+  /**
    * Super punches: the full arrow is spent on the one equipped (save: superLevel, 1-based). The
    * first is there from the start; each other one is given by Papy Rocco when the story reaches
    * `unlock` fights won (the end of a chapter). damage * mult is the total of the blows;
+   * finish: how he goes down when it floors him (spin, ice, zap, launch, flatten, wall);
    * startup / spacing override the defaults; stun leaves him dazed after the last blow.
    */
   super: {
     startup: 10, active: 3, recovery: 24, damage: 16, spacing: 6,
+    // armor: the slow supers (with a long startup) are not stopped by a blow while they charge
     levels: [
-      { id: 'grace', hits: 3, mult: 2, guardBreak: true, unlock: 0, name: 'COUP DE GRÂCE', desc: 'Trois coups qui traversent la garde.' },
-      { id: 'tornade', hits: 6, spacing: 4, mult: 2.3, guardBreak: true, unlock: 4, name: 'TORNADE', desc: 'Six crochets tourbillonnants, à toute vitesse.' },
-      { id: 'marteau', hits: 1, startup: 20, mult: 2.6, guardBreak: true, stun: 90, unlock: 8, name: 'MARTEAU DU PHARE', desc: 'Les deux poings s’abattent d’en haut et l’assomment.' },
-      { id: 'comete', hits: 2, spacing: 12, mult: 2.8, guardBreak: true, stun: 110, unlock: 12, name: 'COMÈTE', desc: 'Un crochet, puis un uppercut qui décolle en flammes.' },
-      { id: 'eternelle', hits: 5, spacing: 5, mult: 3.4, guardBreak: true, unlock: 16, name: 'GRÂCE ÉTERNELLE', desc: 'La rafale du Phare, finie par un uppercut doré.' },
+      { id: 'grace', hits: 3, mult: 2, guardBreak: true, unlock: 0, finish: 'spin', name: 'COUP DE GRÂCE', desc: 'Trois coups qui traversent la garde.' },
+      { id: 'tornade', hits: 6, spacing: 4, mult: 2.3, guardBreak: true, unlock: 4, finish: 'spin', name: 'TORNADE', desc: 'Six crochets tourbillonnants, à toute vitesse.' },
+      { id: 'marteau', hits: 1, startup: 20, mult: 2.6, guardBreak: true, armor: true, stun: 90, unlock: 12, finish: 'flatten', name: 'MARTEAU DU PHARE', desc: 'Les deux poings s’abattent d’en haut et l’assomment.' },
+      { id: 'comete', hits: 2, spacing: 12, mult: 2.8, guardBreak: true, stun: 110, unlock: 20, finish: 'launch', name: 'COMÈTE', desc: 'Un crochet, puis un uppercut qui décolle en flammes.' },
+      { id: 'eternelle', hits: 5, spacing: 5, mult: 3.4, guardBreak: true, unlock: 28, finish: 'launch', name: 'GRÂCE ÉTERNELLE', desc: 'La rafale du Phare, finie par un uppercut doré.' },
       // won by beating a boxer of the Circuit Sauvage (beat: his id) instead of in the story
-      { id: 'toupie', hits: 8, spacing: 3, mult: 2.7, guardBreak: true, beat: 'kiki', name: 'TOUPIE FOLLE', desc: 'Huit crochets en tourbillon, plus vite que l’éclair.' },
-      { id: 'volcan', hits: 1, startup: 24, mult: 3.0, guardBreak: true, stun: 120, beat: 'gaspard', name: 'VOLCAN', desc: 'Un uppercut qui part du sol et explose en lave.' },
-      { id: 'tonnerre', hits: 4, spacing: 8, mult: 3.3, guardBreak: true, beat: 'rex', name: 'TONNERRE', desc: 'Quatre coups de foudre : gauche, droite, gauche… BOUM !' },
+      { id: 'toupie', hits: 8, spacing: 3, mult: 2.7, guardBreak: true, beat: 'kiki', finish: 'spin', name: 'TOUPIE FOLLE', desc: 'Huit crochets en tourbillon, plus vite que l’éclair.' },
+      { id: 'volcan', hits: 1, startup: 24, mult: 3.0, guardBreak: true, armor: true, stun: 120, beat: 'gaspard', finish: 'launch', name: 'VOLCAN', desc: 'Un uppercut qui part du sol et explose en lave.' },
+      { id: 'tonnerre', hits: 4, spacing: 8, mult: 3.3, guardBreak: true, beat: 'rex', finish: 'zap', name: 'TONNERRE', desc: 'Quatre coups de foudre : gauche, droite, gauche… BOUM !' },
+      // new in 2.0: given in the story (unlock) like the first ones
+      { id: 'blizzard', hits: 4, spacing: 7, mult: 2.5, guardBreak: true, stun: 130, unlock: 8, finish: 'ice', name: 'BLIZZARD', desc: 'Quatre coups glacés : il finit pris dans un bloc de glace.' },
+      { id: 'eclair', hits: 5, spacing: 4, mult: 2.8, guardBreak: true, stun: 100, unlock: 16, finish: 'zap', name: 'ÉCLAIR EN CHAÎNE', desc: 'Cinq coups en zigzag, chargés comme un orage.' },
+      { id: 'boomerang', hits: 2, startup: 16, spacing: 14, mult: 3.0, guardBreak: true, armor: true, stun: 100, unlock: 24, finish: 'wall', name: 'DOUBLE BOOMERANG', desc: 'Les deux bras en grand arc : il part dans les cordes.' },
+      { id: 'meteore', hits: 3, startup: 22, spacing: 16, mult: 3.4, guardBreak: true, armor: true, stun: 120, unlock: 32, finish: 'flatten', name: 'PLUIE DE MÉTÉORES', desc: 'Il saute et retombe trois fois, poings en avant.' },
+      { id: 'phare', hits: 1, startup: 34, mult: 4.2, guardBreak: true, armor: true, stun: 150, unlock: 48, finish: 'wall', name: 'LE GRAND PHARE', desc: 'Il charge la lumière du Phare… et la libère d’un coup.' },
     ],
   },
   /** riposte: after a perfect dodge, the next punch within riposteFrames hits harder. */

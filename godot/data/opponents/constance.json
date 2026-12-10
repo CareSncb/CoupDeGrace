@@ -426,5 +426,6 @@
  "lines": {
   "intro": "Saluez.",
   "win": "Touché."
- }
+ },
+ "tough": 1
 }

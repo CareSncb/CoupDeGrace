@@ -302,7 +302,10 @@ func _draw() -> void:
 		draw_colored_polygon(poly, Color(0.16, 0.1, 0.22, 0.95) if own else Color(0.1, 0.07, 0.13, 0.95))
 		Vec.outline(self, poly, GOLD if i == sel else (Color("#7dffb0") if String(o.id) == worn else Color(1, 1, 1, 0.2)), 6.0 if i == sel else (4.0 if String(o.id) == worn else 2.5))
 		_card_art(o, r)
-		_text(String(o.name), r.position + Vector2(r.size.x / 2, r.size.y - 16), 24 if _kind() != "cry" else 22, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, true, r.size.x - 20)
+		if _short(r) and _kind() in ["skin", "hairStyle", "hair", "eyes", "face", "hat"]:  # head on the left, name on the right
+			_text(String(o.name), r.position + Vector2(r.size.x / 2 + 40, r.size.y - 12), 22 if String(o.name).length() < 19 else 19, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, true, r.size.x - 100)
+		else:
+			_text(String(o.name), r.position + Vector2(r.size.x / 2, r.size.y - 16), 24 if _kind() != "cry" else 22, Color.WHITE, 5, HORIZONTAL_ALIGNMENT_CENTER, true, r.size.x - 20)
 		if not own:
 			_coin(r.position + Vector2(r.size.x - 70, 26), 14)
 			_text(str(int(o.price)), r.position + Vector2(r.size.x - 50, 36), 26, GOLD, 5)
@@ -327,6 +330,10 @@ func _draw() -> void:
 		_text(String(GameData.champ_option("cry", String(champ.cry)).name), Vector2(PREVIEW.x, 400), 44, Color("#ff6a3a"), 9, HORIZONTAL_ALIGNMENT_CENTER, true, 760)
 
 
+## Cards too short for a head above the name (long lists) put the head on the left.
+func _short(r: Rect2) -> bool: return r.size.y < 120.0
+
+
 ## What a card shows: a head wearing it, a colour, or the cry.
 func _card_art(o: Dictionary, r: Rect2) -> void:
 	var c := r.position + Vector2(r.size.x / 2, r.size.y * 0.44)
@@ -339,6 +346,9 @@ func _card_art(o: Dictionary, r: Rect2) -> void:
 			var sk := Vec.pal(Color.html(String(l.skin)))
 			sk.shade = Color.html(String(l.skinShade))
 			var hs := (r.size.y - 40.0) / 240.0
+			if _short(r):
+				hs = (r.size.y - 6.0) / 230.0
+				c = r.position + Vector2(52, r.size.y / 2)
 			draw_set_transform(c + Vector2(0, 34 * hs), 0.0, Vector2.ONE * hs)
 			Head.draw(self, {"face": {"eyes": "open", "mouth": "smile", "lid": 0.2, "look": 0.0}, "time": time}, l, sk, Vec.pal(Color.html(String(l.hair))), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

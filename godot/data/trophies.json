@@ -51,9 +51,9 @@
   "id": "phare",
   "icon": "lighthouse",
   "name": "Lieu de légende",
-  "desc": "Termine le mode histoire.",
+  "desc": "Termine le mode histoire : bats l’Arbitre.",
   "kind": "story",
-  "n": 24
+  "n": 49
  },
  {
   "id": "tableau",
@@ -677,5 +677,114 @@
   "kind": "record",
   "key": "coins",
   "min": 1000
+ },
+ {
+  "id": "souple",
+  "icon": "shield",
+  "name": "Souple comme un chat",
+  "desc": "Esquive 15 tomates en une partie.",
+  "kind": "record",
+  "key": "dodgeBest",
+  "min": 15
+ },
+ {
+  "id": "matador",
+  "icon": "star",
+  "name": "Matador",
+  "desc": "Esquive 40 tomates en une partie.",
+  "kind": "record",
+  "key": "dodgeBest",
+  "min": 40
+ },
+ {
+  "id": "ressort",
+  "icon": "bolt",
+  "name": "Monté sur ressorts",
+  "desc": "Marque 30 points à Relève-toi !",
+  "kind": "record",
+  "key": "getupBest",
+  "min": 30
+ },
+ {
+  "id": "phenix",
+  "icon": "fire",
+  "name": "Le phénix",
+  "desc": "Marque 70 points à Relève-toi !",
+  "kind": "record",
+  "key": "getupBest",
+  "min": 70
+ },
+ {
+  "id": "fashion",
+  "icon": "crown",
+  "name": "Fashion victime",
+  "desc": "Achète 10 choses dans la boutique.",
+  "kind": "record",
+  "key": "owned",
+  "min": 10
+ },
+ {
+  "id": "expert",
+  "icon": "crown",
+  "name": "Niveau Expert",
+  "desc": "Gagne un combat en Expert.",
+  "kind": "fight",
+  "stat": "expert",
+  "min": 1,
+  "win": true
+ },
+ {
+  "id": "patron",
+  "icon": "crown",
+  "name": "Le patron, c’est moi",
+  "desc": "Bats l’Arbitre, le boss final.",
+  "kind": "beat",
+  "opp": "arbitre"
+ },
+ {
+  "id": "debloque",
+  "icon": "bolt",
+  "name": "Bras libéré",
+  "desc": "Secoue ton bras bloqué jusqu’à le libérer, et gagne.",
+  "kind": "fight",
+  "stat": "armFreed",
+  "min": 1,
+  "win": true
+ },
+ {
+  "id": "banquise",
+  "icon": "star",
+  "name": "Banquise",
+  "desc": "Touche 12 fois avec les gants de glace dans un combat.",
+  "kind": "fight",
+  "stat": "frostHits",
+  "min": 12
+ },
+ {
+  "id": "court_jus",
+  "icon": "bolt",
+  "name": "Court-jus",
+  "desc": "Électrocute 3 fois ton adversaire dans un combat.",
+  "kind": "fight",
+  "stat": "shocks",
+  "min": 3
+ },
+ {
+  "id": "patinoire",
+  "icon": "star",
+  "name": "Patinoire",
+  "desc": "Fais tomber 3 fois ton adversaire sur le savon.",
+  "kind": "fight",
+  "stat": "oppSlips",
+  "min": 3
+ },
+ {
+  "id": "finisseur",
+  "icon": "fire",
+  "name": "Grand finisseur",
+  "desc": "Vois les 6 façons de finir un combat (toupie, glace, foudre…).",
+  "kind": "record",
+  "key": "finishes",
+  "min": 6
  }
 ]

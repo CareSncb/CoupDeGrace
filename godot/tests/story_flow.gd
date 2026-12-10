@@ -28,5 +28,15 @@ func _ready() -> void:
 	print("final  ", f.slice(-2), " save=", GameData.load_save())
 	var e := _pages(4, 0, "")
 	print("ch2    ", e.slice(0, 2), " ", e[-1])
+	var g := _pages(16, 0, "win")  # Kazimir beaten: the ice
+	print("ice    ", g.slice(0, 6))
+	var h := _pages(48, 0, "win")  # the Referee beaten: the ending
+	print("ending ", h.slice(-3), " ", h.size())
+	var j := _pages(47, 0, "win")  # Sam beaten: the last super, then the boss's chapter
+	print("boss   ", j.slice(0, 8))
+	# a save from before 2.0: 16 fights of the old story (up to the Empress) and Kiki beaten in free fight
+	var old := GameData.load_save(); old.story = 16; old.storyV = 0; old.beaten = {"kiki": 1}
+	GameData.write_save(old)
+	print("migrate story=", GameData.load_save().story)
 	GameData.write_save(keep)
 	get_tree().quit()

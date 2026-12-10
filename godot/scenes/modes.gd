@@ -104,7 +104,7 @@ func _choose(i: int) -> void:
 				view = "fous"
 				sel = 0
 			3: get_tree().change_scene_to_file("res://scenes/survie.tscn")
-			4: get_tree().change_scene_to_file("res://scenes/minigame.tscn")
+			4: get_tree().change_scene_to_file("res://scenes/gym.tscn")
 			5: get_tree().change_scene_to_file("res://scenes/album.tscn")
 			6:
 				var order := GameData.difficulty_order()
@@ -242,7 +242,7 @@ func _draw_hub() -> void:
 	_text("MODES DE JEU", Vector2(960, 120), 72, GOLD, 12)
 	var tour: Dictionary = save.get("tour", {})
 	var live: bool = not tour.is_empty() and not tour.get("over", false)
-	var titles := ["LA TOURNÉE", "DÉFI DU JOUR", "COMBATS FOUS", "SURVIE", "PUNCHING-BALL", "ALBUM DE CARTES"]
+	var titles := ["LA TOURNÉE", "DÉFI DU JOUR", "COMBATS FOUS", "SURVIE", "MINI-JEUX", "ALBUM DE CARTES"]
 	var cols := [Color("#ff6a3a"), Color("#39e6ff"), PINK, Color("#ff3b4f"), Color("#7dffb0"), GOLD]
 	for i in 6:
 		var r := _hub_card(i)
@@ -284,10 +284,10 @@ func _draw_hub() -> void:
 				line.call("Record : %d" % int(save.survieBest), 286, GOLD, true)
 			4:
 				_pad_icon(r.position + Vector2(100, 210))
-				line.call("Tape les coussins", 150)
-				line.call("du bon poing, vite !", 182)
-				line.call("Pas les tomates !", 214)
-				line.call("Record : %d" % int(save.miniBest), 286, GOLD, true)
+				line.call("Punching-ball,", 150)
+				line.call("Esquive-tomates,", 182)
+				line.call("Relève-toi !", 214)
+				line.call("Records : %d / %d / %d" % [int(save.miniBest), int(save.get("dodgeBest", 0)), int(save.get("getupBest", 0))], 286, GOLD, true)
 			5:
 				_card_icon(r.position + Vector2(100, 210))
 				var n := (save.beaten as Dictionary).size()

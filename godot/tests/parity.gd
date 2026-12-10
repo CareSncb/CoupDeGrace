@@ -14,6 +14,38 @@ func _init() -> void:
 					print("%s %d %d %s %.6f %.6f %s %s %.6f" % [id, seed_value, i, m.phase, m.player.health, m.opp.health, m.player.state, m.opp.state, m.player.meter])
 				i += 1
 			print("%s %d END %s %s %d %d" % [id, seed_value, m.result.winner, m.result.method, m.result.round, m.result.seconds])
+	# the Légende level, with the ice and lightning elements and every super
+	var els := ["glace", "foudre", "feu"]
+	var kk := 0
+	for id in GameData.all_opponent_ids():
+		var m := Match.new(T, GameData.opponent(id), GameData.difficulty("legende"), 7, 1 + (kk % (T.super.levels as Array).size()), els[kk % 3])
+		var i := 0
+		while i < 60 * 60 * 10 and m.phase != "over":
+			m.step(Bot.input(m, i)); m.drain_events()
+			if i % 60 == 0:
+				print("leg %d %d %s %.6f %.6f %s %s %.6f %d %d" % [kk, i, m.phase, m.player.health, m.opp.health, m.player.state, m.opp.state, m.player.meter, m.opp.frost, m.player.lock])
+			i += 1
+		print("leg %d END %s %s %d %d %s" % [kk, m.result.winner, m.result.method, m.result.round, m.result.seconds, m.down.finish if m.down != null else ""])
+		kk += 1
+	# the soap ring: slides, slips (a bot that dodges left over and over) and his falls
+	var sm := Modes.apply_mods(T, GameData.difficulty("normal"), Modes.rule("savon").mods)
+	kk = 0
+	for id in GameData.all_opponent_ids():
+		if kk % 4 == 0:
+			var m := Match.new(sm[0], GameData.opponent(id), sm[1], 3)
+			var i := 0
+			var slips := 0
+			while i < 60 * 60 * 10 and m.phase != "over":
+				var inp: Dictionary = Bot.input(m, i)
+				if i % 29 == 0: inp["left"] = true
+				m.step(inp)
+				for e in m.drain_events():
+					if e.type == "slip" or e.type == "oppSlip": slips += 1
+				if i % 60 == 0:
+					print("soap %d %d %s %.6f %.6f %s %s %d" % [kk, i, m.phase, m.player.health, m.opp.health, m.player.state, m.opp.state, slips])
+				i += 1
+			print("soap %d END %s %s %d %d" % [kk, m.result.winner, m.result.method, m.result.round, m.result.seconds])
+		kk += 1
 	# duels between two scripted friends
 	for k in [1, 2, 3]:
 		var d := Duel.new(T, [k, 6 - k])

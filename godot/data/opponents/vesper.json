@@ -480,5 +480,6 @@
  "lines": {
   "intro": "Éteignez.",
   "win": "Dors bien."
- }
+ },
+ "tough": 0
 }

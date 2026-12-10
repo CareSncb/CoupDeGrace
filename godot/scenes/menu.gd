@@ -40,7 +40,7 @@ func _ready() -> void:
 		for start in range(0, ops.size(), 4):
 			ids.append(ops.slice(start, start + 4))
 			row_circ.append(ci)
-		if String(circuits[ci].id) == "legendes" and int(save.story) < 16:
+		if String(circuits[ci].id) == "legendes" and int(save.story) <= GameData.story_index("imperia"):
 			for id in ops: _locked[id] = "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes"
 		var after := String(circuits[ci].get("after", ""))
 		if after != "":

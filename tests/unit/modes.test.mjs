@@ -89,3 +89,19 @@ test('modes: the punching-ball speeds up with the combo, pays capped coins; ads 
   assert.equal(new Set(ADS.map((a) => a.brand)).size, ADS.length);
   assert.notDeepEqual(adFor(1, 1), adFor(1, 2));
 });
+
+import { MINIGAMES, DODGE, dodgeNeed, dodgeFlight, GETUP, getupLevel } from '../../src/data/modes.js';
+
+test('modes: the dodge game asks the other side, speeds up; getting up gets harder each round', () => {
+  assert.equal(dodgeNeed('L'), 'right');
+  assert.equal(dodgeNeed('R'), 'left');
+  assert.equal(dodgeNeed('C'), 'down');
+  assert.ok(dodgeFlight(10) < dodgeFlight(0));
+  assert.equal(dodgeFlight(1000), DODGE.flight[1]);
+  const a = getupLevel(0), b = getupLevel(GETUP.rounds - 1);
+  assert.ok(b.count < a.count && b.perTap < a.perTap && b.drain > a.drain);
+  assert.deepEqual(getupLevel(99), b);
+  // the first round is easy: 10 counts at 4 taps a second beat the drain with room to spare
+  assert.ok(a.count * 10 * (4 * a.perTap - a.drain) > 100);
+  assert.equal(new Set(MINIGAMES.map((m) => m.best)).size, MINIGAMES.length);
+});

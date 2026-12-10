@@ -5,6 +5,7 @@ import { TUNING } from '../src/data/tuning.js';
 import { DIFFICULTY } from '../src/data/difficulty.js';
 import { CIRCUITS } from '../src/data/roster.js';
 import { Duel } from '../src/core/duel.js';
+import { RULES, applyMods } from '../src/data/modes.js';
 
 function bot(m, i) {
   const o = m.opp, inp = {};
@@ -32,6 +33,39 @@ for (const c of CIRCUITS) for (const def of c.opponents) for (const seed of [11,
     if (i % 60 === 0) out.push(`${def.id} ${seed} ${i} ${m.phase} ${m.player.health.toFixed(6)} ${m.opp.health.toFixed(6)} ${m.player.state} ${m.opp.state} ${m.player.meter.toFixed(6)}`);
   }
   out.push(`${def.id} ${seed} END ${m.result.winner} ${m.result.method} ${m.result.round} ${m.result.seconds}`);
+}
+// the Légende level, with the ice and lightning elements and every super
+{
+  const els = ['glace', 'foudre', 'feu'];
+  let k = 0;
+  for (const c of CIRCUITS) for (const def of c.opponents) {
+    const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.legende, seed: 7, element: els[k % 3], superLevel: 1 + (k % TUNING.super.levels.length) });
+    let i = 0;
+    for (; i < 60 * 60 * 10 && m.phase !== 'over'; i++) {
+      m.step(bot(m, i)); m.drainEvents();
+      if (i % 60 === 0) out.push(`leg ${k} ${i} ${m.phase} ${m.player.health.toFixed(6)} ${m.opp.health.toFixed(6)} ${m.player.state} ${m.opp.state} ${m.player.meter.toFixed(6)} ${m.opp.frost} ${m.player.lock}`);
+    }
+    out.push(`leg ${k} END ${m.result.winner} ${m.result.method} ${m.result.round} ${m.result.seconds} ${m.down?.finish ?? ''}`);
+    k++;
+  }
+}
+// the soap ring: slides, slips (a bot that dodges left over and over) and his falls
+{
+  const { tuning: ts, difficulty: ds } = applyMods(TUNING, DIFFICULTY.normal, RULES.find((r) => r.id === 'savon').mods);
+  let k = 0;
+  for (const c of CIRCUITS) for (const def of c.opponents) {
+    if (k % 4 === 0) {
+      const m = new Match({ tuning: ts, opponent: def, difficulty: ds, seed: 3 });
+      let i = 0, slips = 0;
+      for (; i < 60 * 60 * 10 && m.phase !== 'over'; i++) {
+        const inp = bot(m, i); if (i % 29 === 0) inp.left = true;
+        m.step(inp); for (const e of m.drainEvents()) if (e.type === 'slip' || e.type === 'oppSlip') slips++;
+        if (i % 60 === 0) out.push(`soap ${k} ${i} ${m.phase} ${m.player.health.toFixed(6)} ${m.opp.health.toFixed(6)} ${m.player.state} ${m.opp.state} ${slips}`);
+      }
+      out.push(`soap ${k} END ${m.result.winner} ${m.result.method} ${m.result.round} ${m.result.seconds}`);
+    }
+    k++;
+  }
 }
 // duels between two scripted friends
 for (const k of [1, 2, 3]) {

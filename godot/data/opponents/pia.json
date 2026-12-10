@@ -416,5 +416,6 @@
  "lines": {
   "intro": "On fait vite.",
   "win": "Trop lent."
- }
+ },
+ "tough": 0
 }

@@ -18,7 +18,9 @@
  *  - gear {what, min}      unlocked gloves or items (data/gear.js) reach min
  *  - record {key, min}     a value of the save reaches min (a list or a table: its size)
  *    (tourBest, survieBest, miniBest, dailyStreak, coins, beaten = album cards, gold = gold cards)
- * Fight stats also: hard (fought in Difficile), mirror (fought in the mirror).
+ * Fight stats also: hard (fought in Difficile or Expert), expert (fought in Expert), mirror (fought
+ * in the mirror), frostHits (ice hits), shocks (lightning shocks), armFreed (shook a locked arm free),
+ * oppSlips (he fell on the soap), finishes (record: the KO finishes seen, a list in the save).
  */
 export const TROPHIES = [
   { id: 'premier_pas', icon: 'glove', name: 'Premier pas', desc: 'Gagne ton premier combat.', kind: 'wins', n: 1 },
@@ -27,7 +29,7 @@ export const TROPHIES = [
   { id: 'or', icon: 'belt', name: 'Ceinture d’Or', desc: 'Bats tous les boxeurs du circuit Or.', kind: 'beatAll', circuit: 'or' },
   { id: 'champion', icon: 'crown', name: 'Champion du monde', desc: 'Bats l’Impératrice.', kind: 'beat', opp: 'imperia' },
   { id: 'pantheon', icon: 'star', name: 'Panthéon', desc: 'Bats les huit Légendes.', kind: 'beatAll', circuit: 'legendes' },
-  { id: 'phare', icon: 'lighthouse', name: 'Lieu de légende', desc: 'Termine le mode histoire.', kind: 'story', n: 24 },
+  { id: 'phare', icon: 'lighthouse', name: 'Lieu de légende', desc: 'Termine le mode histoire : bats l’Arbitre.', kind: 'story', n: 49 },
   { id: 'tableau', icon: 'star', name: 'Tableau de chasse', desc: 'Bats tous les boxeurs du jeu.', kind: 'beatAll', circuit: '*' },
   { id: 'sauvage', icon: 'belt', name: 'Ceinture Sauvage', desc: 'Bats les quatre bagarreurs du circuit Sauvage.', kind: 'beatAll', circuit: 'sauvage' },
   { id: 'boing', icon: 'wind', name: 'Boing boing', desc: 'Bats Kiki le Kangourou.', kind: 'beat', opp: 'kiki' },
@@ -101,4 +103,16 @@ export const TROPHIES = [
   { id: 'sans_pitie', icon: 'fire', name: 'Sans pitié', desc: 'Gagne un combat en Difficile.', kind: 'fight', stat: 'hard', min: 1, win: true },
   { id: 'gaucher', icon: 'shield', name: 'De l’autre côté', desc: 'Gagne un combat en mode Miroir.', kind: 'fight', stat: 'mirror', min: 1, win: true },
   { id: 'tirelire', icon: 'heart', name: 'Tirelire pleine', desc: 'Aie 1000 pièces en même temps.', kind: 'record', key: 'coins', min: 1000 },
+  { id: 'souple', icon: 'shield', name: 'Souple comme un chat', desc: 'Esquive 15 tomates en une partie.', kind: 'record', key: 'dodgeBest', min: 15 },
+  { id: 'matador', icon: 'star', name: 'Matador', desc: 'Esquive 40 tomates en une partie.', kind: 'record', key: 'dodgeBest', min: 40 },
+  { id: 'ressort', icon: 'bolt', name: 'Monté sur ressorts', desc: 'Marque 30 points à Relève-toi !', kind: 'record', key: 'getupBest', min: 30 },
+  { id: 'phenix', icon: 'fire', name: 'Le phénix', desc: 'Marque 70 points à Relève-toi !', kind: 'record', key: 'getupBest', min: 70 },
+  { id: 'fashion', icon: 'crown', name: 'Fashion victime', desc: 'Achète 10 choses dans la boutique.', kind: 'record', key: 'owned', min: 10 },
+  { id: 'expert', icon: 'crown', name: 'Niveau Expert', desc: 'Gagne un combat en Expert.', kind: 'fight', stat: 'expert', min: 1, win: true },
+  { id: 'patron', icon: 'crown', name: 'Le patron, c’est moi', desc: 'Bats l’Arbitre, le boss final.', kind: 'beat', opp: 'arbitre' },
+  { id: 'debloque', icon: 'bolt', name: 'Bras libéré', desc: 'Secoue ton bras bloqué jusqu’à le libérer, et gagne.', kind: 'fight', stat: 'armFreed', min: 1, win: true },
+  { id: 'banquise', icon: 'star', name: 'Banquise', desc: 'Touche 12 fois avec les gants de glace dans un combat.', kind: 'fight', stat: 'frostHits', min: 12 },
+  { id: 'court_jus', icon: 'bolt', name: 'Court-jus', desc: 'Électrocute 3 fois ton adversaire dans un combat.', kind: 'fight', stat: 'shocks', min: 3 },
+  { id: 'patinoire', icon: 'star', name: 'Patinoire', desc: 'Fais tomber 3 fois ton adversaire sur le savon.', kind: 'fight', stat: 'oppSlips', min: 3 },
+  { id: 'finisseur', icon: 'fire', name: 'Grand finisseur', desc: 'Vois les 6 façons de finir un combat (toupie, glace, foudre…).', kind: 'record', key: 'finishes', min: 6 },
 ];

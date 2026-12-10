@@ -213,6 +213,30 @@ const MOODS := {
 
 # ---------------------------------------------------------------- opponent (front view)
 
+## The ways to fall (opponent, front view): keyframes from the guard to lying on the canvas.
+##  back: knocked onto his back; twist: spun round by the blow and down on his side;
+##  knees: drops to his knees, then flat on his face; timber: stiff as a plank, straight back.
+const FALLS := {
+	"back": [
+		{"u": 0.22, "p": {"y": -16.0, "lean": -0.18, "headRot": -0.34, "headY": -10.0, "gLx": 150.0, "gLy": -270.0, "gRx": -140.0, "gRy": -250.0, "gLz": 0.9, "gRz": 0.9}, "e": "out"},
+		{"u": 0.55, "p": {"y": 60.0, "crouch": 50.0, "squash": 0.8, "lean": -0.24, "gLy": -170.0, "gRy": -160.0}, "e": "in"},
+		{"u": 1.0, "p": {"y": 150.0, "squash": 0.58, "lean": -0.32, "headRot": -0.4, "headY": 16.0, "crouch": 30.0, "gLx": 150.0, "gLy": -60.0, "gRx": -140.0, "gRy": -80.0}, "e": "back"}],
+	"twist": [
+		{"u": 0.3, "p": {"twist": 1.1, "lean": 0.3, "headRot": 0.5, "headX": 40.0, "gLx": -60.0, "gLy": -300.0, "gRx": -200.0, "gRy": -200.0, "crouch": 20.0}, "e": "out"},
+		{"u": 0.6, "p": {"y": 80.0, "twist": 0.8, "lean": 0.5, "squash": 0.78, "crouch": 50.0}, "e": "in"},
+		{"u": 1.0, "p": {"y": 160.0, "twist": 0.6, "squash": 0.55, "lean": 0.62, "headRot": 0.6, "headY": 20.0, "crouch": 34.0, "gLx": 60.0, "gLy": -30.0, "gRx": -220.0, "gRy": -60.0}, "e": "back"}],
+	"knees": [
+		{"u": 0.3, "p": {"y": 70.0, "crouch": 80.0, "squash": 0.86, "headY": 20.0, "headRot": 0.1, "gLx": 90.0, "gLy": -120.0, "gRx": -90.0, "gRy": -120.0}, "e": "out"},
+		{"u": 0.55, "p": {"y": 90.0, "crouch": 90.0, "squash": 0.82, "headY": 30.0, "lean": 0.05}, "e": "hold"},
+		{"u": 1.0, "p": {"y": 170.0, "squash": 0.5, "lean": 0.2, "headY": 40.0, "headRot": 0.2, "crouch": 40.0, "gLx": 200.0, "gLy": -20.0, "gRx": -200.0, "gRy": -20.0}, "e": "in"}],
+	"timber": [
+		{"u": 0.35, "p": {"lean": -0.08, "headRot": -0.1, "gLx": 80.0, "gLy": -140.0, "gRx": -80.0, "gRy": -140.0, "crouch": -6.0}, "e": "out"},
+		{"u": 1.0, "p": {"y": 140.0, "squash": 0.5, "lean": -0.42, "headRot": -0.3, "headY": 10.0, "crouch": 0.0, "gLx": 110.0, "gLy": -90.0, "gRx": -110.0, "gRy": -90.0}, "e": "in"}],
+}
+const FALL_KINDS := ["back", "twist", "knees", "timber"]
+const RISE_KINDS := ["normal", "kip", "ropes", "wobble"]
+
+
 ## Strike families, written for the lead glove on screen side +1. Each has:
 ## cock (wound-up pose, held while the cue shows), contact (glove at the target, reached exactly on
 ## the impact frame), follow (follow-through during the active frames), sag (the opening).
@@ -247,6 +271,13 @@ const STRIKES := {
 		"contact": {"Lx": 14.0, "Ly": 0.0, "Lz": 2.2, "Ox": -14.0, "Oy": 0.0, "Oz": 2.2, "crouch": 30.0, "y": 30.0, "squash": 0.85},
 		"follow": {"Lx": 10.0, "Ly": 10.0, "Lz": 2.2, "Ox": -10.0, "Oy": 10.0, "Oz": 2.2},
 		"sag": {"Lx": 90.0, "Ly": -110.0, "Lz": 1.2, "Ox": -90.0, "Oy": -110.0, "Oz": 1.2, "crouch": 40.0, "y": 20.0}},
+	# the Referee's arm lock: both arms spread wide like a whistle call (cock), then both hands
+	# snap shut on the wrist at chest height (contact) and twist it (follow)
+	"grab": {"settle": {"Lx": 80.0, "Ly": -200.0, "Ox": -80.0, "Oy": -200.0, "crouch": 10.0},
+		"cock": {"Lx": 300.0, "Ly": -250.0, "Lz": 0.8, "Ox": -300.0, "Oy": -250.0, "Oz": 0.8, "lean": -0.12, "crouch": -14.0, "y": -12.0, "sh": 18.0, "squash": 1.04},
+		"contact": {"Lx": 30.0, "Ly": -60.0, "Lz": 2.1, "Ox": -30.0, "Oy": -40.0, "Oz": 2.1, "lean": 0.12, "crouch": 18.0, "twist": 0.3, "squash": 0.96},
+		"follow": {"Lx": -20.0, "Ly": -20.0, "Lz": 2.15, "Ox": -70.0, "Oy": -80.0, "Oz": 2.15, "twist": 0.75, "lean": 0.14},
+		"sag": {"Lx": 50.0, "Ly": -120.0, "Lz": 1.3, "Ox": -60.0, "Oy": -130.0, "Oz": 1.3, "crouch": 22.0, "lean": 0.06}},
 	# a thrown object (src/data/throws.js): arm cocked behind the shoulder, then flung at the camera;
 	# "contact" here is the release, the object then flies on its own
 	"throw": {"settle": {"Lx": 110.0, "Ly": -230.0, "crouch": 6.0, "twist": -0.2},
@@ -455,28 +486,43 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			# floored by a Coup de grâce: first he spins round the ring, arms windmilling, then drops
 			var sf := float(memo.get("spin", 0))
 			if o.state == "down" and sf > 0.0 and o.f < sf:
-				var w := time * 15.0
-				P = with(_guard_front("high", style), {"gLx": 170.0 * cos(w), "gLy": -260.0 + 110.0 * sin(w), "gRx": -170.0 * cos(w + 2.2), "gRy": -260.0 + 110.0 * sin(w + 2.2),
-					"gLz": 1.0 + 0.3 * sin(w), "gRz": 1.0 + 0.3 * sin(w + 2.2), "headRot": sin(time * 9.0) * 0.35, "headX": sin(time * 9.0) * 26.0,
-					"lean": sin(time * 4.0) * 0.16, "crouch": 18.0 + sin(time * 12.0) * 10.0, "jaw": 1.0, "y": -absf(sin(time * 12.0)) * 26.0})
-				var fo2 := {"look": 0.0, "damage": 1.0, "stars": true}
-				return {"id": "spin", "pose": P, "blend": 0.12, "mood": "dizzy", "face": fo2, "glow": null, "alpha": 1.0}
+				# the finish of the super or element that floored him (render/finish.gd)
+				var fb := Finish.body(String(memo.get("finish", "spin")), float(o.f), sf, time, _guard_front("high", style))
+				return {"id": "finish", "pose": fb.pose, "blend": fb.blend, "mood": fb.mood, "face": fb.face, "glow": null, "alpha": 1.0}
 			var u := 1.0 if o.state == "ko" else clampf((o.f - (sf if o.state == "down" else 0.0)) / 26.0, 0.0, 1.0)
-			P = sample([
-				{"u": 0.22, "p": {"y": -16.0, "lean": -0.18, "headRot": -0.34, "headY": -10.0, "gLx": 150.0, "gLy": -270.0, "gRx": -140.0, "gRy": -250.0, "gLz": 0.9, "gRz": 0.9}, "e": "out"},
-				{"u": 0.55, "p": {"y": 60.0, "crouch": 50.0, "squash": 0.8, "lean": -0.24, "gLy": -170.0, "gRy": -160.0}, "e": "in"},
-				{"u": 1.0, "p": {"y": 150.0, "squash": 0.58, "lean": -0.32, "headRot": -0.4, "headY": 16.0, "crouch": 30.0, "gLx": 150.0, "gLy": -60.0, "gRx": -140.0, "gRy": -80.0}, "e": "back"},
-			], u, _guard_front("high", style))
+			if sf > 0.0 and o.state == "down": u = 1.0  # the finish already laid him down
+			# each boxer falls his own way (memo.fall, set by the fight from his id and the knockdown)
+			var fall := FALLS.get(String(memo.get("fall", "back")), FALLS.back) as Array
+			P = sample(fall, u, _guard_front("high", style))
 			mood = "defeated" if o.state == "ko" or u > 0.6 else "down"
 			blend = 0.03
 		"getup":
-			var dn := {"y": 150.0, "squash": 0.58, "lean": -0.32, "headRot": -0.4, "headY": 16.0, "crouch": 30.0, "gLx": 150.0, "gLy": -60.0, "gRx": -140.0, "gRy": -80.0}
-			P = sample([
-				{"u": 0.35, "p": {"y": 40.0, "squash": 0.8, "lean": -0.1, "crouch": 40.0, "gLx": 70.0, "gLy": -60.0, "gRx": -70.0, "gRy": -60.0, "headRot": -0.1}, "e": "inout"},
-				{"u": 0.7, "p": {"y": 10.0, "squash": 0.97, "lean": 0.08, "crouch": 16.0, "headRot": 0.12}, "e": "inout"},
-				{"u": 1.0, "p": _guard_front("high", style), "e": "back"},
-			], t, with(_guard_front("high", style), dn))
+			var fl := FALLS.get(String(memo.get("fall", "back")), FALLS.back) as Array
+			var dn: Dictionary = fl[fl.size() - 1].p
+			var rise := String(memo.get("rise", "normal"))
+			var steps: Array
+			match rise:
+				"kip":  # a spring: rolls back and kips up in one go
+					steps = [{"u": 0.3, "p": {"y": 170.0, "squash": 0.5, "crouch": 60.0, "lean": -0.4, "gLx": 120.0, "gLy": -300.0, "gRx": -120.0, "gRy": -300.0}, "e": "inout"},
+						{"u": 0.55, "p": {"y": -60.0, "squash": 1.12, "crouch": -20.0, "lean": 0.0, "gLx": 160.0, "gLy": -420.0, "gRx": -160.0, "gRy": -420.0}, "e": "out"},
+						{"u": 1.0, "p": _guard_front("high", style), "e": "back"}]
+				"ropes":  # hauls himself up on an invisible rope, hand over hand
+					steps = [{"u": 0.25, "p": {"y": 90.0, "squash": 0.72, "crouch": 50.0, "lean": 0.22, "gLx": 200.0, "gLy": -330.0, "gRx": 40.0, "gRy": -120.0}, "e": "inout"},
+						{"u": 0.5, "p": {"y": 50.0, "squash": 0.85, "crouch": 34.0, "lean": 0.18, "gLx": 60.0, "gLy": -160.0, "gRx": 190.0, "gRy": -360.0}, "e": "inout"},
+						{"u": 0.75, "p": {"y": 10.0, "squash": 0.96, "crouch": 14.0, "lean": 0.1, "gLx": 210.0, "gLy": -400.0, "gRx": -40.0, "gRy": -200.0}, "e": "inout"},
+						{"u": 1.0, "p": _guard_front("high", style), "e": "back"}]
+				"wobble":  # staggers up and has to find his balance
+					steps = [{"u": 0.4, "p": {"y": 30.0, "squash": 0.86, "lean": -0.2, "crouch": 36.0, "gLx": 90.0, "gLy": -80.0, "gRx": -90.0, "gRy": -80.0}, "e": "inout"},
+						{"u": 0.65, "p": {"y": 0.0, "squash": 1.0, "lean": 0.22, "crouch": 10.0, "gLx": 220.0, "gLy": -300.0, "gRx": -220.0, "gRy": -300.0}, "e": "inout"},
+						{"u": 0.82, "p": {"lean": -0.16, "gLx": 200.0, "gLy": -330.0, "gRx": -200.0, "gRy": -280.0}, "e": "inout"},
+						{"u": 1.0, "p": _guard_front("high", style), "e": "back"}]
+				_:
+					steps = [{"u": 0.35, "p": {"y": 40.0, "squash": 0.8, "lean": -0.1, "crouch": 40.0, "gLx": 70.0, "gLy": -60.0, "gRx": -70.0, "gRy": -60.0, "headRot": -0.1}, "e": "inout"},
+						{"u": 0.7, "p": {"y": 10.0, "squash": 0.97, "lean": 0.08, "crouch": 16.0, "headRot": 0.12}, "e": "inout"},
+						{"u": 1.0, "p": _guard_front("high", style), "e": "back"}]
+			P = sample(steps, t, with(_guard_front("high", style), dn))
 			P.lean += sin(time * 6.0) * 0.05 * (1.0 - t)
+			if rise == "wobble": P.headRot = sin(time * 7.0) * 0.25 * (1.0 - t)
 			mood = "tired"
 		"victory":
 			P = with(_guard_front("high", style), {"gLx": 84.0, "gLy": -400.0 + sin(time * 8.0) * 10.0, "gRx": -84.0, "gRy": -400.0 + cos(time * 8.0) * 10.0, "gLz": 0.9, "gRz": 0.9})
@@ -514,6 +560,20 @@ const PUNCHES := {
 		"follow": {"Lx": 18.0, "Ly": -360.0, "Lz": 0.72, "Ox": -18.0, "Oy": -360.0, "Oz": 0.72, "crouch": 62.0, "y": 52.0}},
 	"comet": {"cock": {"Lx": 120.0, "Ly": -110.0, "Lz": 1.2, "twist": -0.95, "lean": -0.1, "crouch": 86.0, "y": 80.0}, "contact": {"Lx": 6.0, "Ly": -740.0, "Lz": 0.64, "twist": 0.85, "lean": 0.04, "y": -200.0, "crouch": -46.0, "x": -20.0},
 		"follow": {"Lx": 4.0, "Ly": -800.0, "Lz": 0.6, "y": -230.0, "crouch": -50.0}},
+	# 2.0 supers: the boomerang's wide sweeping arc, the meteor's jump and dive, the lighthouse beam
+	# (both fists charged at the chest, then shot straight out), the lightning's low zigzag jab
+	"arc": {"cock": {"Lx": 340.0, "Ly": -250.0, "Lz": 1.2, "twist": -1.45, "lean": -0.1, "sh": 12.0, "x": 50.0, "crouch": 14.0},
+		"contact": {"Lx": -90.0, "Ly": -480.0, "Lz": 0.76, "twist": 1.4, "lean": 0.12, "y": -24.0, "x": -90.0, "hip": 26.0, "crouch": 6.0},
+		"follow": {"Lx": -200.0, "Ly": -440.0, "Lz": 0.82, "twist": 1.6, "lean": 0.14}},
+	"dive": {"cock": {"Lx": 60.0, "Ly": -720.0, "Lz": 1.0, "Ox": -60.0, "Oy": -700.0, "Oz": 1.0, "crouch": -40.0, "y": -170.0, "lean": -0.1, "headY": -12.0},
+		"contact": {"Lx": 14.0, "Ly": -440.0, "Lz": 0.66, "Ox": -30.0, "Oy": -420.0, "Oz": 0.7, "crouch": 50.0, "y": 50.0, "lean": 0.16},
+		"follow": {"Lx": 14.0, "Ly": -400.0, "Lz": 0.68, "Ox": -30.0, "Oy": -390.0, "Oz": 0.72, "crouch": 58.0, "y": 58.0}},
+	"beam": {"cock": {"Lx": 50.0, "Ly": -230.0, "Lz": 1.3, "Ox": -50.0, "Oy": -230.0, "Oz": 1.3, "crouch": 44.0, "y": 36.0, "lean": -0.06, "sh": 14.0, "squash": 0.95},
+		"contact": {"Lx": 16.0, "Ly": -560.0, "Lz": 0.58, "Ox": -16.0, "Oy": -560.0, "Oz": 0.58, "crouch": -10.0, "y": -40.0, "lean": 0.1, "squash": 1.04},
+		"follow": {"Lx": 14.0, "Ly": -580.0, "Lz": 0.56, "Ox": -14.0, "Oy": -580.0, "Oz": 0.56, "y": -50.0}},
+	"zig": {"cock": {"Lx": 110.0, "Ly": -200.0, "Lz": 1.12, "twist": -0.3, "crouch": 30.0, "y": 20.0, "x": 20.0},
+		"contact": {"Lx": 0.0, "Ly": -400.0, "Lz": 0.72, "twist": 0.6, "lean": 0.08, "crouch": 26.0, "y": 10.0, "x": -50.0, "hip": 12.0},
+		"follow": {"Lx": -6.0, "Ly": -395.0, "Lz": 0.72, "twist": 0.7}},
 }
 
 
@@ -527,6 +587,11 @@ static func super_kind(id: String, blow: int, hits: int) -> String:
 		"toupie": return "spin"
 		"volcan": return "comet"
 		"tonnerre": return "hammer" if blow == hits - 1 else ("hook" if blow % 2 else "jab")
+		"blizzard": return "hammer" if blow == hits - 1 else ("hook" if blow % 2 else "jab")
+		"eclair": return "zig" if blow % 2 else "jab"
+		"boomerang": return "arc"
+		"meteore": return "dive"
+		"phare": return "beam"
 	return "upper" if blow == 0 else ("hook" if blow % 2 else "jab")
 
 
@@ -588,6 +653,28 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			P = sample([{"u": 0.2, "p": {"x": sd * 230.0, "lean": sd * 0.26, "headX": sd * 26.0, "y": 14.0, "hip": sd * 20.0, "gLx": -74.0 + sd * 30.0, "gRx": 74.0 + sd * 30.0}, "e": "snap"},
 				{"u": 0.62, "p": {}, "e": "hold"}, {"u": 1.0, "p": _guard_back(), "e": "back"}], u, _guard_back())
 			blend = 0.02
+			if T.get("soapOn", false):
+				# on soap the dodge keeps going: further, arms out like a tightrope walker, and a slow,
+				# wobbly way back
+				var slide := sin(PI * clampf(u * 1.2, 0.0, 1.0))
+				P.x += sd * 110.0 * slide
+				P.lean += sd * 0.08 * slide + sin(time * 14.0) * 0.05 * slide
+				P.gLx += -60.0 * slide
+				P.gRx += 60.0 * slide
+				P.gLy += 40.0 * sin(time * 16.0) * slide
+				P.gRy += 40.0 * cos(time * 16.0) * slide
+		"slip":
+			# a skid out of control: shoots off to the side, arms windmilling, nearly falls, and
+			# scrambles back
+			var sd2 := -1.0 if p.dodge_dir == "L" else 1.0
+			var u2 := float(f) / maxf(1, p.dur)
+			var go := sin(PI * clampf(u2 * 1.1, 0.0, 1.0))
+			var w := time * 18.0
+			P = with(_guard_back(), {"x": sd2 * 380.0 * go, "y": 40.0 * go + absf(sin(time * 11.0)) * 16.0 * go, "lean": sd2 * (0.42 * go + sin(time * 9.0) * 0.1 * go),
+				"headX": -sd2 * 30.0 * go, "headRot": -sd2 * 0.2 * go, "crouch": 26.0 * go,
+				"gLx": -74.0 - 150.0 * go + 70.0 * cos(w) * go, "gLy": -300.0 - 120.0 * go + 90.0 * sin(w) * go,
+				"gRx": 74.0 + 150.0 * go + 70.0 * cos(w + 2.0) * go, "gRy": -300.0 - 120.0 * go + 90.0 * sin(w + 2.0) * go})
+			blend = 0.03
 		"duck":
 			var u := float(f) / maxf(1, p.dur)
 			P = sample([{"u": 0.2, "p": {"y": 150.0, "crouch": 26.0, "gLx": -44.0, "gLy": -330.0, "gRx": 44.0, "gRy": -330.0, "headY": 10.0, "squash": 0.95}, "e": "snap"},
@@ -627,4 +714,17 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 	if phase == "roundBreak":
 		P.gLy = -230.0
 		P.gRy = -230.0
+	# the arm lock: the dead arm hangs, the body sags to that side; in its last frames it shakes and
+	# comes back up (the recovery)
+	if p.lock > 0 and not p.state in ["down", "ko", "victory"]:
+		var sd := -1.0 if p.lock_hand == "L" else 1.0
+		var g := "gL" if p.lock_hand == "L" else "gR"
+		var k := 1.0 if p.lock > 40 else float(p.lock) / 40.0
+		P[g + "x"] = float(P.get(g + "x", 0.0)) + sd * 110.0 * k + sin(time * 50.0) * 20.0 * (1.0 - k) * (1.0 if p.lock < 40 else 0.0)
+		P[g + "y"] = float(P.get(g + "y", 0.0)) + 150.0 * k + sin(time * 3.0) * 10.0 * k
+		P[g + "z"] = lerpf(float(P.get(g + "z", 1.0)), 0.82, k)  # hanging back, away from the camera
+		P.lean = float(P.get("lean", 0.0)) + sd * 0.08 * k
+		P.headX = float(P.get("headX", 0.0)) + sd * 16.0 * k
+		P.headRot = float(P.get("headRot", 0.0)) + sd * 0.06 * k
+		if memo.get("lockShake", 0.0) > 0.0: P[g + "x"] += sin(time * 70.0) * 26.0 * float(memo.lockShake)
 	return {"id": id, "pose": P, "blend": blend, "mood": "focus", "face": {}}

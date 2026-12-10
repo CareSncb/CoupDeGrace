@@ -79,6 +79,11 @@ func _build() -> void:
 					save.superLevel = i + 1
 					pages.append({"kind": "title", "title": "NOUVEAU SUPER COUP", "sub": String(levels[i].name)})
 					pages.append(_line({"who": "rocco", "mood": "victory", "text": "Je t’apprends ma botte secrète : « %s ». %s Remplis ta flèche et lâche-la !" % [String(levels[i].name).capitalize(), String(levels[i].desc)]}))
+			# beating some boxers gives a new element for the lit arrow (tuning.elements)
+			for el in GameData.tuning().get("elements", []):
+				if String(el.get("beat", "")) == String(fights[n - 1].opp):
+					pages.append({"kind": "title", "title": "NOUVEAU POUVOIR", "sub": "%s !" % String(el.name)})
+					pages.append(_line({"who": "rocco", "mood": "jolly", "text": "Tu lui as pris son secret : le pouvoir de la %s. %s Choisis-le dans tes coups spéciaux." % [String(el.name).to_lower(), String(el.desc)]}))
 		else:
 			var lose: Array = story.LOSE_LINES
 			pages.append(_line(lose[int(save.tries) % lose.size()]))

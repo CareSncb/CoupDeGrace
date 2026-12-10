@@ -12,14 +12,19 @@ export class Match {
   /**
    * @param {{tuning:object, opponent:object, difficulty:object, seed?:number}} cfg
    */
-  constructor({ tuning, opponent, difficulty, seed = 1, superLevel = 1 }) {
+  constructor({ tuning, opponent, difficulty, seed = 1, superLevel = 1, element = 'feu' }) {
+    // the hard levels give him more health (difficulty.oppHealth)
+    if (difficulty.oppHealth && difficulty.oppHealth !== 1) opponent = { ...opponent, health: Math.round(opponent.health * difficulty.oppHealth) };
     this.t = tuning; this.diff = difficulty; this.def = opponent;
     this.rng = new Rng(seed);
     this.gagRng = new Rng(seed + 7919); // its own stream: incidents never change the opponent's choices
     this.koRng = new Rng(seed + 104729); // whether a knockdown is the last one
+    this.elemRng = new Rng(seed + 1299709); // the lightning's shocks
+    this.soapRng = new Rng(seed + 15485863); // the soap ring: whether he falls
     this.gag = null; this.gagAt = -1; this.roundFrames = 0;
     this.player = new Player(tuning);
     this.player.superLevel = superLevel;
+    this.player.element = element;
     this.opp = new Opponent(opponent, this.rng, difficulty);
     this.round = 1;
     this.timeLeft = tuning.match.roundSeconds * 60;
@@ -58,6 +63,12 @@ export class Match {
     else if (g.kind === 'player') { p.setState('hit', g.frames); o.setState('guard', g.frames); }
     else { this.phase = 'gag'; this.pf = 0; this.gag = g; p.resetState(); o.setState('guard', 30); }
     return true;
+  }
+
+  /** @returns {object} the player's element (tuning.elements), fire when unknown */
+  element() {
+    const E = this.t.elements ?? [];
+    return E.find((e) => e.id === this.player.element) ?? E[0] ?? { id: 'feu', mult: this.t.fire.mult };
   }
 
   /** @returns {object[]} events since the last call */
@@ -101,7 +112,7 @@ export class Match {
       if (ev[i].type === 'super') this.stats.supers++;
     }
     o.memory.guardFrames = p.state === 'block' ? o.memory.guardFrames + 1 : 0;
-    if (p.state === 'dodge' && p.f === 0) {
+    if ((p.state === 'dodge' || p.state === 'slip') && p.f === 0) {
       o.memory['dodge' + p.dodgeDir]++;
       o.memory.lastDodges.push(p.dodgeDir); if (o.memory.lastDodges.length > 6) o.memory.lastDodges.shift();
     }
@@ -141,12 +152,13 @@ export class Match {
     const base = pu.super ? T.super.damage * lvl.mult / lvl.hits : pu.high ? T.punch.dmgHead : T.punch.dmgBody;
     const riposte = !pu.super && p.riposte > 0;
     const fire = !pu.super && p.onFire;
+    const el = fire ? this.element() : null;
     if (riposte) p.riposte = 0;
     const counterMult = counter ? (o.move?.counterMult ?? T.counter.mult) : 1;
     const armorMult = v.armor && !pu.super ? T.armor.chipMult : 1; // an armoured wind-up only takes a scratch
     const ws = this.def.weakSpot;
     const weak = ws ? isWeakSpot(ws, pu, o, counter, v) : false;
-    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * (fire ? T.fire.mult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
+    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * (fire ? el.mult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
     o.health -= dmg; p.landed = true;
     if (!pu.super) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
     if (weak) p.addMeter(T.weakSpot.meter);
@@ -155,7 +167,7 @@ export class Match {
     if (riposte) s.ripostes++;
     ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak, fire });
     this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
-    if (o.health <= 0) { o.health = 0; this.knockdown('opp', { super: !!pu.super, counter }); return; }
+    if (o.health <= 0) { o.health = 0; this.knockdown('opp', { super: !!pu.super, counter, finish: lvl?.finish ?? (pu.super ? 'spin' : el?.finish ?? '') }); return; }
     if (weak) {
       // the third exploit floors him at once; he gets up with no more health than he had
       const ratio = o.health / this.def.health;
@@ -164,6 +176,10 @@ export class Match {
     }
     if (v.armor) { if (pu.super) o.armorBreak(ev); return; } // only a Coup de grâce stops him
     o.onPunched(counter ? 'counter' : 'hit', ev);
+    if (el?.frost) { o.frost = el.frost; ev.push({ type: 'frost' }); } // ice: he slows down
+    if (el?.shock && this.elemRng.next() < el.shock) { // lightning: sometimes it jolts him
+      o.queue = []; o.setState('stunned', el.shockFrames); ev.push({ type: 'shock' });
+    }
     // some supers leave him dazed after their last blow
     if (lvl?.stun && pu.blow === lvl.hits - 1 && this.phase === 'fight' && o.state !== 'down') o.setState('stunned', lvl.stun);
   }
@@ -173,7 +189,10 @@ export class Match {
     const defense = p.defense();
     const r = resolveAttackOnPlayer(m, defense);
     const dmg = m.damage * this.diff.oppDamage;
-    if (r.result === 'avoided' && m.dodgeWindow && defense !== 'duck' && p.f - T.dodge.invulnFrom > m.dodgeWindow) {
+    // dodged too soon: some moves follow you; on the hard levels every move does (difficulty.dodgeWindow)
+    const dw = Math.min(m.dodgeWindow || Infinity, this.diff.dodgeWindow || Infinity);
+    const from = defense === 'duck' ? T.duck.invulnFrom : T.dodge.invulnFrom;
+    if (r.result === 'avoided' && dw < Infinity && (defense !== 'duck' || this.diff.dodgeWindow) && p.f - from > dw) {
       r.result = 'hit'; r.mult = 1; ev.push({ type: 'early' }); // dodged too soon: he followed
     }
     if (r.result === 'avoided') {
@@ -182,6 +201,12 @@ export class Match {
       if (m.whiffOpen) { o.recoverFrames = m.whiffOpen; o.crashed = true; ev.push({ type: 'crash', say: m.whiffSay }); }
       p.addMeter(perfect ? T.meter.onPerfectDodge : T.meter.onDodge);
       if (perfect) { o.recoverFrames += T.counter.perfectDodgeOpening; s.perfectDodges++; }
+      if (T.soapOn) {
+        // the soap ring: his whiff slides him past you, sometimes onto his backside
+        const fall = this.soapRng.next() < T.soap.oppFall;
+        o.recoverFrames += T.soap.oppSlide + (fall ? T.soap.oppFallFrames : 0);
+        ev.push({ type: fall ? 'oppSlip' : 'oppSlide', dir: m.hand });
+      }
       s.dodges++;
       ev.push({ type: 'dodge', kind: defense, perfect, move: m.id });
       return;
@@ -198,9 +223,16 @@ export class Match {
     const mult = r.mult * (p.committed ? 1.25 : 1);
     p.health -= dmg * mult;
     p.addMeter(-T.meter.lossOnHit);
-    p.setState('hit', T.hitstun); p.buffer = null;
+    // a charging super with armor (tuning.super.levels[].armor) takes the blow and keeps going
+    const armored = p.state === 'super' && T.super.levels[p.punch.level - 1].armor;
+    if (armored) ev.push({ type: 'armor' });
+    else { p.setState('hit', T.hitstun); p.buffer = null; }
     if (m.chill) { p.chill = m.chill; ev.push({ type: 'chill' }); } // frozen gloves: slower punches for a while
     if (m.drain && p.meter > 0) { p.addMeter(-m.drain); ev.push({ type: 'drain' }); } // steals the super meter
+    if (m.lockArm) { // the final boss's arm lock: the arm on that side goes dead for a while
+      p.lock = m.lockArm; p.lockHand = m.hand === 'L' ? 'R' : 'L';
+      ev.push({ type: 'armLock', hand: p.lockHand, frames: m.lockArm });
+    }
     o.recoverFrames = m.recoveryOnHit ?? Math.round(m.recovery * 0.5);
     s.taken++; s.combo = 0;
     ev.push({ type: 'hit', by: 'opp', dmg: dmg * mult, move: m.id, hand: m.hand });
@@ -220,19 +252,23 @@ export class Match {
       const n = this.opp.knockdowns, g = this.def.getup;
       const K = T.oneCountKO;
       const chance = K.base + (cause.super ? K.super : 0) + (cause.counter ? K.counter : 0) + K.perKnockdown * (n - 1);
-      const out = !tko && this.koRng.next() < chance; // this time he stays down for the ten
+      // this time he stays down for the ten (never on the hard levels' first knockdowns)
+      // champions resist (def.tough): less likely to stay down, and one more safe knockdown on the hard levels
+      const tough = this.def.tough ?? 0, safe = (this.diff.safeDowns ?? 0) + (this.diff.safeDowns ? tough : 0);
+      const out = !tko && n > safe && this.koRng.next() < chance * (this.diff.koMult ?? 1) * Math.max(0, 1 - 0.35 * tough);
       const at = n <= g.counts.length && !out ? g.counts[n - 1] - this.diff.getupBonus : 99;
-      const spin = !!cause.super;
-      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0, spin, fall: T.match.fallFrames + (spin ? T.match.spinFrames : 0) };
+      // a finish (a super's, or a lit punch's element) plays before he lies still
+      const spin = !!cause.finish;
+      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0, spin, finish: spin ? cause.finish : '', fall: T.match.fallFrames + (spin ? T.match.spinFrames : 0) };
       this.player.setState('idle'); this.player.buffer = null;
     } else {
       this.player.knockdowns++; this.stats.kdSuffered++;
       this.player.setState('down'); this.player.buffer = null;
       const n = this.player.knockdowns;
-      this.down = { who, count: 0, gauge: 0, need: T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1), tko, spin: false, fall: T.match.fallFrames };
+      this.down = { who, count: 0, gauge: 0, need: T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1), tko, spin: false, finish: '', fall: T.match.fallFrames };
       this.opp.queue = []; this.opp.setState('guard', 9999);
     }
-    ev.push({ type: 'knockdown', who, tko, spin: this.down.spin });
+    ev.push({ type: 'knockdown', who, tko, spin: this.down.spin, finish: this.down.finish });
   }
 
   countStep(inp) {

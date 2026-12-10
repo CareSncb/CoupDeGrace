@@ -30,6 +30,17 @@ var opacity := 1.0
 ## 0..1: the gloves burn (the Coup de grâce arrow is lit).
 var fire := 0.0
 var _fire_t := 0.0
+## The element of the burning gloves (tuning.elements): feu, glace or foudre.
+var element := "feu"
+## 0..1 statuses drawn on the body: ice crust and slowness, electric jolts.
+var frost := 0.0
+var shock := 0.0
+## The arm lock: which glove is cuffed and dead (-1 / 1 by screen side as _glove_of, 0: none), 0..1.
+var cuff_side := 0.0
+var cuff := 0.0
+## 0..1 charred by the fire finish.
+var soot := 0.0
+var _fx_p: Part     # statuses, over everything
 var rim := Color(0.55, 1.0, 0.85)  # arena rim light colour
 
 var _skin: Dictionary
@@ -68,6 +79,7 @@ func _ready() -> void:
 		back_f.show_behind_parent = true
 		_flame_p[sd] = [back_f, _part(_glove_p[sd], _paint_flame.bind(sd, true))]
 	_kick_p = _part(self, _paint_kick)
+	_fx_p = _part(self, _paint_status)
 	_order(false)
 
 
@@ -122,11 +134,18 @@ func _order(swap: bool) -> void:
 func _process(_dt: float) -> void:
 	if look.is_empty() or pose.is_empty() or _body == null: return
 	_fire_t += _dt
-	modulate.a = opacity
-	position = Vector2(P("sx") + P("x"), P("sy") + P("y"))
-	rotation = P("lean")
+	# ice tints the whole body pale blue; a jolt flickers it white and black
+	var tint := Color(1, 1, 1).lerp(Color(0.72, 0.9, 1.18), frost * 0.55).lerp(Color(0.42, 0.37, 0.35), soot * 0.7)
+	if shock > 0.01:
+		var fl := 0.5 + 0.5 * sin(_fire_t * 75.0)
+		tint = tint.lerp(Color(1.35, 1.3, 0.85) if fl > 0.5 else Color(0.55, 0.55, 0.7), shock * 0.3)
+	modulate = Color(tint.r, tint.g, tint.b, opacity)
+	var jolt := Vector2(sin(_fire_t * 97.0), cos(_fire_t * 83.0)) * 7.0 * shock
+	position = Vector2(P("sx") + P("x"), P("sy") + P("y")) + jolt
+	rotation = P("lean") + P("rot")
 	var s := P("scale", 1.0)
-	scale = Vector2(s * P("flipX", 1.0), s * L("height", 1.0))  # flipX: spinning on himself
+	# flipX: spinning on himself; sqX / sqY: the KO finishes squash and stretch the whole body
+	scale = Vector2(s * P("flipX", 1.0) * P("sqX", 1.0), s * L("height", 1.0) * P("sqY", 1.0))
 	_body.scale = Vector2(1.0, P("squash", 1.0))
 	_legs_p.want(Vector3i(roundi(P("crouch")), roundi(P("hip")), roundi(P("kick") * 8.0)))
 	_kick_p.visible = absf(P("kick")) > 0.06
@@ -147,6 +166,9 @@ func _process(_dt: float) -> void:
 			fp.visible = fire > 0.01
 			if fp.visible: fp.queue_redraw()
 		_arm_p[sd].queue_redraw()
+	_fx_p.scale = _body.scale
+	_fx_p.visible = frost > 0.01 or shock > 0.01 or cuff > 0.01
+	if _fx_p.visible: _fx_p.queue_redraw()
 
 
 func _face_key() -> String:
@@ -329,13 +351,32 @@ func _paint_head(ci: CanvasItem) -> void:
 	Head.draw(ci, pose, look, _skin, _hair, view == "back")
 
 
-## Fire around a unit glove: the big blaze behind it, embers and a fringe of licks in front.
+## The lit gloves, by element: fire (blaze behind, embers in front), ice (a crystal crown and cold
+## mist), lightning (a crackling ball of arcs).
 func _paint_flame(ci: CanvasItem, side: float, front: bool) -> void:
 	var up := Vector2.UP.rotated(-rotation)
-	if front:
-		Flame.sparks(ci, Vector2(0, -20), 46.0, _fire_t, fire, side)
-	else:
-		Flame.draw(ci, Vector2(0, -6), 46.0, _fire_t, fire, side * 1.3, up)
+	match element:
+		"glace": ElementFx.ice_glove(ci, Vector2(0, -6), 46.0, _fire_t, fire, side, front)
+		"foudre": ElementFx.zap_glove(ci, Vector2(0, -6), 46.0, _fire_t, fire, side, front)
+		_:
+			if front:
+				Flame.sparks(ci, Vector2(0, -20), 46.0, _fire_t, fire, side)
+			else:
+				Flame.draw(ci, Vector2(0, -6), 46.0, _fire_t, fire, side * 1.3, up)
+
+
+## Statuses over the whole body: ice crust and icicles, electric arcs, the arm-lock cuff.
+func _paint_status(ci: CanvasItem) -> void:
+	var hp: Vector2 = Head.xform(pose, look).origin
+	var gl := {}
+	for sd in [-1.0, 1.0]:
+		var G := _glove_of(sd)
+		gl[sd] = Vector2(G.x, G.y)
+	if frost > 0.01: ElementFx.frost_body(ci, hp, gl[-1.0], gl[1.0], frost, _fire_t, view == "back")
+	if shock > 0.01: ElementFx.shock_body(ci, hp, gl[-1.0], gl[1.0], shock, _fire_t)
+	if cuff > 0.01 and cuff_side != 0.0:
+		var G2 := _glove_of(cuff_side)
+		ElementFx.cuff(ci, Vector2(G2.x, G2.y), maxf(0.3, G2.z) * L("gloveScale", 1.0), cuff, _fire_t)
 
 
 ## A unit glove (radius 46) at the origin; its node is moved and scaled by depth, so it never

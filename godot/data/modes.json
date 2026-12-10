@@ -7,7 +7,8 @@
    "fx": "soap",
    "mods": {
     "dodgeInvuln": 2,
-    "oppSpeed": 0.95
+    "oppSpeed": 0.95,
+    "soap": 1
    }
   },
   {
@@ -363,5 +364,54 @@
    "color": "#f4f4f8",
    "art": "tooth"
   }
- ]
+ ],
+ "minigames": [
+  {
+   "id": "punch",
+   "name": "Punching-ball",
+   "desc": "Tape les coussins du bon poing. Pas les tomates !",
+   "best": "miniBest",
+   "coinDiv": 3
+  },
+  {
+   "id": "dodge",
+   "name": "Esquive-tomates",
+   "desc": "Le public te bombarde : esquive à gauche, à droite, baisse-toi !",
+   "best": "dodgeBest",
+   "coinDiv": 2
+  },
+  {
+   "id": "getup",
+   "name": "Relève-toi !",
+   "desc": "Au tapis ! Tape vite avant que le poulet compte jusqu’à 10 !",
+   "best": "getupBest",
+   "coinDiv": 1
+  }
+ ],
+ "dodge": {
+  "hearts": 3,
+  "flight": [
+   1.6,
+   0.65
+  ],
+  "speedUp": 0.035,
+  "window": 0.45,
+  "hint": 5,
+  "gap": 0.35
+ },
+ "getup": {
+  "rounds": 6,
+  "count": [
+   0.95,
+   0.6
+  ],
+  "perTap": [
+   8,
+   4
+  ],
+  "drain": [
+   4,
+   22
+  ]
+ }
 }

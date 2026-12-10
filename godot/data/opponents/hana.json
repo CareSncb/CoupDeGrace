@@ -487,5 +487,6 @@
  "lines": {
   "intro": "Ne cligne pas des yeux.",
   "win": "Tu n’as rien vu venir."
- }
+ },
+ "tough": 0
 }

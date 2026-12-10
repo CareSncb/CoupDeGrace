@@ -51,10 +51,38 @@ static func erase_slot(i: int) -> void:
 ## unlocked), beaten (opponent id -> wins against them), wins, totals (career sums of fight
 ## stats), gagsSeen (incident ids met), superLevel (the super punch equipped, 1-based), gloves and
 ## item (the locker: data/gear.json).
+## The story order before 2.0 (bronze, argent, or, platine, legendes): old saves count in it.
+const OLD_STORY := ["metronome", "pia", "brioche", "ixchel", "volt", "mirela", "toro", "constance", "kazimir", "lulu", "notaire", "amaru",
+	"hana", "titan", "vesper", "imperia", "sasha", "gus", "bjorn", "ada", "rafael", "tess", "kiro", "sam"]
+
+
+## Moves a save made before 2.0 to the new story of all 49 boxers: it goes on from the first
+## fight of the new order not yet won (in the old story, or in free fight).
+static func _migrate_story(d: Dictionary) -> void:
+	if int(d.storyV) >= 2: return
+	var won := {}
+	for i in mini(int(d.story), OLD_STORY.size()): won[OLD_STORY[i]] = true
+	for k in d.beaten: won[k] = true
+	var n := 0
+	for f in load_json("res://data/story.json").FIGHTS:
+		if not won.has(String(f.opp)): break
+		n += 1
+	d.story = n if int(d.story) > 0 else 0
+	d.storyV = 2
+
+
+## Where a boxer's fight is in the story (0-based), or -1.
+static func story_index(opp: String) -> int:
+	var F: Array = load_json("res://data/story.json").FIGHTS
+	for i in F.size():
+		if String(F[i].opp) == opp: return i
+	return -1
+
+
 static func load_save(i := 0) -> Dictionary:
 	var path := slot_path(i if i > 0 else slot)
 	slot_used(1)
-	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun", "coins": 0, "owned": [], "champ": {}, "tour": {}, "tourBest": 0, "dailyDone": "", "dailyStreak": 0, "survie": {}, "survieBest": 0, "miniBest": 0, "gold": {}, "difficulty": "normal", "mirror": false}
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun", "coins": 0, "owned": [], "champ": {}, "tour": {}, "tourBest": 0, "dailyDone": "", "dailyStreak": 0, "survie": {}, "survieBest": 0, "miniBest": 0, "dodgeBest": 0, "getupBest": 0, "gold": {}, "difficulty": "normal", "mirror": false, "storyV": 0, "element": "feu", "finishes": []}
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
@@ -62,6 +90,7 @@ static func load_save(i := 0) -> Dictionary:
 				if not parsed.has(k): continue
 				if d[k] is int: d[k] = int(parsed[k])
 				elif typeof(parsed[k]) == typeof(d[k]): d[k] = parsed[k]
+	_migrate_story(d)
 	return d
 
 
@@ -73,6 +102,22 @@ static func super_unlocked(lv: int, save: Dictionary = {}) -> bool:
 	var L: Dictionary = levels[lv - 1]
 	if L.has("beat"): return (s.beaten as Dictionary).has(String(L.beat))  # won in free fight
 	return int(s.story) >= int(L.get("unlock", 0))
+
+
+## Whether an element of the lit arrow (tuning.elements) is unlocked: fire always, the others
+## once their boxer is beaten (story or free fight).
+static func element_unlocked(id: String, save: Dictionary = {}) -> bool:
+	var s := save if not save.is_empty() else load_save()
+	for e in tuning().get("elements", []):
+		if String(e.id) == id: return not e.has("beat") or (s.beaten as Dictionary).has(String(e.beat))
+	return false
+
+
+## The element to fight with: the chosen one if unlocked, otherwise fire.
+static func chosen_element(save: Dictionary = {}) -> String:
+	var s := save if not save.is_empty() else load_save()
+	var id := String(s.get("element", "feu"))
+	return id if element_unlocked(id, s) else "feu"
 
 
 ## The super punch to use in a fight: the equipped one if unlocked, otherwise the first.
@@ -133,8 +178,9 @@ static func champ_look(champ: Dictionary) -> Dictionary:
 	var acc: Array = []
 	acc.append_array(face.get("acc", []))
 	acc.append_array(hat.get("acc", []))
-	return {"skin": sk.skin, "skinShade": sk.shade, "hair": champ_option("hair", String(champ.hair)).color,
-		"hairStyle": champ_option("hairStyle", String(champ.hairStyle)).id, "eyes": champ_option("eyes", String(champ.eyes)).color,
+	var paint: Array = face.get("paint", [sk.skin, sk.shade])  # a face paint covers the skin
+	return {"skin": paint[0], "skinShade": paint[1], "hair": champ_option("hair", String(champ.hair)).color,
+		"hairStyle": hat.get("hairStyle", champ_option("hairStyle", String(champ.hairStyle)).id), "eyes": champ_option("eyes", String(champ.eyes)).color,
 		"shorts": champ_option("shorts", String(champ.shorts)).color, "trim": champ_option("trim", String(champ.trim)).color,
 		"moustache": face.get("moustache", false), "acc": acc, "jaw": "square", "nose": "button"}
 

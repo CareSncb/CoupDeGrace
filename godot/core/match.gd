@@ -24,6 +24,8 @@ var score = null
 var frame := 0
 var gag_rng: Rng          # its own stream: incidents never change the opponent's choices
 var ko_rng: Rng           # whether a knockdown is the last one
+var elem_rng: Rng         # the lightning's shocks
+var soap_rng: Rng         # the soap ring: whether he falls
 var gag = null            # the running 'pause' incident (Dictionary) or null
 var gag_at := -1
 var round_frames := 0
@@ -35,16 +37,23 @@ var stats := {
 }
 
 
-func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, seed_value: int = 1, super_level: int = 1) -> void:
+func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, seed_value: int = 1, super_level: int = 1, element := "feu") -> void:
+	# the hard levels give him more health (difficulty.oppHealth)
+	if float(difficulty.get("oppHealth", 1.0)) != 1.0:
+		opponent = opponent.duplicate()
+		opponent.health = OpponentAI.jround(float(opponent.health) * float(difficulty.oppHealth))
 	t = tuning; diff = difficulty; def = opponent
 	rng = Rng.new(seed_value)
 	player = Player.new(t)
 	player.super_level = super_level
+	player.element = element
 	opp = OpponentAI.new(def, rng, diff)
 	time_left = int(t.match.roundSeconds) * 60
 	events.append({"type": "intro", "round": 1})
 	gag_rng = Rng.new(seed_value + 7919)
 	ko_rng = Rng.new(seed_value + 104729)
+	elem_rng = Rng.new(seed_value + 1299709)
+	soap_rng = Rng.new(seed_value + 15485863)
 	plan_gag()
 
 
@@ -82,6 +91,14 @@ func maybe_gag() -> bool:
 
 
 ## Events since the last call.
+## The player's element (tuning.elements), fire when unknown.
+func element() -> Dictionary:
+	var E: Array = t.get("elements", [])
+	for e in E:
+		if String(e.id) == player.element: return e
+	return E[0] if E.size() else {"id": "feu", "mult": t.fire.mult}
+
+
 func drain_events() -> Array:
 	var e := events
 	events = []
@@ -132,7 +149,7 @@ func fight_step() -> void:
 		if ev[i].type == "punch" or ev[i].type == "super": stats.thrown += 1
 		if ev[i].type == "super": stats.supers += 1
 	o.memory.guardFrames = o.memory.guardFrames + 1 if p.state == "block" else 0
-	if p.state == "dodge" and p.f == 0:
+	if (p.state == "dodge" or p.state == "slip") and p.f == 0:
 		o.memory["dodge" + p.dodge_dir] += 1
 		o.memory.lastDodges.append(p.dodge_dir)
 		if o.memory.lastDodges.size() > 6: o.memory.lastDodges.pop_front()
@@ -182,13 +199,14 @@ func resolve_punch(pu: Dictionary) -> void:
 	var riposte: bool = not pu.super and p.riposte > 0
 	if riposte: p.riposte = 0
 	var fire: bool = not pu.super and p.on_fire()
+	var el: Dictionary = element() if fire else {}
 	var counter_mult: float = 1.0
 	if counter: counter_mult = float(o.move.get("counterMult", T.counter.mult)) if o.move != null else float(T.counter.mult)
 	var armor: bool = v.get("armor", false)
 	var armor_mult: float = float(T.armor.chipMult) if armor and not pu.super else 1.0  # an armoured wind-up only takes a scratch
 	var ws: Dictionary = def.get("weakSpot", {})
 	var weak: bool = not ws.is_empty() and HitResolve.is_weak_spot(ws, pu, o, counter, v)
-	var dmg: float = base * r.mult * counter_mult * (1.0 if weak else armor_mult) * (float(T.counter.riposteMult) if riposte else 1.0) * (float(T.fire.mult) if fire else 1.0) * zone * (float(T.weakSpot.mult) if weak else 1.0) * float(diff.playerDamage)
+	var dmg: float = base * r.mult * counter_mult * (1.0 if weak else armor_mult) * (float(T.counter.riposteMult) if riposte else 1.0) * (float(el.mult) if fire else 1.0) * zone * (float(T.weakSpot.mult) if weak else 1.0) * float(diff.playerDamage)
 	o.health -= dmg; p.landed = true
 	if not pu.super: p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
 	if weak: p.add_meter(T.weakSpot.meter)
@@ -201,7 +219,8 @@ func resolve_punch(pu: Dictionary) -> void:
 	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter or weak else T.hitstop.hit))
 	if o.health <= 0:
 		o.health = 0.0
-		knockdown("opp", {"super": bool(pu.super), "counter": counter})
+		var fin: String = String(lvl.get("finish", "spin")) if lvl != null else ("spin" if pu.super else (String(el.get("finish", "")) if fire else ""))
+		knockdown("opp", {"super": bool(pu.super), "counter": counter, "finish": fin})
 		return
 	if weak:
 		# the third exploit floors him at once; he gets up with no more health than he had
@@ -213,6 +232,10 @@ func resolve_punch(pu: Dictionary) -> void:
 		if pu.super: o.armor_break(ev)  # only a Coup de grace stops him
 		return
 	o.on_punched("counter" if counter else "hit", ev)
+	if el.has("frost"):  # ice: he slows down
+		o.frost = int(el.frost); ev.append({"type": "frost"})
+	if el.has("shock") and elem_rng.next() < float(el.shock):  # lightning: sometimes it jolts him
+		o.queue = []; o.set_state("stunned", int(el.shockFrames)); ev.append({"type": "shock"})
 	# some supers leave him dazed after their last blow
 	if lvl != null and lvl.has("stun") and int(pu.blow) == int(lvl.hits) - 1 and phase == "fight" and o.state != "down": o.set_state("stunned", int(lvl.stun))
 
@@ -226,7 +249,12 @@ func resolve_attack(m: Dictionary) -> void:
 	var defense := p.defense()
 	var r := HitResolve.attack_on_player(m, defense)
 	var dmg: float = float(m.damage) * float(diff.oppDamage)
-	if r.result == "avoided" and m.get("dodgeWindow", 0) and defense != "duck" and p.f - T.dodge.invulnFrom > m.dodgeWindow:
+	# dodged too soon: some moves follow you; on the hard levels every move does (difficulty.dodgeWindow)
+	var dw := INF
+	if m.get("dodgeWindow", 0): dw = float(m.dodgeWindow)
+	if diff.get("dodgeWindow", 0): dw = minf(dw, float(diff.dodgeWindow))
+	var from_f: int = int(T.duck.invulnFrom if defense == "duck" else T.dodge.invulnFrom)
+	if r.result == "avoided" and dw < INF and (defense != "duck" or diff.get("dodgeWindow", 0)) and p.f - from_f > dw:
 		r.result = "hit"; r.mult = 1.0; ev.append({"type": "early"})  # dodged too soon: he followed
 	if r.result == "avoided":
 		var perfect: bool = defense != "duck" and p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin
@@ -236,6 +264,11 @@ func resolve_attack(m: Dictionary) -> void:
 		p.add_meter(T.meter.onPerfectDodge if perfect else T.meter.onDodge)
 		if perfect:
 			o.recover_frames += int(T.counter.perfectDodgeOpening); s.perfectDodges += 1
+		if T.get("soapOn", false):
+			# the soap ring: his whiff slides him past you, sometimes onto his backside
+			var fall: bool = soap_rng.next() < float(T.soap.oppFall)
+			o.recover_frames += int(T.soap.oppSlide) + (int(T.soap.oppFallFrames) if fall else 0)
+			ev.append({"type": "oppSlip" if fall else "oppSlide", "dir": m.hand})
 		s.dodges += 1
 		ev.append({"type": "dodge", "kind": defense, "perfect": perfect, "move": m.id})
 		return
@@ -251,11 +284,18 @@ func resolve_attack(m: Dictionary) -> void:
 	var mult: float = r.mult * (1.25 if p.committed() else 1.0)
 	p.health -= dmg * mult
 	p.add_meter(-T.meter.lossOnHit)
-	p.set_state("hit", int(T.hitstun)); p.buffer = null
+	# a charging super with armor (tuning.super.levels[].armor) takes the blow and keeps going
+	var armored: bool = p.state == "super" and bool(T.super.levels[int(p.punch.level) - 1].get("armor", false))
+	if armored: ev.append({"type": "armor"})
+	else:
+		p.set_state("hit", int(T.hitstun)); p.buffer = null
 	if m.get("chill", 0):
 		p.chill = int(m.chill); ev.append({"type": "chill"})  # frozen gloves: slower punches for a while
 	if m.get("drain", 0) and p.meter > 0:
 		p.add_meter(-float(m.drain)); ev.append({"type": "drain"})  # steals the super meter
+	if m.get("lockArm", 0):  # the final boss's arm lock: the arm on that side goes dead for a while
+		p.lock = int(m.lockArm); p.lock_hand = "R" if m.hand == "L" else "L"
+		ev.append({"type": "armLock", "hand": p.lock_hand, "frames": int(m.lockArm)})
 	o.recover_frames = int(m.recoveryOnHit) if m.has("recoveryOnHit") else OpponentAI.jround(m.recovery * 0.5)
 	s.taken += 1; s.combo = 0
 	ev.append({"type": "hit", "by": "opp", "dmg": dmg * mult, "move": m.id, "hand": m.hand})
@@ -277,21 +317,26 @@ func knockdown(who: String, cause: Dictionary = {}) -> void:
 		var g: Dictionary = def.getup
 		var K: Dictionary = T.oneCountKO
 		var chance: float = float(K.base) + (float(K.super) if cause.get("super", false) else 0.0) + (float(K.counter) if cause.get("counter", false) else 0.0) + float(K.perKnockdown) * (n - 1)
-		var out: bool = not tko and ko_rng.next() < chance  # this time he stays down for the ten
+		# this time he stays down for the ten (never on the hard levels' first knockdowns)
+		# champions resist (def.tough): less likely to stay down, and one more safe knockdown on the hard levels
+		var tough: int = int(def.get("tough", 0))
+		var safe: int = int(diff.get("safeDowns", 0)) + (tough if int(diff.get("safeDowns", 0)) > 0 else 0)
+		var out: bool = not tko and n > safe and ko_rng.next() < chance * float(diff.get("koMult", 1.0)) * maxf(0.0, 1.0 - 0.35 * tough)
 		var at: int = int(g.counts[n - 1] - diff.getupBonus) if n <= g.counts.size() and not out else 99
-		var spin: bool = cause.get("super", false)
+		# a finish (a super's, or a lit punch's element) plays before he lies still
+		var spin: bool = String(cause.get("finish", "")) != ""
 		down = {"who": who, "count": 0, "getupAt": 99 if tko else at,
 			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko, "healed": 0.0,
-			"spin": spin, "fall": int(T.match.fallFrames) + (int(T.match.spinFrames) if spin else 0)}
+			"spin": spin, "finish": String(cause.get("finish", "")) if spin else "", "fall": int(T.match.fallFrames) + (int(T.match.spinFrames) if spin else 0)}
 		player.set_state("idle"); player.buffer = null
 	else:
 		player.knockdowns += 1; stats.kdSuffered += 1
 		player.set_state("down"); player.buffer = null
 		var n := player.knockdowns
 		down = {"who": who, "count": 0, "gauge": 0.0, "need": float(T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1)), "tko": tko,
-			"spin": false, "fall": int(T.match.fallFrames)}
+			"spin": false, "finish": "", "fall": int(T.match.fallFrames)}
 		opp.queue = []; opp.set_state("guard", 9999)
-	events.append({"type": "knockdown", "who": who, "tko": tko, "spin": down.spin})
+	events.append({"type": "knockdown", "who": who, "tko": tko, "spin": down.spin, "finish": down.finish})
 
 
 func count_step(inp: Dictionary) -> void:

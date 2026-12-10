@@ -35,6 +35,10 @@ var say = null  # String or null
 var dark := 0
 var dark_total := 0
 var parry_open := 0
+var frost := 0          # frozen by ice punches: frames left (he moves slower)
+var raged := false      # angry (difficulty rageAt): faster
+var follow_ups := 0     # follow-up attacks since the last pattern step (difficulty followUp)
+const SLOWED := ["guard", "telegraph", "active", "recover", "feint", "block", "cover", "taunt"]
 var state := "guard"
 var f := 0
 var dur := 0
@@ -58,7 +62,7 @@ func set_state(s: String, d: int = 0) -> void:
 
 
 func speed() -> float:
-	return float(def.phases[phase].speed) * float(diff.oppSpeed)
+	return float(def.phases[phase].speed) * float(diff.oppSpeed) * (float(diff.rageSpeed) if raged else 1.0)
 
 
 ## JavaScript Math.round for the positive values used here.
@@ -158,6 +162,8 @@ func is_special(p: Dictionary) -> bool:
 ## preferring a special the player has not seen yet this fight.
 func next_step(events: Array) -> void:
 	update_phase()
+	if not raged and float(diff.get("rageAt", 0.0)) > 0.0 and health < float(def.health) * float(diff.rageAt):
+		raged = true; events.append({"type": "rage"})
 	if queue.is_empty():
 		var usable: Array = []
 		for p in def.phases[phase].patterns:
@@ -177,12 +183,27 @@ func next_step(events: Array) -> void:
 		since_special = 0 if is_special(pick) else since_special + 1
 		queue = (pick.steps as Array).duplicate()
 	var step: Dictionary = queue.pop_front()
-	say = null; healing = 0.0
+	say = null; healing = 0.0; follow_ups = 0
 	if step.has("wait"):
 		var j: int = int(def.phases[phase].get("jitter", 0))
 		set_state("guard", frames(float(step.wait) + (rng.range_int(-j, j) if j else 0)))
 	elif step.get("move"):
-		start_move(step.move, events)
+		var fm: Dictionary = def.moves.get(step.move, {})
+		var mid: String = step.move
+		var alt := punish_habit(fm)
+		if not alt.is_empty():
+			fm = alt; mid = String(alt.id)
+			say = def.get("lines", {}).get("predict", "JE T’AI VU VENIR !"); events.append({"type": "readYou"})
+		if float(diff.get("feint", 0.0)) > 0.0 and not step.get("real", false) and not fm.is_empty() and rng.next() < float(diff.feint):
+			# a fake first: half a wind-up, then the real one right after
+			queue.push_front({"move": mid, "real": true})
+			move = fm
+			set_state("feint", frames(float(jround(float(fm.telegraph) * 0.45))))
+			events.append({"type": "telegraph", "move": fm.id, "cue": fm.cue, "feint": true})
+		else:
+			var keep = say
+			start_move(mid, events)
+			if not alt.is_empty(): say = keep
 	elif step.get("feint"):
 		move = def.moves[step.feint]
 		set_state("feint", frames(float(step.at)))
@@ -217,12 +238,52 @@ func next_step(events: Array) -> void:
 		events.append({"type": "taunt", "say": say, "heal": step.has("heal") and step.heal})
 
 
+## The ids of the moves his current phase uses.
+func phase_moves() -> Array:
+	var ids: Array = []
+	for p in def.phases[phase].patterns:
+		for st in p.steps:
+			if st.get("move") and not ids.has(st.move): ids.append(st.move)
+	return ids
+
+
+## The hard levels read habits (difficulty.punish): three dodges the same way in a row, and he may
+## swap a move that can be dodged that way for one that cannot. Returns the move, or {}.
+func punish_habit(m: Dictionary) -> Dictionary:
+	var P: float = float(diff.get("punish", 0.0))
+	var d: Array = (memory.lastDodges as Array).slice(-3)
+	if P <= 0.0 or m.is_empty() or d.size() < 3 or d[0] != d[1] or d[1] != d[2] or not (m.avoid as Array).has("dodge" + String(d[0])): return {}
+	if rng.next() >= P: return {}
+	var ok: Array = []
+	for id in phase_moves():
+		var x: Dictionary = def.moves.get(id, {})
+		if not x.is_empty() and not (x.avoid as Array).has("dodge" + String(d[0])) and (x.avoid as Array).size() > 0: ok.append(x)
+	if ok.is_empty(): return {}
+	memory.lastDodges = []  # he only reads it once: change and he must read you again
+	return ok[rng.range_int(0, ok.size() - 1)]
+
+
+## After an attack, the hard levels may throw one more straight away (difficulty.followUp).
+func follow_up(events: Array) -> bool:
+	var F: float = float(diff.get("followUp", 0.0))
+	if F <= 0.0 or follow_ups >= 1 or not queue.is_empty() or rng.next() >= F: return false
+	var ids: Array = phase_moves().filter(func(id): return id != move.id and not def.moves[id].get("chain"))
+	if ids.is_empty(): return false
+	follow_ups += 1
+	var m: Dictionary = def.moves[ids[rng.range_int(0, ids.size() - 1)]]
+	start_move(String(m.id), events)
+	state = "telegraph"; dur = maxi(8, jround(dur * 0.7))
+	events.append({"type": "combo"})
+	return true
+
+
 func start_move(id: String, events: Array) -> void:
 	assert(def.moves.has(id), "Unknown move %s for %s" % [id, def.id])
 	var m: Dictionary = def.moves[id]
 	move = m; hits_in_row = 0; thrown[id] = true
 	recover_frames = jround(float(m.recovery) * float(diff.recoveryMult))
-	set_state("telegraph", frames(float(m.telegraph)))
+	var j: float = float(diff.get("tellJitter", 0.0))  # hard levels: no two wind-ups alike
+	set_state("telegraph", frames(float(m.telegraph) * (1.0 + (rng.next() * 2.0 - 1.0) * j) if j > 0.0 else float(m.telegraph)))
 	events.append({"type": "telegraph", "move": m.id, "cue": m.cue})
 
 
@@ -234,6 +295,10 @@ func cover(events: Array) -> void:
 
 ## Advances one frame. Returns the move reaching its impact frame this frame, or null.
 func tick(events: Array):
+	if frost > 0:
+		# frozen: one frame in four stands still
+		frost -= 1
+		if frost % 4 == 1 and SLOWED.has(state): return null
 	f += 1; clock += 1
 	if dark > 0:
 		dark -= 1
@@ -251,7 +316,7 @@ func tick(events: Array):
 				if move.get("chain"):
 					var keep = say
 					start_move(move.chain, events); say = keep
-				else:
+				elif not follow_up(events):
 					set_state("recover", recover_frames)
 		"feint":
 			if f >= dur:

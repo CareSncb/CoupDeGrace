@@ -11,6 +11,7 @@ const INK := Color(0.05, 0.02, 0.06)
 var t := 0.0
 var active := false
 var title := "COUP DE GRÂCE !"
+var element := "feu"  # the band burns, freezes or crackles
 var _look := {}
 var _skin := {}
 var _hair := {}
@@ -96,9 +97,20 @@ func _draw() -> void:
 func _paint_band(ci: CanvasItem) -> void:
 	var band := _band_poly()
 	var dx := band[0].x + 200.0
-	ci.draw_polygon(band, PackedColorArray([Color("#ffcf3a"), Color("#ff6a1a"), Color("#b0140c"), Color("#ff8a1c")]))
-	for k in 9:
-		Flame.draw(ci, Vector2(dx + k * 240.0 + 60.0, 900.0 - k * 11.0), 120.0, t * 1.5, 1.0, k * 1.9)
+	match element:
+		"glace":
+			ci.draw_polygon(band, PackedColorArray([Color("#e8fbff"), Color("#7fd6ff"), Color("#1a5fa0"), Color("#9fe4ff")]))
+			for k in 9:
+				ElementFx.ice_glove(ci, Vector2(dx + k * 240.0 + 60.0, 860.0 - k * 11.0), 90.0, t * 1.5, 1.0, 1.0, k % 2 == 0)
+		"foudre":
+			ci.draw_polygon(band, PackedColorArray([Color("#fffbd0"), Color("#ffe14a"), Color("#6a4a00"), Color("#ffd21a")]))
+			for k in 6:
+				var x0 := dx + k * 340.0
+				ElementFx.draw_bolt(ci, ElementFx.bolt(Vector2(x0, 260), Vector2(x0 + 120, 960), 60.0, t * 3.0, k * 5.0, 7), 9.0, 1.0)
+		_:
+			ci.draw_polygon(band, PackedColorArray([Color("#ffcf3a"), Color("#ff6a1a"), Color("#b0140c"), Color("#ff8a1c")]))
+			for k in 9:
+				Flame.draw(ci, Vector2(dx + k * 240.0 + 60.0, 900.0 - k * 11.0), 120.0, t * 1.5, 1.0, k * 1.9)
 	# halftone dots in the upper part
 	for y in range(250, 520, 26):
 		for x in range(0, 1920, 26):

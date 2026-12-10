@@ -5,13 +5,14 @@
  * mods (shared by locker items, rules and cards, applied by applyMods to copies of the tuning and
  * difficulty): playerDamage, meterMult, oppSpeed, oppDamage, recoveryMult (multipliers);
  * punchRecovery, perfectWithin, dodgeInvuln, oneCountKO, playerHealth (added); meterStart (the
- * Coup de grâce arrow starts that full, 0..1, read by the fight scene).
+ * Coup de grâce arrow starts that full, 0..1, read by the fight scene); soap (the slippery ring:
+ * tuning.soap, played by the core).
  * fx: what the fight scene draws or changes for a rule (see godot/render/rules_fx.gd).
  */
 import { Rng } from '../core/rng.js';
 
 export const RULES = [
-  { id: 'savon', name: 'Ring savonneux', desc: 'Tout le monde glisse ! Tes esquives vont plus loin.', fx: 'soap', mods: { dodgeInvuln: 2, oppSpeed: 0.95 } },
+  { id: 'savon', name: 'Ring savonneux', desc: 'Tout le monde glisse ! Tes esquives vont plus loin.', fx: 'soap', mods: { dodgeInvuln: 2, oppSpeed: 0.95, soap: 1 } },
   { id: 'trampoline', name: 'Ring trampoline', desc: 'Le ring rebondit : boing, boing !', fx: 'bounce', mods: { meterMult: 1.15 } },
   { id: 'lune', name: 'Sur la Lune', desc: 'Gravité lunaire : tout flotte, il frappe plus lentement.', fx: 'moon', mods: { oppSpeed: 0.85 } },
   { id: 'tetes', name: 'Grosses têtes', desc: 'Des têtes ÉNORMES.', fx: 'bighead', mods: {} },
@@ -75,6 +76,7 @@ export function applyMods(tuning, difficulty, mods = {}) {
   if (m.oneCountKO) t.oneCountKO.base += m.oneCountKO;
   if (m.playerHealth) t.player.health += m.playerHealth;
   if (m.meterStart) t.meterStart = Math.min(1, (t.meterStart ?? 0) + m.meterStart);
+  if (m.soap) t.soapOn = true;
   return { tuning: t, difficulty: d };
 }
 
@@ -221,8 +223,42 @@ export function padLife(n) { return Math.max(MINIGAME.life[1], MINIGAME.life[0] 
 /** The points for one more hit when the combo was n. */
 export function padPoints(n) { return MINIGAME.points[Math.min(MINIGAME.points.length - 1, Math.floor(n / 5))]; }
 
-/** Coins for a score. */
-export function miniCoins(score) { return Math.min(MINIGAME.coinMax, Math.floor(score / MINIGAME.coinDiv)); }
+/** Coins for a score (coinDiv: the game's own divisor, MINIGAMES). */
+export function miniCoins(score, coinDiv = MINIGAME.coinDiv) { return Math.min(MINIGAME.coinMax, Math.floor(score / coinDiv)); }
+
+/** The mini-games of the gym, with the save key of their best score. */
+export const MINIGAMES = [
+  { id: 'punch', name: 'Punching-ball', desc: 'Tape les coussins du bon poing. Pas les tomates !', best: 'miniBest', coinDiv: 3 },
+  { id: 'dodge', name: 'Esquive-tomates', desc: 'Le public te bombarde : esquive à gauche, à droite, baisse-toi !', best: 'dodgeBest', coinDiv: 2 },
+  { id: 'getup', name: 'Relève-toi !', desc: 'Au tapis ! Tape vite avant que le poulet compte jusqu’à 10 !', best: 'getupBest', coinDiv: 1 },
+];
+
+/**
+ * ESQUIVE-TOMATES: tomatoes fly at you from the left (dodge right), from the right (dodge left)
+ * or straight (duck). Three hearts; each dodge scores and the next one flies faster. The first
+ * `hint` throws show which way to go.
+ */
+export const DODGE = { hearts: 3, flight: [1.6, 0.65], speedUp: 0.035, window: 0.45, hint: 5, gap: 0.35 };
+
+/** What dodges a throw: from the left you go right, from the right you go left, straight you duck. */
+export function dodgeNeed(from) { return { L: 'right', R: 'left', C: 'down' }[from]; }
+
+/** The flight time (seconds) of throw n (0-based). */
+export function dodgeFlight(n) { return Math.max(DODGE.flight[1], DODGE.flight[0] - DODGE.speedUp * n); }
+
+/**
+ * RELÈVE-TOI !: you are on the floor; tap as fast as you can to fill the bar before the chicken
+ * counts to 10. The bar drains by itself; each round counts faster, each tap fills less and the
+ * bar drains faster. Score: 10 per round got up + the counts left.
+ */
+export const GETUP = { rounds: 6, count: [0.95, 0.6], perTap: [8, 4], drain: [4, 22] };
+
+/** The numbers of round r (0-based): seconds per count, bar per tap (%), drain per second (%). */
+export function getupLevel(r) {
+  const k = Math.min(1, r / (GETUP.rounds - 1));
+  const lerp = ([a, b]) => a + (b - a) * k;
+  return { count: lerp(GETUP.count), perTap: lerp(GETUP.perTap), drain: lerp(GETUP.drain) };
+}
 
 /** The crowd throws bouquets on a knockdown you score, tomatoes when you hit the floor. */
 export const CROWD = { bouquets: 9, tomatoes: 7 };

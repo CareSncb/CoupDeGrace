@@ -7,7 +7,8 @@ extends RefCounted
 ## Stats of one fight, filled by fight.gd from the events (see src/data/trophies.js for the list).
 static func new_fight_stats() -> Dictionary:
 	return {"hitsTaken": 0, "counters": 0, "perfectDodges": 0, "maxCombo": 0, "weakSpots": 0, "supers": 0, "superKO": 0,
-		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0, "oppDowns": 0, "hard": 0, "mirror": 0}
+		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0, "oppDowns": 0, "hard": 0, "mirror": 0,
+		"expert": 0, "armFreed": 0, "frostHits": 0, "shocks": 0, "oppSlips": 0, "finish": ""}
 
 
 static func all() -> Array:
@@ -34,6 +35,8 @@ static func record_fight(opp: String, won: bool, method: String, fs: Dictionary)
 	for k in fs:
 		if fs[k] is int or fs[k] is float:
 			save.totals[k] = float(save.totals.get(k, 0)) + float(fs[k])
+	# the KO finishes seen (trophy finisseur)
+	if String(fs.get("finish", "")) != "" and not (save.finishes as Array).has(String(fs.finish)): save.finishes.append(String(fs.finish))
 	for g in fs.gagIds:
 		if not (save.gagsSeen as Array).has(g): save.gagsSeen.append(g)
 	var got := unlock(save, fs, won, method)

@@ -2,7 +2,8 @@
  "order": [
   "facile",
   "normal",
-  "difficile"
+  "difficile",
+  "legende"
  ],
  "levels": {
   "facile": {
@@ -12,7 +13,11 @@
    "playerDamage": 1.2,
    "recoveryMult": 1.25,
    "getupBonus": 1,
-   "specialEvery": 4
+   "specialEvery": 4,
+   "mods": {
+    "dodgeInvuln": 3,
+    "perfectWithin": 2
+   }
   },
   "normal": {
    "label": "Normal",
@@ -25,12 +30,49 @@
   },
   "difficile": {
    "label": "Difficile",
-   "oppSpeed": 1.15,
+   "oppSpeed": 1.12,
    "oppDamage": 1.3,
    "playerDamage": 0.9,
-   "recoveryMult": 0.85,
+   "recoveryMult": 0.8,
    "getupBonus": -1,
-   "specialEvery": 2
+   "specialEvery": 2,
+   "safeDowns": 1,
+   "koMult": 0.5,
+   "oppHealth": 1.1,
+   "dodgeWindow": 20,
+   "feint": 0.12,
+   "tellJitter": 0.12,
+   "punish": 0.5,
+   "followUp": 0.15,
+   "rageAt": 0.3,
+   "rageSpeed": 1.1,
+   "mods": {
+    "perfectWithin": -1
+   }
+  },
+  "legende": {
+   "label": "Expert",
+   "oppSpeed": 1.22,
+   "oppDamage": 1.6,
+   "playerDamage": 0.85,
+   "recoveryMult": 0.6,
+   "getupBonus": -1,
+   "specialEvery": 2,
+   "safeDowns": 2,
+   "koMult": 0,
+   "oppHealth": 1.25,
+   "dodgeWindow": 14,
+   "feint": 0.22,
+   "tellJitter": 0.2,
+   "punish": 0.85,
+   "followUp": 0.35,
+   "rageAt": 0.4,
+   "rageSpeed": 1.15,
+   "mods": {
+    "perfectWithin": -3,
+    "dodgeInvuln": -3,
+    "meterMult": 0.8
+   }
   }
  }
 }

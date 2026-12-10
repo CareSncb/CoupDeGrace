@@ -488,5 +488,6 @@
  "lines": {
   "intro": "Éteignez tout.",
   "win": "Rideau de fer."
- }
+ },
+ "tough": 1
 }

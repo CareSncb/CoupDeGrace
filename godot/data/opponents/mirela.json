@@ -414,5 +414,6 @@
  "lines": {
   "intro": "Montre-moi qui tu es.",
   "win": "Joli reflet."
- }
+ },
+ "tough": 0
 }

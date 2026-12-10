@@ -230,6 +230,25 @@
    "cue": "red",
    "sound": "blink"
   },
+  "cle": {
+   "id": "cle",
+   "label": "Clé de bras réglementaire",
+   "hand": "R",
+   "anim": "grab",
+   "telegraph": 40,
+   "active": 6,
+   "recovery": 44,
+   "recoveryOnHit": 26,
+   "damage": 8,
+   "avoid": [
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.25,
+   "lockArm": 360,
+   "cue": "red",
+   "sound": "whistle"
+  },
   "expulsion": {
    "id": "expulsion",
    "label": "Expulsion",
@@ -538,6 +557,29 @@
      ]
     },
     {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "cle"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "reglementG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "reglementD"
+      }
+     ]
+    },
+    {
      "w": 2,
      "steps": [
       {
@@ -639,6 +681,145 @@
      ]
     },
     {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "cle"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "compte"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mort subite",
+   "when": {
+    "knockdownsAtLeast": 3
+   },
+   "speed": 1.26,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 18
+      },
+      {
+       "move": "cle"
+      },
+      {
+       "wait": 6
+      },
+      {
+       "predict": {
+        "L": "reglementG",
+        "R": "reglementD"
+       }
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "expulsion"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 18
+      },
+      {
+       "feint": "cle",
+       "at": 20
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "carton"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "compte"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "dark": 300,
+       "say": "Mort subite. Plus de lumière, plus de règles."
+      },
+      {
+       "move": "cle"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 44,
+       "say": "Je… je ne compte plus…"
+      }
+     ]
+    },
+    {
      "w": 2,
      "steps": [
       {
@@ -702,11 +883,13 @@
  },
  "lines": {
   "intro": "Je vous rappelle les règles : il n’y en a plus.",
+  "predict": "Article 12 : interdit d’esquiver pareil !",
   "knockdown": [
    "Un… deux… c’est moi qui compte, normalement !",
    "Faute… technique…"
   ],
   "win": "Fin du combat. Décision : MOI.",
   "parry": "Pas de coup bas."
- }
+ },
+ "tough": 3
 }

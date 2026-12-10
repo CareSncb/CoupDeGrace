@@ -470,5 +470,6 @@
  "lines": {
   "intro": "Tu vas tomber.",
   "win": "Rasé."
- }
+ },
+ "tough": 1
 }

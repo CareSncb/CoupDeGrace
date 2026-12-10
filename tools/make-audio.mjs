@@ -723,13 +723,46 @@ const CUES = {
   pouf: () => mix([sweep(0.4, { from: 300, to: 3000, q: 0.5, attack: 0.05, vol: 0.7, shape: 2 })], [tone(0.3, 1800, 2400, { wave: 'tri', decay: 8, vol: 0.2 }), 0.05]),
 };
 
-for (const [id, f] of Object.entries(SFX)) wav(join(ROOT, 'sfx', `${id}.wav`), f(), SR, id === 'crowd' ? [0, f === SFX.crowd ? Math.floor(7 * SR) : 0] : null);
-for (const [id, f] of Object.entries(GAGS)) wav(join(ROOT, 'sfx', `gag_${id}.wav`), f(), SR);
-for (const [id, f] of Object.entries(CUES)) wav(join(ROOT, 'sfx', `cue_${id}.wav`), f(), SR);
+// 2.0: the elements, the final boss's arm lock, the soap ring, the KO finishes and voices.
+// Made last, from their own seed, so the files above never change when these are tuned.
+const NEW = {
+  punch_ice: () => mix([punch(0.6)], [tone(0.5, 2600, 3400, { decay: 7, vol: 0.25 }), 0.01], [sweep(0.3, { from: 6000, to: 4000, type: 'hp', q: 0.6, attack: 0.02, vol: 0.4, shape: 2 }), 0.02]),
+  punch_zap: () => mix([punch(0.6)], [CUES.zap(), 0.0, 1.2], [GAGS.shock(), 0.03, 0.6]),
+  ice_freeze: () => { const parts = [[sweep(0.7, { from: 3000, to: 7000, type: 'hp', q: 0.7, attack: 0.1, vol: 0.5 })]]; for (let k = 0; k < 12; k++) parts.push([tone(0.08, 3000 + rnd() * 3000, 2800, { decay: 30, vol: 0.18 }), k * 0.05]); parts.push([tone(0.9, 1568, 1580, { decay: 4, vol: 0.18 }), 0.2]); return mix(...parts); },
+  ice_shatter: () => mix([SFX.glass_break()], [punch(0.7, { slap: 0.5 })], [tone(1.0, 2093, 2093, { decay: 3, vol: 0.15 }), 0.1]),
+  zap_shock: () => { const b = buffer(0.8, SR); for (let i = 0; i < b.length; i++) { const t = i / SR, buzz = Math.sign(Math.sin(TAU * 110 * t)) * 0.25 + (rnd() < 0.35 ? noise() * 0.5 : 0); b[i] = buzz * (0.6 + 0.4 * Math.sin(TAU * 13 * t)) * Math.exp(-t * 2.5); } return b; },
+  arm_lock: () => mix([SFX.whistle()], [punch(0.4, { slap: 0.3, low: 1.4 }), 0.42], [slide(500, 200, 0.35, 0.35), 0.48], [voice(0.4, 300, 420, VOW.a, { breath: 0.3 }), 0.5, 0.7]),
+  arm_shake: () => mix([sweep(0.1, { from: 700, to: 1400, q: 1.5, attack: 0.2, vol: 0.5 })], [tone(0.08, 400, 300, { wave: 'tri', decay: 30, vol: 0.2 })]),
+  arm_free: () => mix([pop()], [tone(0.5, 1046, 1568, { wave: 'tri', decay: 5, vol: 0.35 }), 0.05], [tone(0.4, 2093, 2093, { decay: 7, vol: 0.2 }), 0.15]),
+  slip: () => mix([slide(800, 2600, 0.3, 0.35)], [squeak(), 0.05, 0.7], [sweep(0.4, { from: 1500, to: 600, q: 0.8, attack: 0.2, vol: 0.4 }), 0.1]),
+  slide_long: () => mix([sweep(0.9, { from: 2400, to: 900, q: 2, attack: 0.1, vol: 0.45 })], [slide(1600, 900, 0.8, 0.15)]),
+  splash: () => mix(...Array.from({ length: 6 }, (_, k) => [pop(), k * 0.04, 0.5]), [sweep(0.5, { from: 3000, to: 900, q: 0.5, attack: 0.02, vol: 0.6, shape: 2 })]),
+  windmill: () => mix(...Array.from({ length: 4 }, (_, k) => [sweep(0.12, { from: 500, to: 1500, q: 1.2, attack: 0.5, vol: 0.6 }), k * 0.11])),
+  rage: () => mix([voice(0.7, 110, 85, VOW.a, { breath: 0.55, jitter: 0.05 })], [tone(0.7, 60, 50, { decay: 2, vol: 0.5 })]),
+  finish_launch: () => mix([punch(1)], [slide(400, 2400, 1.1, 0.3), 0.1], [tone(0.4, 3000, 3000, { decay: 8, vol: 0.2 }), 1.1]),
+  finish_flatten: () => mix([punch(0.9, { low: 2 })], [slide(600, 120, 0.5, 0.35), 0.05], [honk(120), 0.4]),
+  finish_wall: () => mix([sweep(0.4, { from: 300, to: 2500, q: 0.6, attack: 0.7, vol: 0.7 })], [punch(1, { low: 2.2 }), 0.4], [SFX.clank(), 0.45, 0.6], [boing(), 0.6, 0.6]),
+  spin_whirl: () => { const b = buffer(1.6, SR); let ph = 0; for (let i = 0; i < b.length; i++) { const t = i / SR, u = t / 1.6, f = 300 + 1500 * u * u; ph = (ph + f / SR) % 1; b[i] = (Math.sin(TAU * ph) * 0.2 + noise() * 0.15) * Math.sin(TAU * (3 + 14 * u) * t) * Math.sin(Math.PI * u); } return b; },
+  voice_win: () => mix([voice(0.25, 220, 330, VOW.u, { breath: 0.2 })], [voice(0.5, 330, 300, VOW.a, { breath: 0.2 }), 0.2]),
+  voice_lose: () => voice(0.9, 260, 140, VOW.o, { breath: 0.35, env: (u) => Math.min(1, u * 8) * (1 - u) }),
+  voice_oops: () => mix([voice(0.2, 400, 520, VOW.o, { breath: 0.3 })], [voice(0.3, 520, 300, VOW.a, { breath: 0.3 }), 0.2]),
+  voice_effort: () => voice(0.3, 180, 120, VOW.a, { breath: 0.45, env: (u) => Math.min(1, u * 10) * (1 - u) }),
+  super_ice: () => mix([SFX.super_cutin()], [NEW.ice_freeze(), 0.4]),
+  super_zap: () => mix([SFX.super_cutin()], [NEW.zap_shock(), 0.35]),
+  cue_whistle: () => SFX.whistle(),
+};
+
+const NEW_ONLY = process.argv.includes('--sfx'); // only the 2.0 sounds (the rest is unchanged)
+if (!NEW_ONLY) for (const [id, f] of Object.entries(SFX)) wav(join(ROOT, 'sfx', `${id}.wav`), f(), SR, id === 'crowd' ? [0, f === SFX.crowd ? Math.floor(7 * SR) : 0] : null);
+if (!NEW_ONLY) for (const [id, f] of Object.entries(GAGS)) wav(join(ROOT, 'sfx', `gag_${id}.wav`), f(), SR);
+if (!NEW_ONLY) for (const [id, f] of Object.entries(CUES)) wav(join(ROOT, 'sfx', `cue_${id}.wav`), f(), SR);
+seed = 20261210;
+for (const [id, f] of Object.entries(NEW)) wav(join(ROOT, 'sfx', `${id}.wav`), f(), SR);
+if (process.argv.includes('--sfx')) { console.log(`sfx only: ${Object.keys(NEW).length} new`); process.exit(0); }
 const ONLY = process.argv.includes('--themes'); // only the circuit themes (the rest is unchanged)
 for (const [id, f] of Object.entries(ONLY ? THEMES : { fight: fightTheme, title: titleTheme, victory: victoryTheme, defeat: defeatTheme, ...THEMES })) {
   const t0 = Date.now(), m = f();
   wav(join(ROOT, 'music', `${id}.wav`), m.buf, m.sr, m.loop ?? null);
   console.log(`music/${id}.wav ${(m.buf.length / m.sr).toFixed(1)} s (${Date.now() - t0} ms)`);
 }
-console.log(`sfx: ${Object.keys(SFX).length + Object.keys(GAGS).length + Object.keys(CUES).length} files`);
+console.log(`sfx: ${Object.keys(SFX).length + Object.keys(GAGS).length + Object.keys(CUES).length + Object.keys(NEW).length} files`);

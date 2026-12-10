@@ -1,7 +1,8 @@
 /**
  * The secret boss: the Referee himself, who has watched every fight and learned every trick. He
  * opens once the Bizarre-Bizarre circuit is cleared. While you fight him, the chicken referees.
- * He uses every special step: predict, mirror, parry, dark, vanish, chain, drain and armored.
+ * He uses every special step: predict, mirror, parry, dark, vanish, chain, drain and armored, and
+ * his own: the arm lock (lockArm), which leaves one of your arms dead for a while. Four phases.
  */
 
 /** L'Arbitre « Le Patron » — knows every rule, and breaks all of them. Lesson: everything you learned. */
@@ -35,6 +36,9 @@ export const ARBITRE = {
       damage: 13, avoid: ['dodgeL', 'dodgeR'], blockable: false, counterWindow: 0.45, duckPunish: 1.5, cue: 'red', sound: 'gong' },
     carton: { id: 'carton', label: 'Carton rouge', hand: 'L', anim: 'overhead', telegraph: 36, active: 4, recovery: 50, recoveryOnHit: 18,
       damage: 18, avoid: ['dodgeL', 'dodgeR'], blockable: false, vanish: 0.5, duckPunish: 1.5, drain: 60, cue: 'red', sound: 'blink' },
+    // his signature: he blows the whistle, then grabs a wrist and twists. Only a duck avoids it.
+    cle: { id: 'cle', label: 'Clé de bras réglementaire', hand: 'R', anim: 'grab', telegraph: 40, active: 6, recovery: 44, recoveryOnHit: 26,
+      damage: 8, avoid: ['duck'], blockable: false, counterWindow: 0.25, lockArm: 360, cue: 'red', sound: 'whistle' },
     expulsion: { id: 'expulsion', label: 'Expulsion', hand: 'R', anim: 'charge', telegraph: 42, active: 5, recovery: 54, recoveryOnHit: 20,
       damage: 22, avoid: ['dodgeL', 'dodgeR'], blockable: false, armored: true, duckPunish: 1.5, cue: 'steel', sound: 'charge' },
   },
@@ -50,11 +54,20 @@ export const ARBITRE = {
       { w: 2, steps: [{ wait: 26 }, { dark: 360, say: 'Coupure de courant réglementaire.' }, { move: 'carton' }] },
       { w: 2, steps: [{ wait: 26 }, { feint: 'expulsion', at: 22 }, { wait: 8 }, { move: 'expulsion' }] },
       { w: 2, steps: [{ wait: 28 }, { taunt: 50, say: 'FAUTE !' }, { move: 'sifflet' }] },
+      { w: 3, steps: [{ wait: 30 }, { move: 'cle' }, { wait: 16 }, { move: 'reglementG' }, { wait: 10 }, { move: 'reglementD' }] },
     ] },
     { name: 'Prolongations', when: { healthBelow: 0.3, knockdownsAtLeast: 2 }, speed: 1.2, jitter: 8, patterns: [
       { w: 3, steps: [{ wait: 20 }, { predict: { L: 'reglementG', R: 'reglementD' } }, { wait: 8 }, { move: 'expulsion' }] },
       { w: 2, steps: [{ wait: 20 }, { mirror: { high: 'replayHaut', low: 'replayBas' } }, { wait: 8 }, { move: 'compte' }] },
       { w: 2, steps: [{ wait: 22 }, { parry: 50, open: 34 }, { move: 'carton' }] },
+      { w: 3, steps: [{ wait: 22 }, { move: 'cle' }, { wait: 8 }, { move: 'compte' }] },
+    ] },
+    // the last stand: he takes off his bow tie. Arm locks, then everything at once
+    { name: 'Mort subite', when: { knockdownsAtLeast: 3 }, speed: 1.26, jitter: 10, patterns: [
+      { w: 3, steps: [{ wait: 18 }, { move: 'cle' }, { wait: 6 }, { predict: { L: 'reglementG', R: 'reglementD' } }, { wait: 6 }, { move: 'expulsion' }] },
+      { w: 2, steps: [{ wait: 18 }, { feint: 'cle', at: 20 }, { wait: 6 }, { move: 'carton' }, { wait: 8 }, { move: 'compte' }] },
+      { w: 2, steps: [{ wait: 20 }, { dark: 300, say: 'Mort subite. Plus de lumière, plus de règles.' }, { move: 'cle' }] },
+      { w: 1, steps: [{ wait: 24 }, { taunt: 44, say: 'Je… je ne compte plus…' }] },
     ] },
   ],
   look: {
@@ -62,5 +75,5 @@ export const ARBITRE = {
     top: '#f4f4f4', lashes: false, shorts: '#1a1a1a', trim: '#f4f4f4', gloves: '#1a1a1a', gloveTrim: '#e0262f', boots: '#1a1a1a',
     shoulders: 1.1, height: 1.06, neck: 1.05, headScale: 1.2, acc: ['bowtie', 'whistle'],
   },
-  lines: { intro: 'Je vous rappelle les règles : il n’y en a plus.', knockdown: ['Un… deux… c’est moi qui compte, normalement !', 'Faute… technique…'], win: 'Fin du combat. Décision : MOI.', parry: 'Pas de coup bas.' },
+  lines: { intro: 'Je vous rappelle les règles : il n’y en a plus.', predict: 'Article 12 : interdit d’esquiver pareil !', knockdown: ['Un… deux… c’est moi qui compte, normalement !', 'Faute… technique…'], win: 'Fin du combat. Décision : MOI.', parry: 'Pas de coup bas.' },
 };

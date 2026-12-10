@@ -9,6 +9,10 @@ var meter: float = 0.0
 ## The super punch equipped (1-based index in tuning.super.levels).
 var super_level := 1
 var knockdowns := 0
+## The soap ring: dodges the same way in a row, their side, frames since the last one.
+var soap_run := 0
+var soap_dir := ""
+var soap_gap := 0
 ## Punches blocked in a row (duel: the guard breaks after tuning.duel.guardCrush).
 var blocks := 0
 
@@ -22,6 +26,9 @@ var landed := false
 var dodge_dir := "L"
 var riposte := 0
 var chill := 0
+var lock := 0           # a paralysed arm (the final boss's arm lock): frames left
+var lock_hand := "L"
+var element := "feu"    # the lit arrow's element (tuning.elements)
 var block_held := false
 var up_held := false
 
@@ -38,6 +45,7 @@ func reset_state() -> void:
 	buffer = null; buf_age = 0
 	punch = null; landed = false
 	dodge_dir = "L"; riposte = 0; chill = 0
+	lock = 0; lock_hand = "L"
 	block_held = false; up_held = false
 
 
@@ -67,6 +75,9 @@ func read_input(inp: Dictionary, frozen: bool = false) -> void:
 	var a = null
 	if inp.get("punchL", false): a = {"type": "punch", "hand": "L"}
 	if inp.get("punchR", false): a = {"type": "punch", "hand": "R"}
+	if a != null and lock > 0 and a.hand == lock_hand:
+		# the paralysed arm does not answer; hammering its button shakes it free sooner
+		lock = maxi(1, lock - int(t.lock.shake)); a = null
 	if inp.get("super", false): a = {"type": "super", "hand": "R"}
 	if inp.get("duck", false): a = {"type": "duck"}
 	if inp.get("left", false): a = {"type": "dodge", "dir": "L"}
@@ -92,7 +103,7 @@ func can_start(a: Dictionary) -> bool:
 		if f < rec: return false
 		if not attack: return true  # a dodge always cancels the recovery, landed or not
 		return landed and f >= rec + t.punch.chainFrom
-	if state == "dodge": return f >= int(t.dodge.punchCancelFrom if attack else t.dodge.chainFrom)
+	if state == "dodge": return f >= int(t.dodge.punchCancelFrom if attack else t.dodge.chainFrom) + (int(t.soap.slide) if t.get("soapOn", false) else 0)
 	if state == "duck": return f >= int(t.duck.invulnTo if attack else t.duck.chainFrom)
 	if state == "recoil": return not attack and f >= int(t.punch.recoilDodgeFrom)
 	return false
@@ -115,9 +126,10 @@ func start(a: Dictionary, events: Array) -> void:
 		landed = false
 		events.append({"type": "super", "high": a.high, "level": level, "id": L.id, "name": L.name})
 	elif a.type == "dodge":
-		set_state("dodge", int(t.dodge.total))
+		set_state("dodge", int(t.dodge.total) + (int(t.soap.slide) if t.get("soapOn", false) else 0))
 		dodge_dir = a.dir
 		events.append({"type": "move", "kind": "dodge" + a.dir})
+		if t.get("soapOn", false): soap_dodge(a.dir, events)
 	elif a.type == "duck":
 		set_state("duck", int(t.duck.total))
 		events.append({"type": "move", "kind": "duck"})
@@ -132,6 +144,19 @@ func super_spacing(L: Dictionary) -> int:
 	return int(L.get("spacing", t.super.spacing))
 
 
+## The soap ring: the same dodge again and again builds up speed. The second one in a row warns,
+## the third skids: the attack is still avoided, but you flail for a while.
+func soap_dodge(dir: String, events: Array) -> void:
+	var S: Dictionary = t.soap
+	soap_run = soap_run + 1 if dir == soap_dir and soap_gap <= int(S.window) else 1
+	soap_dir = dir; soap_gap = 0
+	if soap_run >= int(S.slipAt):
+		set_state("slip", int(S.slipFrames)); soap_run = 0
+		events.append({"type": "slip", "dir": dir})
+	else:
+		events.append({"type": "slide", "dir": dir, "warn": soap_run == int(S.warnAt)})
+
+
 func to_idle() -> void:
 	set_state("block" if block_held else "idle")
 
@@ -141,6 +166,8 @@ func tick(events: Array):
 	f += 1
 	if riposte > 0: riposte -= 1
 	if chill > 0: chill -= 1
+	if lock > 0: lock -= 1
+	if t.get("soapOn", false) and state != "dodge" and state != "slip": soap_gap += 1
 	var impact = null
 	match state:
 		"punch":
@@ -158,7 +185,7 @@ func tick(events: Array):
 				impact["hand"] = "L" if i % 2 else "R"
 				impact["blow"] = i
 			if f >= dur: to_idle()
-		"dodge", "duck", "hit", "recoil":
+		"dodge", "duck", "hit", "recoil", "slip":
 			if f >= dur: to_idle()
 		"block":
 			if not block_held: to_idle()
@@ -172,7 +199,7 @@ func tick(events: Array):
 
 ## The defense active this frame ("" = none).
 func defense() -> String:
-	if state == "dodge" and f >= t.dodge.invulnFrom and f <= t.dodge.invulnTo: return "dodge" + dodge_dir
+	if (state == "dodge" or state == "slip") and f >= t.dodge.invulnFrom and f <= t.dodge.invulnTo: return "dodge" + dodge_dir
 	if state == "duck" and f >= t.duck.invulnFrom and f <= t.duck.invulnTo: return "duck"
 	if state == "block" and f >= t.block.startup: return "block"
 	return ""

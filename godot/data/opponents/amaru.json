@@ -532,5 +532,6 @@
  "lines": {
   "intro": "Lève les yeux.",
   "win": "Le ciel est à moi."
- }
+ },
+ "tough": 1
 }

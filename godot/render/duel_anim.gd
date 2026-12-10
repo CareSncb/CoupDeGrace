@@ -134,4 +134,9 @@ static func _super_anim(id: String, blow: int, hits: int) -> String:
 		"toupie": return "hook"
 		"volcan": return "uppercut"
 		"tonnerre": return "overhead" if blow == hits - 1 else ("hook" if blow % 2 else "jab")
+		"blizzard": return "overhead" if blow == hits - 1 else ("hook" if blow % 2 else "jab")
+		"eclair": return "body" if blow % 2 else "jab"
+		"boomerang": return "hook"
+		"meteore": return "overhead"
+		"phare": return "charge"
 	return "uppercut" if blow == 0 else ("hook" if blow % 2 else "jab")

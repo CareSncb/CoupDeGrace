@@ -400,5 +400,6 @@
  "lines": {
   "intro": "Écarte-toi… ou pas.",
   "win": "Traversé."
- }
+ },
+ "tough": 0
 }

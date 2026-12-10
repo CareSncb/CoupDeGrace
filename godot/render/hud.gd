@@ -33,6 +33,7 @@ var heal := -1.0           # share of the heal used while the opponent is counte
 var tip := {}              # Papy Rocco's tip: {text, t}
 var trophy_q: Array = []   # trophies unlocked, shown one after the other: {name, t}
 var gauge_at := Vector2(46, 930)  # moved up when the touch buttons take the bottom corners
+var lock_max := 1                  # the arm lock's length when it was put on (for its bar)
 var _font: Font
 var _bold: FontVariation
 var _portraits := {}        # side -> Part (cached face, repainted when the expression changes)
@@ -302,8 +303,11 @@ func _gauge() -> void:
 	_vgrad(plate, Color(0.1, 0.06, 0.14, 0.88), Color(0.03, 0.01, 0.05, 0.88))
 	Vec.outline(self, plate, Color(1, 0.55, 0.15, 0.5 + 0.4 * sin(time * 8.0)) if lit else Color(1, 0.85, 0.3, 0.35), 3)
 	_text("COUP DE GRÂCE", origin + Vector2(30, 34), 26, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 6)
+	var el := String(p.element)
+	var el_col: Color = {"glace": Color("#7fe3ff"), "foudre": Color("#fff14a")}.get(el, Color("#ff9a3a"))
 	if lit:
-		_text("GANTS EN FEU !", origin + Vector2(410, 34), 18, Color("#ff9a3a").lerp(Color.WHITE, 0.5 + 0.5 * sin(time * 10.0)), HORIZONTAL_ALIGNMENT_RIGHT, 5)
+		var lit_txt: String = {"glace": "GANTS DE GLACE !", "foudre": "GANTS-ÉCLAIRS !"}.get(el, "GANTS EN FEU !")
+		_text(lit_txt, origin + Vector2(410, 34), 18, el_col.lerp(Color.WHITE, 0.5 + 0.5 * sin(time * 10.0)), HORIZONTAL_ALIGNMENT_RIGHT, 5)
 	# the arrow: a shaft and a head pointing at the key, filled from the tail with liquid gold
 	var y0 := origin.y + 70.0
 	var x0 := origin.x + 34.0
@@ -311,10 +315,13 @@ func _gauge() -> void:
 	var arrow := PackedVector2Array([Vector2(x0, y0 - 11), Vector2(x1 - 50, y0 - 11), Vector2(x1 - 54, y0 - 26), Vector2(x1, y0),
 		Vector2(x1 - 54, y0 + 26), Vector2(x1 - 50, y0 + 11), Vector2(x0, y0 + 11), Vector2(x0 + 12, y0)])
 	if lit:
-		# the whole arrow burns
+		# the whole arrow burns, freezes or crackles
 		for k in 6:
 			var fx := lerpf(x0 + 20, x1 - 30, k / 5.0)
-			Flame.draw(self, Vector2(fx, y0 + 2), 11.0 + 2.0 * sin(k * 2.1), time, 0.6, k * 1.7)
+			match el:
+				"glace": ElementFx.ice_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, false)
+				"foudre": ElementFx.zap_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, true)
+				_: Flame.draw(self, Vector2(fx, y0 + 2), 11.0 + 2.0 * sin(k * 2.1), time, 0.6, k * 1.7)
 	_vgrad(arrow, Color(0.02, 0.01, 0.04), Color(0.14, 0.09, 0.16))
 	if fill > 0.0:
 		var xf := lerpf(x0, x1, fill)
@@ -325,7 +332,13 @@ func _gauge() -> void:
 				cut.append(Vector2(xf + sin(time * 9.0 + k * 1.1) * 4.0, lerpf(y0 - 40, y0 + 40, k / 8.0)))
 			cut.append(Vector2(x0 - 20, y0 + 40))
 		for part in Geometry2D.intersect_polygons(arrow, cut):
-			if lit:
+			if lit and el == "glace":
+				_vgrad(part, Color("#e8fbff"), Color("#2f8fd0"))
+				draw_colored_polygon(part, Color(1, 1, 1, 0.12 + 0.12 * sin(time * 12.0)))
+			elif lit and el == "foudre":
+				_vgrad(part, Color("#fffbd0"), Color("#d8a400"))
+				draw_colored_polygon(part, Color(1, 1, 1, 0.12 + 0.2 * absf(sin(time * 23.0))))
+			elif lit:
 				_vgrad(part, Color("#ffd23a"), Color("#e8321e"))
 				draw_colored_polygon(part, Color(1, 1, 0.85, 0.15 + 0.15 * sin(time * 12.0)))
 			else:
@@ -369,6 +382,7 @@ func _draw() -> void:
 		if m.opp.def.has("weakSpot"): _weak_stars(m.opp.weak_hits, int(m.t.weakSpot.knockdownAt), 1706)
 		_clock()
 		_gauge()
+		_statuses()
 	# pop-up words: overshoot in, drift up, fade
 	for p in popups:
 		var u: float = p.t / 1.1
@@ -379,6 +393,50 @@ func _draw() -> void:
 	if not trophy_q.is_empty(): _trophy_banner(trophy_q[0])
 	if not tip.is_empty(): _tip_bubble()
 	if heal >= 0.0: _heal_prompt()
+
+
+## Status plates under the health bars: your locked arm (with what is left of the lock and how to
+## free it), his frost and his rage.
+func _statuses() -> void:
+	var p := m.player
+	if p.lock > 0:
+		lock_max = maxi(lock_max, p.lock)
+		# under the health bar, or under the gauge when the touch layout moved it up there
+		var top := P_BAR.position.y + 104.0 if gauge_at.y > 500.0 else gauge_at.y + 116.0
+		var r := Rect2(Vector2(P_BAR.position.x - 20.0, top), Vector2(430, 64))
+		var pl := _slant(r, 16)
+		var pulse := 0.5 + 0.5 * sin(time * 9.0)
+		_vgrad(pl, Color(0.45, 0.05, 0.08, 0.92), Color(0.18, 0.02, 0.04, 0.92))
+		Vec.outline(self, pl, Color(1, 0.35, 0.3, 0.6 + 0.4 * pulse), 3)
+		# a little striped cuff icon
+		var ic := r.position + Vector2(40, 32)
+		for i in 4:
+			draw_rect(Rect2(ic + Vector2(-22 + i * 11, -10), Vector2(11, 20)), Color.WHITE if i % 2 == 0 else Color(0.1, 0.1, 0.12))
+		draw_rect(Rect2(ic + Vector2(-22, -10), Vector2(44, 20)), Color.BLACK, false, 2.0)
+		_text("BRAS %s BLOQUÉ" % ("GAUCHE" if p.lock_hand == "L" else "DROIT"), r.position + Vector2(76, 28), 22, Color("#ffd0c8"), HORIZONTAL_ALIGNMENT_LEFT, 5)
+		var keyname := "X" if p.lock_hand == "L" else "C"
+		if GameData.touch_ui(): keyname = "G" if p.lock_hand == "L" else "D"
+		_text("Secoue-le : tape %s !" % keyname, r.position + Vector2(76, 52), 15, Color(1, 1, 1, 0.6 + 0.4 * pulse), HORIZONTAL_ALIGNMENT_LEFT, 4)
+		var k := float(p.lock) / float(lock_max)
+		draw_rect(Rect2(r.position + Vector2(300, 40), Vector2(110, 10)), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(r.position + Vector2(300, 40), Vector2(110 * k, 10)), Color("#ff5a4a"))
+	else:
+		lock_max = 1
+	var o := m.opp
+	var x := O_BAR.end.x - 300
+	if o.frost > 0:
+		var r2 := Rect2(Vector2(x, O_BAR.position.y + 148), Vector2(300, 46))
+		var pl2 := _slant(r2, 14)
+		_vgrad(pl2, Color(0.75, 0.95, 1.0, 0.92), Color(0.2, 0.55, 0.8, 0.92))
+		Vec.outline(self, pl2, Color(1, 1, 1, 0.8), 3)
+		_text("GELÉ : RALENTI", r2.position + Vector2(150, 31), 20, Color("#0d3550"), HORIZONTAL_ALIGNMENT_CENTER, 0)
+		x -= 320
+	if o.raged:
+		var r3 := Rect2(Vector2(x, O_BAR.position.y + 148), Vector2(220, 46))
+		var pl3 := _slant(r3, 14)
+		_vgrad(pl3, Color(1.0, 0.35, 0.2, 0.92), Color(0.5, 0.05, 0.05, 0.92))
+		Vec.outline(self, pl3, Color(1, 0.8, 0.3, 0.5 + 0.5 * sin(time * 12.0)), 3)
+		_text("EN RAGE !", r3.position + Vector2(110, 31), 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 5)
 
 
 ## While the opponent is on the floor: tap to win back health, with what is left to win.
