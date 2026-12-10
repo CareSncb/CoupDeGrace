@@ -44,6 +44,7 @@ func _ready() -> void:
 	for i in (GameData.tuning().super.levels as Array).size():
 		if GameData.super_unlocked(i + 1, save): nsup += 1
 	items.append({"label": "SUPER COUPS", "sub": "%d / %d débloqués" % [nsup, (GameData.tuning().super.levels as Array).size()], "act": "supers"})
+	items.append({"label": "VESTIAIRE", "sub": "Gants et objets spéciaux", "act": "locker"})
 	items.append({"label": "TROPHÉES", "sub": "%d / %d débloqués" % [(save.trophies as Array).size(), Trophies.all().size()], "act": "trophies"})
 	if n > 0: items.append({"label": "RECOMMENCER L’HISTOIRE", "sub": "Efface la progression", "act": "reset"})
 	items.append({"label": "CHANGER DE SAUVEGARDE", "sub": "Sauvegarde %d" % maxi(GameData.slot, 1), "act": "slots"})
@@ -65,7 +66,7 @@ func _bust(who: String, mood: String, pos: Vector2, facing: float) -> BoxerView.
 
 
 func _item_rect(i: int) -> Rect2:
-	return Rect2(660, 380 + i * 88, 600, 78)
+	return Rect2(660, 372 + i * 78, 600, 70)
 
 
 func _go(i: int) -> void:
@@ -80,6 +81,8 @@ func _go(i: int) -> void:
 			get_tree().change_scene_to_file("res://scenes/slots.tscn")
 		"duel":
 			get_tree().change_scene_to_file("res://scenes/duel.tscn")
+		"locker":
+			get_tree().change_scene_to_file("res://scenes/locker.tscn")
 		"supers":
 			get_tree().change_scene_to_file("res://scenes/supers.tscn")
 		"trophies":
@@ -152,5 +155,5 @@ func _draw() -> void:
 		var poly := PackedVector2Array([r.position + Vector2(24, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(24, 0), Vector2(r.position.x, r.end.y)])
 		draw_colored_polygon(poly, Color("#ffd23a") if on else Color(0.08, 0.05, 0.12, 0.92))
 		Vec.outline(self, poly, INK if on else Color(1, 1, 1, 0.35), 6 if on else 3)
-		_text(String(items[i].label), Vector2(960, r.position.y + 56), 44, INK if on else Color.WHITE, 0 if on else 6, 600)
-		_text(String(items[i].sub), Vector2(960, r.position.y + 90), 22, Color(INK, 0.8) if on else Color(1, 1, 1, 0.6), 0, 600)
+		_text(String(items[i].label), Vector2(960, r.position.y + 40), 38, INK if on else Color.WHITE, 0 if on else 6, 600)
+		_text(String(items[i].sub), Vector2(960, r.position.y + 63), 20, Color(INK, 0.8) if on else Color(1, 1, 1, 0.6), 0, 600)

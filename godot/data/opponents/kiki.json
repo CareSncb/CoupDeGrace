@@ -1,0 +1,445 @@
+{
+ "id": "kiki",
+ "name": "Kiki Rebond",
+ "nickname": "Kangourou",
+ "origin": "Plaines de Sautemouton",
+ "circuit": "sauvage",
+ "record": "21 V – 7 D",
+ "quote": "Boing ! Boing ! Tu me suis ?",
+ "bio": "Elle a grandi au milieu d’un troupeau de kangourous et elle n’a jamais appris à marcher. Elle saute, et elle tape avec les pieds.",
+ "weaknessText": "Ses pieds arrivent après un petit saut : esquive sur le côté. Quand elle fait le kangourou en se tapant le ventre, elle est grande ouverte.",
+ "health": 100,
+ "weakness": {
+  "head": 1.1,
+  "body": 1.15
+ },
+ "weakSpot": {
+  "on": "taunt",
+  "zone": "any",
+  "label": "POCHE OUVERTE"
+ },
+ "gag": {
+  "id": "pouch",
+  "kind": "opp",
+  "frames": 110,
+  "text": "SA POCHE EST PLEINE DE BONBONS !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 46,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 20,
+  "stunFrames": 80,
+  "riposte": "pichenette"
+ },
+ "getup": {
+  "counts": [
+   4,
+   6,
+   8
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "pichenette": {
+   "id": "pichenette",
+   "label": "Pichenette",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 20,
+   "recoveryOnHit": 10,
+   "damage": 6,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "ruade": {
+   "id": "ruade",
+   "label": "Ruade",
+   "hand": "R",
+   "anim": "kick",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 44,
+   "recoveryOnHit": 16,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.45,
+   "stunOnCounter": true,
+   "duckPunish": 1.4,
+   "cue": "red",
+   "sound": "stomp"
+  },
+  "boing": {
+   "id": "boing",
+   "label": "Super Boing",
+   "hand": "L",
+   "anim": "highkick",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 56,
+   "recoveryOnHit": 18,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "cue": "red",
+   "sound": "heel"
+  },
+  "ventre": {
+   "id": "ventre",
+   "label": "Coup de ventre",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 22,
+   "active": 3,
+   "recovery": 26,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "jetG": {
+   "id": "jetG",
+   "label": "Bonbon collant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "candy",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetD": {
+   "id": "jetD",
+   "label": "Bonbon collant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "candy",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "jetFin": {
+   "id": "jetFin",
+   "label": "Bonbon collant",
+   "hand": "L",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 54,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "candy",
+    "flight": 24,
+    "lob": false
+   }
+  },
+  "lob": {
+   "id": "lob",
+   "label": "Bonbon collant",
+   "hand": "R",
+   "anim": "throw",
+   "telegraph": 42,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.3,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "whirr",
+   "thrown": {
+    "prop": "candy",
+    "flight": 24,
+    "lob": true
+   }
+  }
+ },
+ "phases": [
+  {
+   "name": "Petits bonds",
+   "speed": 1,
+   "jitter": 4,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "wait": 20
+      },
+      {
+       "move": "ruade"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 44
+      },
+      {
+       "move": "ventre"
+      },
+      {
+       "wait": 18
+      },
+      {
+       "move": "pichenette"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 60,
+       "say": "Boing ! Boing !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "boing"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Grands bonds",
+   "when": {
+    "healthBelow": 0.55,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "ruade"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "boing"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "feint": "ruade",
+       "at": 16
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "ruade"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "pichenette"
+      },
+      {
+       "taunt": 50,
+       "say": "Attrape-moi !"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "jetG"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "lob"
+      },
+      {
+       "wait": 13
+      },
+      {
+       "move": "jetFin"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#e6b48c",
+  "skinShade": "#b8865f",
+  "hair": "#c4672e",
+  "hairStyle": "ponytail",
+  "brows": "arched",
+  "eyes": "#3a2414",
+  "shorts": "#d98a3a",
+  "trim": "#fff1d6",
+  "gloves": "#7a4a2a",
+  "gloveTrim": "#f3d3a6",
+  "top": "#d98a3a",
+  "boots": "#7a4a2a",
+  "shoulders": 0.95,
+  "height": 0.98,
+  "neck": 0.95,
+  "headScale": 1.25,
+  "acc": [
+   "ears",
+   "freckles"
+  ]
+ },
+ "lines": {
+  "intro": "Boing ! C’est parti !",
+  "knockdown": [
+   "Ouille, mes ressorts…",
+   "Plus de boing…"
+  ],
+  "win": "Trop lent, le marcheur !"
+ }
+}

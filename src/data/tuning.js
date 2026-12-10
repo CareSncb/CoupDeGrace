@@ -5,10 +5,12 @@
 export const TUNING = {
   fps: 60,
   /** How long a pressed action waits for the player to be free (input buffer). */
-  bufferFrames: 8,
-  punch: { startup: 4, active: 2, recovery: 10, chainFrom: 3, blockedRecoil: 24, dmgBody: 3, dmgHead: 4, chillRecovery: 10 },
-  dodge: { total: 22, invulnFrom: 2, invulnTo: 16, punchCancelFrom: 12, perfectWithin: 6 },
-  duck: { total: 24, invulnFrom: 2, invulnTo: 18 },
+  bufferFrames: 12,
+  /** A dodge or duck cancels a punch's recovery (landed or not) and, from recoilDodgeFrom, a
+   *  blocked punch's recoil; chainFrom: a new dodge or duck can follow one already under way. */
+  punch: { startup: 4, active: 2, recovery: 10, chainFrom: 3, blockedRecoil: 24, recoilDodgeFrom: 10, dmgBody: 3, dmgHead: 4, chillRecovery: 10 },
+  dodge: { total: 22, invulnFrom: 2, invulnTo: 16, punchCancelFrom: 12, chainFrom: 14, perfectWithin: 6 },
+  duck: { total: 24, invulnFrom: 2, invulnTo: 18, chainFrom: 16 },
   block: { startup: 2, damageMult: 0.25 },
   hitstun: 18,
   /** The Coup de grâce arrow: one charge. Full, it lights up (gloves on fire): ordinary punches
@@ -29,6 +31,10 @@ export const TUNING = {
       { id: 'marteau', hits: 1, startup: 20, mult: 2.6, guardBreak: true, stun: 90, unlock: 8, name: 'MARTEAU DU PHARE', desc: 'Les deux poings s’abattent d’en haut et l’assomment.' },
       { id: 'comete', hits: 2, spacing: 12, mult: 2.8, guardBreak: true, stun: 110, unlock: 12, name: 'COMÈTE', desc: 'Un crochet, puis un uppercut qui décolle en flammes.' },
       { id: 'eternelle', hits: 5, spacing: 5, mult: 3.4, guardBreak: true, unlock: 16, name: 'GRÂCE ÉTERNELLE', desc: 'La rafale du Phare, finie par un uppercut doré.' },
+      // won by beating a boxer of the Circuit Sauvage (beat: his id) instead of in the story
+      { id: 'toupie', hits: 8, spacing: 3, mult: 2.7, guardBreak: true, beat: 'kiki', name: 'TOUPIE FOLLE', desc: 'Huit crochets en tourbillon, plus vite que l’éclair.' },
+      { id: 'volcan', hits: 1, startup: 24, mult: 3.0, guardBreak: true, stun: 120, beat: 'gaspard', name: 'VOLCAN', desc: 'Un uppercut qui part du sol et explose en lave.' },
+      { id: 'tonnerre', hits: 4, spacing: 8, mult: 3.3, guardBreak: true, beat: 'rex', name: 'TONNERRE', desc: 'Quatre coups de foudre : gauche, droite, gauche… BOUM !' },
     ],
   },
   /** riposte: after a perfect dodge, the next punch within riposteFrames hits harder. */
@@ -70,8 +76,17 @@ export const TUNING = {
       { id: 'ball', kind: 'pause', frames: 150, text: 'BALLON DE PLAGE !' },
       { id: 'banana', kind: 'player', frames: 55, text: 'PEAU DE BANANE !' },
       { id: 'lace', kind: 'player', frames: 65, text: 'TON LACET EST DÉFAIT !' },
+      { id: 'bubble', kind: 'opp', frames: 100, text: 'BULLE DE CHEWING-GUM GÉANTE !' },
+      { id: 'hiccup', kind: 'opp', frames: 95, text: 'CRISE DE HOQUET !' },
+      { id: 'disco', kind: 'pause', frames: 180, text: 'LA BOULE DISCO DESCEND : TOUT LE MONDE DANSE !' },
+      { id: 'cat', kind: 'pause', frames: 150, text: 'UN CHAT TRAVERSE LE RING !' },
+      { id: 'cake', kind: 'pause', frames: 170, text: 'C’EST L’ANNIVERSAIRE DE L’ARBITRE !' },
+      { id: 'fly', kind: 'player', frames: 60, text: 'UNE MOUCHE SUR TON NEZ !' },
     ],
   },
   getup: { mashPerPress: 9, decayPerFrame: 0.15, baseNeed: 100, needPerKnockdown: 45, restore: [0.6, 0.4, 0.25] },
-  match: { rounds: 3, roundSeconds: 120, tkoKnockdowns: 3, betweenRoundHeal: 0.15, introFrames: 100, breakFrames: 240, fallFrames: 60 },
+  match: { rounds: 3, roundSeconds: 120, tkoKnockdowns: 3, betweenRoundHeal: 0.15, introFrames: 100, breakFrames: 240, fallFrames: 60, spinFrames: 150 },
+  /** Sometimes he stays down for the ten: the chance on each knockdown (not a TKO). A Coup de
+   *  grâce floors him spinning round the ring (match.spinFrames) and is likelier to finish him. */
+  oneCountKO: { base: 0.12, super: 0.4, counter: 0.12, perKnockdown: 0.15 },
 };

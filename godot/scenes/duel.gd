@@ -175,7 +175,7 @@ func _begin(mine: int, _unused := 0, supers: Array = []) -> void:
 	pressed = {}; held = {}
 	mode = "fight"
 	if referee == null: _build_views()
-	Sound.music("fight")
+	Sound.music(["fight", "fight_bronze", "fight_argent", "fight_or", "fight_platine", "fight_sauvage"].pick_random())
 
 
 func _build_views() -> void:
@@ -379,7 +379,7 @@ func _events(evs: Array) -> void:
 				_popup("À TERRE !" if not mine else "TU ES À TERRE !", Color("#ff6a3c"), Vector2(960, 420), true)
 			"count":
 				Sound.play("count", -2.0)
-				referee.count(int(e.n), not mine)
+				referee.count(int(e.n), not mine and int(e.n) == 9)
 			"recover":
 				if not mine and int(e.total) % 5 == 0: _popup("+%d" % int(e.total), Color("#7dffb0"), Vector2(360, 230))
 			"getup":

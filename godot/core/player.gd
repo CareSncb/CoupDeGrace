@@ -89,10 +89,12 @@ func can_start(a: Dictionary) -> bool:
 	if state == "idle" or state == "block": return true
 	if state == "punch":
 		var rec: int = int(t.punch.startup + t.punch.active)
-		if f < rec or not landed: return false
-		return not attack or f >= rec + t.punch.chainFrom
-	if state == "dodge": return attack and f >= t.dodge.punchCancelFrom
-	if state == "duck": return attack and f >= t.duck.invulnTo
+		if f < rec: return false
+		if not attack: return true  # a dodge always cancels the recovery, landed or not
+		return landed and f >= rec + t.punch.chainFrom
+	if state == "dodge": return f >= int(t.dodge.punchCancelFrom if attack else t.dodge.chainFrom)
+	if state == "duck": return f >= int(t.duck.invulnTo if attack else t.duck.chainFrom)
+	if state == "recoil": return not attack and f >= int(t.punch.recoilDodgeFrom)
 	return false
 
 

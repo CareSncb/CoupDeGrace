@@ -70,7 +70,7 @@ func _draw() -> void:
 		draw_set_transform(p, 0.0, Vector2(s, s))
 		draw_circle(Vector2.ZERO, 44, Color(1, 1, 0.85, 0.28))
 		draw_circle(Vector2.ZERO, 36, Color(1, 1, 0.9, 0.35))
-		draw_set_transform(p, time * 9.0 * (0.4 if flight.prop in ["brick", "log", "sponge"] else 1.0), Vector2(s, s))
+		draw_set_transform(p, time * 9.0 * (0.4 if flight.prop in ["brick", "log", "sponge", "boot"] else 1.0), Vector2(s, s))
 		shape(self, String(flight.prop), time)
 	for a in after:
 		var k: float = a.t / (0.35 if a.hit else 0.5)
@@ -209,5 +209,22 @@ static func shape(ci: CanvasItem, prop: String, t: float, a := 1.0) -> void:
 		"sponge":
 			_blob(ci, _rect(Rect2(-28, -18, 56, 36)), Color("#ffd84a"), a)
 			for q in [Vector2(-14, -6), Vector2(4, 6), Vector2(14, -8), Vector2(-4, 10)]: ci.draw_circle(q, 4, Color("#c8a020", a))
+		"candy":
+			for sd in [-1.0, 1.0]: _blob(ci, PackedVector2Array([Vector2(sd * 18, 0), Vector2(sd * 36, -14), Vector2(sd * 36, 14)]), Color("#ff9ad0"), a, 3)
+			_disc(ci, Vector2.ZERO, 20, Color("#ff4f9a"), a)
+			ci.draw_arc(Vector2.ZERO, 11, 0.0, 4.5, 12, Color(1, 1, 1, a), 4)
+		"wheel":
+			_disc(ci, Vector2.ZERO, 24, Color("#ffd23a"), a)
+			_disc(ci, Vector2.ZERO, 10, Color("#8a8f99"), a, 3)
+			for k in 4: ci.draw_line(Vector2.from_angle(k * TAU / 4.0) * 10, Vector2.from_angle(k * TAU / 4.0) * 20, Color(INK, a), 3)
+		"boot":
+			_blob(ci, PackedVector2Array([Vector2(-14, -34), Vector2(12, -34), Vector2(12, 4), Vector2(34, 12), Vector2(34, 26), Vector2(-16, 26)]), Color("#6a4424"), a)
+			ci.draw_line(Vector2(-18, 22), Vector2(34, 22), Color(0.15, 0.12, 0.1, a), 6)
+			for k in 3: ci.draw_line(Vector2(-8, -24 + k * 10), Vector2(8, -20 + k * 10), Color(0.95, 0.9, 0.8, a), 2)
+		"bone":
+			for sd in [-1.0, 1.0]:
+				_disc(ci, Vector2(sd * 30, -8), 10, Color("#f4efe0"), a, 3)
+				_disc(ci, Vector2(sd * 30, 8), 10, Color("#f4efe0"), a, 3)
+			_blob(ci, _rect(Rect2(-30, -7, 60, 14)), Color("#f4efe0"), a, 3)
 		_:
 			_disc(ci, Vector2.ZERO, 22, Color("#ffffff"), a)

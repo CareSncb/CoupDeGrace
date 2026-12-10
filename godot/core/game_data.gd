@@ -39,11 +39,12 @@ static func erase_slot(i: int) -> void:
 
 ## Saved progress: story (story fights won), tries (losses on the current one), trophies (ids
 ## unlocked), beaten (opponent id -> wins against them), wins, totals (career sums of fight
-## stats), gagsSeen (incident ids met), superLevel (the super punch equipped, 1-based).
+## stats), gagsSeen (incident ids met), superLevel (the super punch equipped, 1-based), gloves and
+## item (the locker: data/gear.json).
 static func load_save(i := 0) -> Dictionary:
 	var path := slot_path(i if i > 0 else slot)
 	slot_used(1)
-	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1}
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": [], "superLevel": 1, "gloves": "classique", "item": "aucun"}
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
@@ -58,13 +59,54 @@ static func load_save(i := 0) -> Dictionary:
 static func super_unlocked(lv: int, save: Dictionary = {}) -> bool:
 	var s := save if not save.is_empty() else load_save()
 	var levels: Array = tuning().super.levels
-	return lv >= 1 and lv <= levels.size() and int(s.story) >= int(levels[lv - 1].get("unlock", 0))
+	if lv < 1 or lv > levels.size(): return false
+	var L: Dictionary = levels[lv - 1]
+	if L.has("beat"): return (s.beaten as Dictionary).has(String(L.beat))  # won in free fight
+	return int(s.story) >= int(L.get("unlock", 0))
 
 
 ## The super punch to use in a fight: the equipped one if unlocked, otherwise the first.
 static func equipped_super() -> int:
 	var s := load_save()
 	return int(s.superLevel) if super_unlocked(int(s.superLevel), s) else 1
+
+
+static func gear() -> Dictionary: return load_json("res://data/gear.json")
+
+
+## Whether a glove or item (data/gear.json) is open in this save (mirrors gearUnlocked in gear.js).
+static func gear_unlocked(g: Dictionary, save: Dictionary) -> bool:
+	if not g.has("unlock"): return true
+	var u: Dictionary = g.unlock
+	if u.has("wins"): return int(save.wins) >= int(u.wins)
+	if u.has("trophy"): return (save.trophies as Array).has(u.trophy)
+	if u.has("beat"): return (save.beaten as Dictionary).has(u.beat)
+	return false
+
+
+## The glove or item with this id in a gear list ("gloves" or "items"); the first if unknown or locked.
+static func gear_pick(what: String, id: String, save: Dictionary) -> Dictionary:
+	var list: Array = gear()[what]
+	for g in list:
+		if g.id == id and gear_unlocked(g, save): return g
+	return list[0]
+
+
+## Copies of the tuning and difficulty with the item's mods (mirrors applyItem in gear.js).
+static func apply_item(T: Dictionary, D: Dictionary, item: Dictionary) -> Array:
+	var t := T.duplicate(true)
+	var d := D.duplicate(true)
+	var m: Dictionary = item.get("mods", {})
+	if m.has("playerDamage"): d.playerDamage = float(d.playerDamage) * float(m.playerDamage)
+	if m.has("meterMult"):
+		for k in ["onHit", "onCounter", "onDodge", "onPerfectDodge"]: t.meter[k] = float(t.meter[k]) * float(m.meterMult)
+	if m.has("punchRecovery"): t.punch.recovery = maxf(2.0, float(t.punch.recovery) + float(m.punchRecovery))
+	if m.has("perfectWithin"): t.dodge.perfectWithin = float(t.dodge.perfectWithin) + float(m.perfectWithin)
+	if m.has("dodgeInvuln"):
+		t.dodge.invulnTo = float(t.dodge.invulnTo) + float(m.dodgeInvuln)
+		t.dodge.total = float(t.dodge.total) + float(m.dodgeInvuln)
+	if m.has("oneCountKO"): t.oneCountKO.base = float(t.oneCountKO.base) + float(m.oneCountKO)
+	return [t, d]
 
 
 static func write_save(d: Dictionary) -> void:

@@ -10,6 +10,7 @@ var levels: Array = []
 var save: Dictionary = {}
 var sel := 0
 var time := 0.0
+var scroll := 0.0  # the list is taller than the screen: it follows the selection
 var _font: Font
 var _bold: FontVariation
 
@@ -27,12 +28,13 @@ func _ready() -> void:
 
 
 func _card(i: int) -> Rect2:
-	return Rect2(300, 190 + i * 160, 1320, 140)
+	return Rect2(300, 170 + i * 108 - scroll, 1320, 96)
 
 
 func _chapter_of(unlock: int) -> String:
 	var k := 0
 	for c in GameData.circuits():
+		if c.get("bonus", false): continue  # not in the story
 		k += (c.opponents as Array).size()
 		if unlock <= k: return String(c.name)
 	return ""
@@ -78,6 +80,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	time += dt
+	var want := clampf(sel * 108.0 - 400.0, 0.0, maxf(0.0, levels.size() * 108.0 - 830.0))
+	scroll = lerpf(scroll, want, minf(1.0, dt * 10.0))
 	if "--shot" in OS.get_cmdline_user_args() and time > 0.6:
 		get_viewport().get_texture().get_image().save_png(String(OS.get_cmdline_user_args()[OS.get_cmdline_user_args().find("--shot") + 1]))
 		get_tree().quit()
@@ -101,6 +105,7 @@ func _draw() -> void:
 	for i in levels.size():
 		var L: Dictionary = levels[i]
 		var r := _card(i)
+		if r.position.y < 130.0 or r.position.y > 1000.0: continue  # scrolled out
 		var open := GameData.super_unlocked(i + 1, save)
 		var on := i == sel
 		var col: Color = COLORS[i % COLORS.size()]
@@ -108,7 +113,7 @@ func _draw() -> void:
 		draw_colored_polygon(poly, Color(col.darkened(0.7), 0.95) if open else Color(0.08, 0.06, 0.1, 0.95))
 		Vec.outline(self, poly, col if on else (Color(col, 0.5) if open else Color(1, 1, 1, 0.2)), 5 if on else 2.5)
 		# the emblem: a fist in flames for the unlocked ones, a padlock otherwise
-		var c := r.position + Vector2(100, 70)
+		var c := r.position + Vector2(100, 46)
 		if open:
 			draw_colored_polygon(Flame.shape(c + Vector2(0, 26), 30, 2.2, 5, time + i, i, Vector2.UP), Color(col, 0.9))
 			draw_circle(c + Vector2(0, 6), 26, INK)
@@ -116,10 +121,10 @@ func _draw() -> void:
 		else:
 			draw_rect(Rect2(c + Vector2(-24, -6), Vector2(48, 38)), Color(0.5, 0.46, 0.56))
 			draw_arc(c + Vector2(0, -6), 16, PI, TAU, 12, Color(0.5, 0.46, 0.56), 7)
-		_text(String(L.name) if open else "???", r.position + Vector2(190, 62), 46, Color.WHITE if open else Color(1, 1, 1, 0.5), 8)
-		var sub := String(L.desc) if open else "Termine le " + _chapter_of(int(L.unlock)) + " en mode histoire"
-		_text(sub, r.position + Vector2(190, 108), 26, Color(1, 1, 1, 0.75), 0, HORIZONTAL_ALIGNMENT_LEFT, false)
+		_text(String(L.name) if open else "???", r.position + Vector2(190, 46), 40, Color.WHITE if open else Color(1, 1, 1, 0.5), 8)
+		var sub := String(L.desc) if open else ("Bats %s en combat libre (circuit Sauvage)" % GameData.opponent(String(L.beat)).name if L.has("beat") else "Termine le " + _chapter_of(int(L.unlock)) + " en mode histoire")
+		_text(sub, r.position + Vector2(190, 82), 24, Color(1, 1, 1, 0.75), 0, HORIZONTAL_ALIGNMENT_LEFT, false)
 		if open and eq == i + 1:
-			_text("ÉQUIPÉ", r.position + Vector2(1150, 84), 34, col, 6)
+			_text("ÉQUIPÉ", r.position + Vector2(1150, 60), 34, col, 6)
 	var hint := "Touche un super coup pour l’équiper" if GameData.touch_ui() else "Flèches et A pour équiper — Échap : retour"
 	_text(hint, Vector2(960, 1050), 24, Color(1, 1, 1, 0.55), 0, HORIZONTAL_ALIGNMENT_CENTER, false)

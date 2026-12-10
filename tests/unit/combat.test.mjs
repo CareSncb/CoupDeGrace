@@ -141,6 +141,7 @@ test('after three hits in a row he covers up and ripostes', () => {
 
 test('knockdown, count, get up with less health; third knockdown is a TKO', () => {
   const m = fightingMatch();
+  m.t = { ...m.t, oneCountKO: { base: 0, super: 0, counter: 0, perKnockdown: 0 } }; // he always gets up here
   for (let k = 1; k <= 3; k++) {
     m.opp.health = 1; m.opp.setState('recover', 200); m.player.resetState();
     press(m, { punchL: true });
@@ -156,6 +157,47 @@ test('knockdown, count, get up with less health; third knockdown is a TKO', () =
   assert.equal(m.phase, 'over');
   assert.equal(m.result.method, 'KO technique');
   assert.equal(m.result.winner, 'player');
+});
+
+test('sometimes he stays down for the ten on the first knockdown', () => {
+  const m = fightingMatch();
+  m.t = { ...m.t, oneCountKO: { base: 1, super: 0, counter: 0, perKnockdown: 0 } };
+  m.opp.health = 1; m.opp.setState('recover', 200); m.player.resetState();
+  press(m, { punchL: true });
+  run(m, 30);
+  assert.equal(m.phase, 'count');
+  assert.equal(m.down.getupAt, 99);
+  run(m, 60 * 12);
+  assert.equal(m.phase, 'over');
+  assert.equal(m.result.method, 'KO');
+});
+
+test('a Coup de grace knockdown sends him spinning: the count waits for the spin', () => {
+  const m = fightingMatch();
+  m.opp.health = 1; m.opp.setState('recover', 200); m.player.resetState(); m.player.meter = 100;
+  press(m, { super: true });
+  run(m, 40);
+  assert.equal(m.phase, 'count');
+  assert.equal(m.down.spin, true);
+  assert.equal(m.down.fall, m.t.match.fallFrames + m.t.match.spinFrames);
+  run(m, m.t.match.fallFrames + 30);
+  assert.equal(m.down.count, 0, 'no count while he spins');
+});
+
+test('a dodge cancels a missed punch and chains into another dodge', () => {
+  const m = fightingMatch();
+  m.opp.setState('guard', 999);
+  m.opp.vulnerability = () => ({ guard: 'immune' }); // the punch whiffs
+  press(m, { punchL: true });
+  run(m, 7);
+  assert.equal(m.player.landed, false);
+  assert.equal(m.player.state, 'punch');
+  press(m, { left: true });
+  assert.equal(m.player.state, 'dodge');
+  run(m, 14);
+  press(m, { right: true });
+  assert.equal(m.player.state, 'dodge');
+  assert.equal(m.player.dodgeDir, 'R');
 });
 
 test('the player gets up by mashing, stays down without', () => {

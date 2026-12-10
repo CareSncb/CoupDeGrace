@@ -11,7 +11,7 @@ import { HANA, TITAN, VESPER, IMPERIA } from '../../src/data/opponents/platine.j
 
 const ALL = CIRCUITS.flatMap((c) => c.opponents);
 const DEFENSES = ['dodgeL', 'dodgeR', 'duck'];
-const ANIMS = ['throw', 'jab', 'hook', 'body', 'uppercut', 'overhead', 'charge', 'dive'];
+const ANIMS = ['throw', 'jab', 'hook', 'body', 'uppercut', 'overhead', 'charge', 'dive', 'kick', 'highkick'];
 
 function fightingMatch(def, seed = 5) {
   const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.normal, seed });
@@ -41,7 +41,7 @@ function bot(m, i) {
 }
 
 test('every opponent definition is complete and consistent', () => {
-  assert.equal(ALL.length, 24);
+  assert.equal(ALL.length, 28);
   const ids = new Set();
   for (const d of ALL) {
     assert.ok(!ids.has(d.id), `duplicate id ${d.id}`); ids.add(d.id);
@@ -66,12 +66,15 @@ test('every opponent definition is complete and consistent', () => {
 
 test('progression: circuits and boxers open in order', () => {
   assert.equal(circuitUnlocked(0, {}), true);
-  assert.equal(circuitUnlocked(1, {}), false);
   assert.equal(opponentUnlocked(0, 1, {}), false);
   assert.equal(opponentUnlocked(0, 1, { metronome: true }), true);
   const bronze = Object.fromEntries(CIRCUITS[0].opponents.map((o) => [o.id, true]));
-  assert.equal(circuitUnlocked(1, bronze), true);
-  assert.equal(opponentUnlocked(1, 0, bronze), true);
+  const argent = CIRCUITS.findIndex((c) => c.id === 'argent');
+  const sauvage = CIRCUITS.findIndex((c) => c.id === 'sauvage');
+  assert.equal(circuitUnlocked(sauvage, {}), true, 'the bonus circuit is open from the start');
+  assert.equal(circuitUnlocked(argent, {}), false);
+  assert.equal(circuitUnlocked(argent, bronze), true, 'the bonus circuit does not block the next one');
+  assert.equal(opponentUnlocked(argent, 0, bronze), true);
 });
 
 test('Pia: random guard is deterministic per seed', () => {
@@ -353,7 +356,7 @@ test('Imperia: a punch into her parry stance is answered at once; waiting opens 
 test('story: one fight per opponent, in circuit order, with known speakers and moods', async () => {
   const { FIGHTS, CAST, PROLOGUE, CHAPTERS, ENDING, LOSE_LINES } = await import('../../src/data/story.js');
   const { CIRCUITS } = await import('../../src/data/roster.js');
-  const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
+  const ids = CIRCUITS.filter((c) => !c.bonus).flatMap((c) => c.opponents.map((o) => o.id));
   assert.deepEqual(FIGHTS.map((f) => f.opp), ids);
   const moods = ['confident', 'jolly', 'taunt', 'focus', 'angry', 'shout', 'smug', 'tired', 'pain', 'panic', 'dizzy', 'down', 'defeated', 'victory'];
   const lines = [...PROLOGUE, ...ENDING, ...LOSE_LINES, ...Object.values(CHAPTERS).flatMap((c) => c.lines), ...FIGHTS.flatMap((f) => [...f.before, ...f.win])];
@@ -362,21 +365,22 @@ test('story: one fight per opponent, in circuit order, with known speakers and m
     assert.ok(moods.includes(l.mood), `mood ${l.mood}`);
     assert.ok(l.text.length <= 130, `too long: ${l.text}`);
   }
-  for (const c of CIRCUITS) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
+  for (const c of CIRCUITS) if (!c.bonus) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
 });
 
-test('trophies: 32, unique, each refers to something that exists', async () => {
+test('trophies: 41, unique, each refers to something that exists', async () => {
   const { TROPHIES } = await import('../../src/data/trophies.js');
   const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
   const circuits = ['*', ...CIRCUITS.map((c) => c.id)];
-  const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags'];
-  assert.equal(TROPHIES.length, 32);
-  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 32);
+  const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags', 'spins', 'oneCountKO'];
+  assert.equal(TROPHIES.length, 41);
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 41);
   for (const t of TROPHIES) {
     assert.ok(t.name && t.desc && t.icon, t.id);
     if (t.kind === 'beat') assert.ok(ids.includes(t.opp), t.id);
     else if (t.kind === 'beatAll') assert.ok(circuits.includes(t.circuit), t.id);
     else if (['fight', 'fightMax', 'total'].includes(t.kind)) assert.ok(stats.includes(t.stat), t.id);
+    else if (t.kind === 'gear') assert.ok(['gloves', 'items'].includes(t.what), t.id);
     else assert.ok(['story', 'wins', 'distinctGags'].includes(t.kind), `${t.id}: ${t.kind}`);
   }
 });

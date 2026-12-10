@@ -14,8 +14,9 @@ extends RefCounted
 ## 5. Impulses: impacts kick spring velocities (head snap, body fold, recoil).
 
 const CHANNELS := ["x", "y", "lean", "twist", "headX", "headY", "headRot", "crouch", "squash", "squish", "hip", "sh", "jaw",
-	"gLx", "gLy", "gLz", "gRx", "gRy", "gRz"]
-const MIRROR := ["x", "lean", "twist", "headX", "headRot", "hip"]
+	"gLx", "gLy", "gLz", "gRx", "gRy", "gRz", "kick", "kickH"]
+## kick: a leg thrown at the camera, 0..1 extension, its sign the side of the leg; kickH: 0 body, 1 head.
+const MIRROR := ["x", "lean", "twist", "headX", "headRot", "hip", "kick"]
 ## Spring stiffness and damping ratio per channel.
 const SPRING := {
 	"gLx": [9000.0, 0.55], "gLy": [9000.0, 0.55], "gLz": [9000.0, 0.6], "gRx": [9000.0, 0.55], "gRy": [9000.0, 0.55], "gRz": [9000.0, 0.6],
@@ -48,9 +49,9 @@ func _init(v: String) -> void:
 static func base_pose(v: String) -> Dictionary:
 	if v == "front":
 		return {"x": 0.0, "y": 0.0, "lean": 0.0, "twist": 0.0, "headX": 0.0, "headY": 0.0, "headRot": 0.0, "crouch": 0.0, "squash": 1.0, "squish": 0.0,
-			"hip": 0.0, "sh": 0.0, "jaw": 0.0, "gLx": 72.0, "gLy": -196.0, "gLz": 1.0, "gRx": -72.0, "gRy": -196.0, "gRz": 1.0}
+			"hip": 0.0, "sh": 0.0, "jaw": 0.0, "gLx": 72.0, "gLy": -196.0, "gLz": 1.0, "gRx": -72.0, "gRy": -196.0, "gRz": 1.0, "kick": 0.0, "kickH": 0.0}
 	return {"x": 0.0, "y": 0.0, "lean": 0.0, "twist": 0.0, "headX": 0.0, "headY": 0.0, "headRot": 0.0, "crouch": 0.0, "squash": 1.0, "squish": 0.0,
-		"hip": 0.0, "sh": 0.0, "jaw": 0.0, "gLx": -74.0, "gLy": -300.0, "gLz": 1.0, "gRx": 74.0, "gRy": -300.0, "gRz": 1.0}
+		"hip": 0.0, "sh": 0.0, "jaw": 0.0, "gLx": -74.0, "gLy": -300.0, "gLz": 1.0, "gRx": 74.0, "gRy": -300.0, "gRz": 1.0, "kick": 0.0, "kickH": 0.0}
 
 
 func impulse(ch: String, v: float) -> void:
@@ -253,6 +254,18 @@ const STRIKES := {
 		"contact": {"Lx": 20.0, "Ly": -250.0, "Lz": 1.75, "twist": 0.8, "lean": 0.12, "crouch": 10.0, "hip": 14.0, "headX": 10.0, "Ox": -96.0, "Oy": -200.0},
 		"follow": {"Lx": -50.0, "Ly": -120.0, "Lz": 1.45, "twist": 0.95, "lean": 0.14, "crouch": 18.0},
 		"sag": {"Lx": -30.0, "Ly": -110.0, "Lz": 1.3, "twist": 0.6, "lean": 0.1, "crouch": 20.0, "Ox": -90.0, "Oy": -150.0}},
+	# kicks: no rules in this ring. The knee comes up (chamber), then the boot shoots at the camera;
+	# the gloves stay up for balance. "kick" aims at the body, "highkick" at the face.
+	"kick": {"settle": {"Lx": 90.0, "Ly": -210.0, "Ox": -80.0, "Oy": -210.0, "crouch": 10.0, "kick": 0.0},
+		"cock": {"kick": 0.38, "kickH": 0.0, "Lx": 140.0, "Ly": -270.0, "Lz": 0.9, "Ox": -120.0, "Oy": -250.0, "lean": -0.1, "crouch": -12.0, "y": -14.0, "twist": -0.25, "hip": -14.0},
+		"contact": {"kick": 1.0, "kickH": 0.0, "Lx": 170.0, "Ly": -290.0, "Ox": -150.0, "Oy": -260.0, "lean": -0.16, "crouch": -16.0, "y": -8.0, "twist": 0.15, "hip": 10.0},
+		"follow": {"kick": 1.04, "lean": -0.18},
+		"sag": {"kick": 0.18, "Lx": 96.0, "Ly": -190.0, "Ox": -90.0, "Oy": -180.0, "crouch": 18.0, "lean": 0.04, "y": 6.0}},
+	"highkick": {"settle": {"Lx": 90.0, "Ly": -220.0, "Ox": -80.0, "Oy": -220.0, "crouch": 6.0, "kick": 0.0},
+		"cock": {"kick": 0.45, "kickH": 0.7, "Lx": 160.0, "Ly": -250.0, "Lz": 0.9, "Ox": -150.0, "Oy": -230.0, "lean": -0.2, "crouch": -20.0, "y": -20.0, "twist": -0.35, "hip": -20.0},
+		"contact": {"kick": 1.0, "kickH": 1.0, "Lx": 190.0, "Ly": -240.0, "Ox": -170.0, "Oy": -220.0, "lean": -0.28, "crouch": -22.0, "y": -10.0, "twist": 0.2, "hip": 16.0},
+		"follow": {"kick": 1.04, "lean": -0.3},
+		"sag": {"kick": 0.2, "kickH": 0.3, "Lx": 96.0, "Ly": -190.0, "Ox": -90.0, "Oy": -180.0, "crouch": 20.0, "lean": 0.05, "y": 8.0}},
 	"uppercut": {"settle": {"Lx": 86.0, "Ly": -170.0, "crouch": 16.0},
 		"cock": {"Lx": 76.0, "Ly": -40.0, "Lz": 0.8, "twist": -0.7, "lean": 0.16, "crouch": 66.0, "hip": -8.0, "Ox": -50.0, "Oy": -210.0},
 		"contact": {"Lx": 10.0, "Ly": -60.0, "Lz": 2.05, "twist": 0.4, "lean": -0.05, "crouch": -18.0, "y": -12.0, "Ox": -70.0, "Oy": -200.0},
@@ -356,7 +369,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			mood = "focus" if def.get("stoic", false) or o.phase == 0 else "angry"
 			if def.get("stoic", false): mood = "focus"
 			if mv.get("cue", "white") != "none":
-				glow = {"side": side, "color": _cue_color(mv.cue), "amount": t}
+				glow = {"side": side, "color": _cue_color(mv.cue), "amount": t, "foot": mv.anim in ["kick", "highkick"]}
 			if mv.has("thrown") and t > 1.0 - float(mv.thrown.flight) / float(mv.telegraph): glow = null
 			if mv.get("vanish", 0) and o.state == "telegraph":
 				var v := float(mv.vanish)
@@ -377,7 +390,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 				pass
 			mood = "shout"
 			if def.get("stoic", false): mood = "focus"
-			if mv.get("cue", "white") != "none": glow = {"side": side, "color": _cue_color(mv.cue), "amount": 1.0}
+			if mv.get("cue", "white") != "none": glow = {"side": side, "color": _cue_color(mv.cue), "amount": 1.0, "foot": mv.anim in ["kick", "highkick"]}
 			blend = 0.0
 		"recover":
 			id = "recover"
@@ -439,7 +452,16 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			blend = 0.04
 		"down", "ko":
 			id = o.state
-			var u := 1.0 if o.state == "ko" else clampf(o.f / 26.0, 0.0, 1.0)
+			# floored by a Coup de grâce: first he spins round the ring, arms windmilling, then drops
+			var sf := float(memo.get("spin", 0))
+			if o.state == "down" and sf > 0.0 and o.f < sf:
+				var w := time * 15.0
+				P = with(_guard_front("high", style), {"gLx": 170.0 * cos(w), "gLy": -260.0 + 110.0 * sin(w), "gRx": -170.0 * cos(w + 2.2), "gRy": -260.0 + 110.0 * sin(w + 2.2),
+					"gLz": 1.0 + 0.3 * sin(w), "gRz": 1.0 + 0.3 * sin(w + 2.2), "headRot": sin(time * 9.0) * 0.35, "headX": sin(time * 9.0) * 26.0,
+					"lean": sin(time * 4.0) * 0.16, "crouch": 18.0 + sin(time * 12.0) * 10.0, "jaw": 1.0, "y": -absf(sin(time * 12.0)) * 26.0})
+				var fo2 := {"look": 0.0, "damage": 1.0, "stars": true}
+				return {"id": "spin", "pose": P, "blend": 0.12, "mood": "dizzy", "face": fo2, "glow": null, "alpha": 1.0}
+			var u := 1.0 if o.state == "ko" else clampf((o.f - (sf if o.state == "down" else 0.0)) / 26.0, 0.0, 1.0)
 			P = sample([
 				{"u": 0.22, "p": {"y": -16.0, "lean": -0.18, "headRot": -0.34, "headY": -10.0, "gLx": 150.0, "gLy": -270.0, "gRx": -140.0, "gRy": -250.0, "gLz": 0.9, "gRz": 0.9}, "e": "out"},
 				{"u": 0.55, "p": {"y": 60.0, "crouch": 50.0, "squash": 0.8, "lean": -0.24, "gLy": -170.0, "gRy": -160.0}, "e": "in"},
@@ -502,6 +524,9 @@ static func super_kind(id: String, blow: int, hits: int) -> String:
 		"marteau": return "hammer"
 		"comete": return "hook" if blow == 0 else "comet"
 		"eternelle": return "comet" if blow == hits - 1 else ("jab" if blow % 2 == 0 else "hook")
+		"toupie": return "spin"
+		"volcan": return "comet"
+		"tonnerre": return "hammer" if blow == hits - 1 else ("hook" if blow % 2 else "jab")
 	return "upper" if blow == 0 else ("hook" if blow % 2 else "jab")
 
 

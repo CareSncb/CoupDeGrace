@@ -346,6 +346,153 @@ function defeatTheme() {
   return { buf: mus, sr };
 }
 
+// ------------------------------------------------------------------ fight themes by circuit
+
+/** Distorted power chord (electric guitar): saws through a drive and a cabinet-like low-pass. */
+function guitar(buf, sr, t0, fs, dur, vel = 0.6, { drive = 5, palm = false } = {}) {
+  const n0 = Math.floor(t0 * sr), n = Math.floor((dur + 0.08) * sr);
+  const lp = new Biquad(sr, 'lp', palm ? 1400 : 2600, 0.9), hp = new Biquad(sr, 'hp', 90, 0.7);
+  const ph = fs.map(() => rnd());
+  for (let i = 0; i < n && n0 + i < buf.length; i++) {
+    const t = i / sr; let s = 0;
+    fs.forEach((f, k) => { const dt = f * (1 + 0.002 * k) / sr; ph[k] = (ph[k] + dt) % 1; s += saw(ph[k], dt); });
+    const a = Math.min(1, t / 0.004) * (palm ? Math.exp(-t * 14) : 0.85 + 0.15 * Math.exp(-t * 6)) * (t > dur ? Math.max(0, 1 - (t - dur) / 0.08) : 1);
+    buf[n0 + i] += lp.tick(hp.tick(Math.tanh(s / fs.length * drive))) * a * vel * 0.32;
+  }
+}
+
+/** Synth voice: square or saw, a resonant filter that opens then closes. */
+function synth(buf, sr, t0, f, dur, vel = 0.5, { wave = 'square', cutoff = 2400, res = 3, decay = 6 } = {}) {
+  const n0 = Math.floor(t0 * sr), n = Math.floor((dur + 0.06) * sr), lp = new Biquad(sr, 'lp', cutoff, res);
+  let ph = rnd();
+  for (let i = 0; i < n && n0 + i < buf.length; i++) {
+    const t = i / sr; if (i % 32 === 0) lp.set(300 + cutoff * Math.exp(-t * decay), res);
+    const dt = f / sr; ph = (ph + dt) % 1;
+    const x = wave === 'square' ? (ph < 0.5 ? 1 : -1) * 0.7 : saw(ph, dt);
+    const a = Math.min(1, t / 0.003) * (t > dur ? Math.max(0, 1 - (t - dur) / 0.06) : 1);
+    buf[n0 + i] += lp.tick(x) * a * vel * 0.35;
+  }
+}
+
+Object.assign(CH, { Am: [57, 60, 64], E: [56, 59, 64], Cm: [60, 63, 67], Ab: [56, 60, 63], Eb: [55, 58, 63], Fm: [56, 60, 65] });
+Object.assign(BASS, { Am: 33, E: 40, Cm: 36, Ab: 32, Eb: 39, Fm: 41 });
+
+/**
+ * One fight loop in a given style: a two-bar intro, then 16 bars (A: the tune; B: the tune an
+ * octave up with more drive). spec: bpm, prog (8 chords), mel (8 bars of [beat, midi, beats]),
+ * lead, comp, bassPat, drums.
+ */
+function styledTheme(spec) {
+  const sr = 32000, B = 60 / spec.bpm, BAR = 4 * B, introBars = 2, loopBars = 16, total = (introBars + loopBars) * BAR;
+  const mus = buffer(total + 4, sr), drums = buffer(total + 4, sr);
+  const lead = (t, n, d, v, big) => {
+    switch (spec.lead) {
+      case 'guitar': guitar(mus, sr, t, [mtof(n), mtof(n + 12)], d, v * 0.8, { drive: 3 }); break;
+      case 'synth': synth(mus, sr, t, mtof(n), d, v, { wave: 'saw', cutoff: 3200, decay: 3 }); if (big) synth(mus, sr, t, mtof(n + 12), d, v * 0.5, { cutoff: 2600, decay: 3 }); break;
+      case 'glock': glock(mus, sr, t, mtof(n + 12), v * 0.8); brass(mus, sr, t, mtof(n), d * 0.9, v * 0.6, { voices: 2 }); break;
+      case 'strings': strings(mus, sr, t, mtof(n), d, v * 1.4, { attack: 0.02, voices: 4, cutoff: 3800 }); if (big) strings(mus, sr, t, mtof(n - 12), d, v, { attack: 0.02 }); break;
+      default: brass(mus, sr, t, mtof(n), d * 0.95, v, { bright: big ? 1.25 : 1 }); if (big) brass(mus, sr, t, mtof(n - 12), d * 0.95, v * 0.6, { bright: 0.8 });
+    }
+  };
+  // intro: chord hits and a drum fill
+  const ch0 = CH[spec.prog[0]];
+  for (const b of [0, 1.5, 3]) for (const n of ch0) lead(b * B, n, B * 0.4, 0.7, false);
+  for (let k = 0; k < 8; k++) snare(drums, sr, (4 + k / 2) * B, 0.3 + k * 0.08, 0.6);
+  crash(drums, sr, 0, 0.6);
+  for (let bar = 0; bar < loopBars; bar++) {
+    const second = bar >= 8, ch = spec.prog[bar % 8], tones = CH[ch], root = BASS[ch], tb = (introBars + bar) * BAR;
+    // the tune
+    for (const [b, n, d] of spec.mel[bar % 8]) lead(tb + b * B, second && spec.lead !== 'guitar' ? n + 12 : n, d * B, second ? 0.85 : 0.7, second);
+    // comping
+    switch (spec.comp) {
+      case 'piano': for (const b of [0.5, 1.5, 2.5, 3.5]) for (const n of tones) piano(mus, sr, tb + b * B, mtof(n - 12), B * 0.3, 0.28); break;
+      case 'guitar': for (let s = 0; s < 8; s++) guitar(mus, sr, tb + s * B / 2, [mtof(root + 12), mtof(root + 19), mtof(root + 24)], B / 2 * 0.9, second ? 0.55 : 0.45, { palm: s % 4 !== 0 }); break;
+      case 'arp': for (let s = 0; s < 16; s++) synth(mus, sr, tb + s * B / 4, mtof([tones[0], tones[1], tones[2], tones[0] + 12][s % 4] + (second ? 12 : 0)), B / 4 * 0.8, 0.3, { cutoff: 1800, decay: 14 }); break;
+      case 'tango': for (const b of [0, 2.5]) for (const n of tones) strings(mus, sr, tb + b * B, mtof(n), B * 0.35, 0.4, { attack: 0.005, release: 0.05, voices: 3 }); break;
+      case 'oompah': for (const b of [1, 3]) for (const n of tones) brass(mus, sr, tb + b * B, mtof(n - 12), B * 0.35, 0.45, { voices: 2 }); break;
+      case 'choir': for (const n of tones) choir(mus, sr, tb, mtof(n), BAR, second ? 0.4 : 0.3); for (let s = 0; s < 8; s++) strings(mus, sr, tb + s * B / 2, mtof(tones[s % 3] - 12), B / 2 * 0.8, 0.35, { attack: 0.005, release: 0.05, voices: 3 }); break;
+    }
+    // bass
+    for (const [b, iv, d] of spec.bassPat) bass(mus, sr, tb + b * B, mtof(root + iv), d * B * 0.9, 0.75);
+    // drums
+    switch (spec.drums) {
+      case 'swing':
+        for (const b of [0, 2]) kick(drums, sr, tb + b * B, 0.7);
+        for (const b of [1, 3]) snare(drums, sr, tb + b * B, 0.45, 0.7);
+        for (let k = 0; k < 4; k++) { hat(drums, sr, tb + k * B, 0.18); hat(drums, sr, tb + (k + 2 / 3) * B, 0.12); }
+        break;
+      case 'latin':
+        for (const b of [0, 0.75, 1, 2, 2.75, 3]) kick(drums, sr, tb + b * B, b % 2 === 0 ? 0.75 : 0.45);
+        for (const b of [1.5, 3.5]) snare(drums, sr, tb + b * B, 0.4, 0.5);
+        for (let k = 0; k < 16; k++) hat(drums, sr, tb + k * B / 4, k % 4 === 0 ? 0.2 : 0.09);
+        break;
+      case 'rock':
+        for (const b of [0, 1.5, 2, 2.5]) kick(drums, sr, tb + b * B, 0.9);
+        for (const b of [1, 3]) snare(drums, sr, tb + b * B, 0.85);
+        for (let k = 0; k < 8; k++) hat(drums, sr, tb + k * B / 2, second ? 0.2 : 0.15, second && k % 2 === 1);
+        if (bar % 4 === 0) crash(drums, sr, tb, 0.6);
+        break;
+      case 'four':
+        for (let k = 0; k < 4; k++) { kick(drums, sr, tb + k * B, 0.95); hat(drums, sr, tb + (k + 0.5) * B, 0.22, true); }
+        for (const b of [1, 3]) snare(drums, sr, tb + b * B, 0.55, 0.5);
+        if (second) for (let k = 0; k < 16; k++) hat(drums, sr, tb + k * B / 4, 0.08);
+        break;
+      case 'gallop':
+        for (const b of [0, 2]) kick(drums, sr, tb + b * B, 0.85);
+        for (const b of [1, 3]) snare(drums, sr, tb + b * B, 0.7);
+        for (let k = 0; k < 8; k++) hat(drums, sr, tb + k * B / 2, 0.16);
+        if (bar % 4 === 3) for (let k = 0; k < 4; k++) snare(drums, sr, tb + (3 + k / 4) * B, 0.35 + k * 0.1, 0.6);
+        break;
+      case 'epic':
+        for (let k = 0; k < 8; k++) timpani(mus, sr, tb + k * B / 2, mtof(root + (k % 2 ? 7 : 0)), k % 2 ? 0.35 : 0.55, 0.5);
+        for (const b of [1, 3]) snare(drums, sr, tb + b * B, 0.6, 1.2);
+        kick(drums, sr, tb, 0.9);
+        if (bar % 4 === 0) crash(drums, sr, tb, 0.7, 3);
+        break;
+    }
+    if (bar === 7 || bar === 15) for (let k = 0; k < 8; k++) snare(drums, sr, tb + (2 + k / 4) * B, 0.25 + k * 0.07, 0.6);
+  }
+  reverb(mus, sr, { room: 0.8, wet: spec.wet ?? 0.25 });
+  reverb(drums, sr, { room: 0.65, wet: 0.14 });
+  for (let i = 0; i < mus.length; i++) mus[i] = mus[i] * 0.95 + drums[i] * 0.7;
+  softclip(mus, 1.4);
+  const start = Math.round(introBars * BAR * sr), end = Math.round(total * sr);
+  return { buf: closeLoop(mus, start, end), sr, loop: [start, end] };
+}
+
+const THEMES = {
+  // Bronze: a swinging big-band brawl
+  fight_bronze: () => styledTheme({ bpm: 126, prog: ['F', 'Dm', 'Gm', 'C', 'F', 'Bb', 'C', 'F'], lead: 'brass', comp: 'piano', drums: 'swing',
+    bassPat: [[0, 0, 1], [1, 4, 1], [2, 7, 1], [3, 9, 1]],
+    mel: [[[0, 72, 1], [1, 74, 0.5], [1.5, 77, 1], [2.5, 74, 0.5], [3, 72, 1]], [[0, 74, 1.5], [1.5, 77, 0.5], [2, 81, 2]], [[0, 79, 1], [1, 77, 0.5], [1.5, 74, 0.5], [2, 70, 2]], [[0, 72, 0.5], [0.5, 74, 0.5], [1, 76, 1], [2, 79, 2]],
+      [[0, 72, 1], [1, 74, 0.5], [1.5, 77, 1], [2.5, 74, 0.5], [3, 72, 1]], [[0, 81, 1], [1, 79, 1], [2, 77, 1], [3, 74, 1]], [[0, 72, 1], [1, 76, 1], [2, 79, 1], [3, 82, 1]], [[0, 77, 3]]] }),
+  // Argent: a tango with a habanera bass
+  fight_argent: () => styledTheme({ bpm: 112, prog: ['Am', 'Am', 'Dm', 'E', 'Am', 'F', 'E', 'Am'], lead: 'strings', comp: 'tango', drums: 'latin',
+    bassPat: [[0, 0, 0.75], [0.75, 0, 0.25], [1, 7, 0.5], [1.5, 0, 0.5], [2, 0, 0.75], [2.75, 0, 0.25], [3, 7, 0.5], [3.5, 12, 0.5]],
+    mel: [[[0, 76, 1.5], [1.5, 77, 0.5], [2, 76, 0.5], [2.5, 74, 0.5], [3, 72, 1]], [[0, 71, 0.5], [0.5, 72, 0.5], [1, 74, 1], [2, 76, 2]], [[0, 77, 1.5], [1.5, 76, 0.5], [2, 74, 1], [3, 77, 1]], [[0, 80, 1.5], [1.5, 76, 0.5], [2, 74, 1], [3, 71, 1]],
+      [[0, 81, 1.5], [1.5, 79, 0.5], [2, 77, 1], [3, 76, 1]], [[0, 77, 1], [1, 81, 1], [2, 84, 2]], [[0, 83, 1], [1, 80, 1], [2, 76, 1], [3, 74, 1]], [[0, 69, 3]]] }),
+  // Or: hard rock, power chords and a guitar lead
+  fight_or: () => styledTheme({ bpm: 146, prog: ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'D'], lead: 'guitar', comp: 'guitar', drums: 'rock',
+    bassPat: [[0, 0, 0.5], [0.5, 0, 0.5], [1, 0, 0.5], [1.5, 0, 0.5], [2, 0, 0.5], [2.5, 0, 0.5], [3, 12, 0.5], [3.5, 0, 0.5]],
+    mel: [[[0, 76, 0.5], [0.5, 79, 0.5], [1, 81, 1], [2, 83, 1], [3, 81, 1]], [[0, 79, 1.5], [1.5, 76, 0.5], [2, 72, 2]], [[0, 74, 0.5], [0.5, 79, 0.5], [1, 83, 1.5], [2.5, 81, 0.5], [3, 79, 1]], [[0, 78, 2], [2, 74, 1], [3, 78, 1]],
+      [[0, 76, 0.5], [0.5, 79, 0.5], [1, 83, 1], [2, 86, 1], [3, 83, 1]], [[0, 84, 1.5], [1.5, 83, 0.5], [2, 79, 2]], [[0, 81, 1], [1, 78, 1], [2, 74, 1], [3, 78, 1]], [[0, 78, 4]]], wet: 0.18 }),
+  // Platine: electro, four on the floor
+  fight_platine: () => styledTheme({ bpm: 128, prog: ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Eb', 'Bb'], lead: 'synth', comp: 'arp', drums: 'four',
+    bassPat: [[0.5, 0, 0.4], [1.5, 0, 0.4], [2.5, 12, 0.4], [3.5, 0, 0.4]],
+    mel: [[[0, 79, 1], [1, 75, 0.5], [1.5, 79, 0.5], [2, 84, 1], [3, 82, 1]], [[0, 80, 2], [2, 75, 1], [3, 77, 1]], [[0, 79, 1], [1, 82, 1], [2, 87, 1.5], [3.5, 86, 0.5]], [[0, 82, 4]],
+      [[0, 84, 1], [1, 82, 0.5], [1.5, 79, 0.5], [2, 75, 1], [3, 79, 1]], [[0, 80, 1], [1, 84, 1], [2, 87, 2]], [[0, 86, 1], [1, 82, 1], [2, 79, 1], [3, 82, 1]], [[0, 79, 4]]], wet: 0.22 }),
+  // Sauvage: a crazy circus gallop
+  fight_sauvage: () => styledTheme({ bpm: 168, prog: ['G', 'G', 'C', 'D', 'G', 'Em', 'C', 'D'], lead: 'glock', comp: 'oompah', drums: 'gallop',
+    bassPat: [[0, 0, 1], [2, 7, 1]],
+    mel: [[[0, 74, 0.5], [0.5, 71, 0.5], [1, 67, 0.5], [1.5, 71, 0.5], [2, 74, 1], [3, 79, 1]], [[0, 78, 0.5], [0.5, 76, 0.5], [1, 74, 1], [2, 71, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 84, 1], [3, 79, 1]], [[0, 78, 1], [1, 74, 1], [2, 81, 2]],
+      [[0, 74, 0.5], [0.5, 71, 0.5], [1, 67, 0.5], [1.5, 71, 0.5], [2, 74, 1], [3, 79, 1]], [[0, 79, 0.5], [0.5, 83, 0.5], [1, 86, 1], [2, 83, 1], [3, 79, 1]], [[0, 76, 1], [1, 79, 1], [2, 78, 1], [3, 74, 1]], [[0, 79, 2], [2, 67, 1], [3, 79, 1]]] }),
+  // the bosses (the Empress, the Old Lion, Rex): choir, timpani and low brass
+  fight_boss: () => styledTheme({ bpm: 100, prog: ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'C', 'A'], lead: 'brass', comp: 'choir', drums: 'epic',
+    bassPat: [[0, 0, 0.5], [0.5, 0, 0.5], [1, 0, 0.5], [1.5, 0, 0.5], [2, 0, 0.5], [2.5, 0, 0.5], [3, 0, 0.5], [3.5, 0, 0.5]],
+    mel: [[[0, 62, 2], [2, 65, 1], [3, 69, 1]], [[0, 70, 3], [3, 69, 1]], [[0, 67, 1.5], [1.5, 70, 0.5], [2, 74, 2]], [[0, 73, 4]],
+      [[0, 74, 2], [2, 77, 1], [3, 81, 1]], [[0, 82, 3], [3, 81, 1]], [[0, 79, 1], [1, 77, 1], [2, 76, 1], [3, 72, 1]], [[0, 73, 2], [2, 69, 2]]], wet: 0.32 }),
+};
+
 // ------------------------------------------------------------------ sound effects
 
 const SR = 22050;
@@ -496,6 +643,16 @@ const GAGS = {
   bow: () => mix([slide(500, 200, 0.5, 0.3)], [voice(0.3, 160, 140, VOW.o, { breath: 0.4 }), 0.2]), boomerang: () => mix([sweep(0.8, { from: 500, to: 2500, q: 3, attack: 0.5, vol: 0.8 })], [punch(0.4), 0.8]),
   paper: () => mix(...Array.from({ length: 5 }, (_, k) => [sweep(0.08, { from: 3000, to: 5000, q: 0.8, vol: 0.5 }), k * 0.09])), lights: () => SFX.lights_out(),
   crown: () => mix([tone(0.6, 1760, 1760, { decay: 5, vol: 0.3 })], [boing(), 0.1]),
+  bubble: () => mix([slide(300, 900, 0.9, 0.35)], [pop(), 0.95], [pop(), 1.0]),
+  hiccup: () => mix(...Array.from({ length: 3 }, (_, k) => [voice(0.12, 420 + k * 40, 600, VOW.i, { breath: 0.3 }), k * 0.4])),
+  disco: () => { const b = buffer(2.2, SR); for (const [t, n] of [[0, 72], [0.25, 76], [0.5, 79], [0.75, 76], [1, 74], [1.25, 77], [1.5, 81], [1.75, 77]]) brass(b, SR, t, mtof(n), 0.2, 0.5, { voices: 2 }); for (let k = 0; k < 9; k++) kick(b, SR, k * 0.25, 0.6); return b; },
+  cat: () => mix([voice(0.55, 520, 700, VOW.i, { breath: 0.25, env: (u) => Math.sin(Math.PI * u) })], [voice(0.4, 700, 450, VOW.a, { breath: 0.25 }), 0.4]),
+  cake: () => { const b = buffer(2.0, SR); [[0, 67], [0.2, 67], [0.4, 69], [0.7, 67], [1.0, 72], [1.3, 71]].forEach(([t, n]) => brass(b, SR, t, mtof(n), 0.18, 0.5, { voices: 2 })); return b; },
+  fly: () => { const b = buffer(1.0, SR); let ph = 0; for (let i = 0; i < b.length; i++) { const t = i / SR, f = 220 + 40 * Math.sin(TAU * 7 * t); ph = (ph + f / SR) % 1; b[i] = (ph < 0.5 ? 0.25 : -0.25) * Math.sin(Math.PI * t); } return b; },
+  pouch: () => mix(...Array.from({ length: 5 }, (_, k) => [pop(), k * 0.12])),
+  roller: () => mix([sweep(0.9, { from: 1200, to: 400, q: 2, attack: 0.1, vol: 0.6 })], [punch(0.3), 0.8]),
+  sock: () => mix([honk(140)], [slide(500, 150, 0.6, 0.3), 0.3]),
+  egg: () => mix([punch(0.2, { slap: 1.5, low: 0.2 })], [punch(0.2, { slap: 1.5, low: 0.2 }), 0.3], [squeak(), 0.7]),
 };
 
 // the boxers' attack cues (one family per boxer)
@@ -520,7 +677,8 @@ const CUES = {
 for (const [id, f] of Object.entries(SFX)) wav(join(ROOT, 'sfx', `${id}.wav`), f(), SR, id === 'crowd' ? [0, f === SFX.crowd ? Math.floor(7 * SR) : 0] : null);
 for (const [id, f] of Object.entries(GAGS)) wav(join(ROOT, 'sfx', `gag_${id}.wav`), f(), SR);
 for (const [id, f] of Object.entries(CUES)) wav(join(ROOT, 'sfx', `cue_${id}.wav`), f(), SR);
-for (const [id, f] of Object.entries({ fight: fightTheme, title: titleTheme, victory: victoryTheme, defeat: defeatTheme })) {
+const ONLY = process.argv.includes('--themes'); // only the circuit themes (the rest is unchanged)
+for (const [id, f] of Object.entries(ONLY ? THEMES : { fight: fightTheme, title: titleTheme, victory: victoryTheme, defeat: defeatTheme, ...THEMES })) {
   const t0 = Date.now(), m = f();
   wav(join(ROOT, 'music', `${id}.wav`), m.buf, m.sr, m.loop ?? null);
   console.log(`music/${id}.wav ${(m.buf.length / m.sr).toFixed(1)} s (${Date.now() - t0} ms)`);

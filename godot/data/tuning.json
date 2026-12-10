@@ -1,12 +1,13 @@
 {
  "fps": 60,
- "bufferFrames": 8,
+ "bufferFrames": 12,
  "punch": {
   "startup": 4,
   "active": 2,
   "recovery": 10,
   "chainFrom": 3,
   "blockedRecoil": 24,
+  "recoilDodgeFrom": 10,
   "dmgBody": 3,
   "dmgHead": 4,
   "chillRecovery": 10
@@ -16,12 +17,14 @@
   "invulnFrom": 2,
   "invulnTo": 16,
   "punchCancelFrom": 12,
+  "chainFrom": 14,
   "perfectWithin": 6
  },
  "duck": {
   "total": 24,
   "invulnFrom": 2,
-  "invulnTo": 18
+  "invulnTo": 18,
+  "chainFrom": 16
  },
  "block": {
   "startup": 2,
@@ -97,6 +100,37 @@
     "unlock": 16,
     "name": "GRÂCE ÉTERNELLE",
     "desc": "La rafale du Phare, finie par un uppercut doré."
+   },
+   {
+    "id": "toupie",
+    "hits": 8,
+    "spacing": 3,
+    "mult": 2.7,
+    "guardBreak": true,
+    "beat": "kiki",
+    "name": "TOUPIE FOLLE",
+    "desc": "Huit crochets en tourbillon, plus vite que l’éclair."
+   },
+   {
+    "id": "volcan",
+    "hits": 1,
+    "startup": 24,
+    "mult": 3,
+    "guardBreak": true,
+    "stun": 120,
+    "beat": "gaspard",
+    "name": "VOLCAN",
+    "desc": "Un uppercut qui part du sol et explose en lave."
+   },
+   {
+    "id": "tonnerre",
+    "hits": 4,
+    "spacing": 8,
+    "mult": 3.3,
+    "guardBreak": true,
+    "beat": "rex",
+    "name": "TONNERRE",
+    "desc": "Quatre coups de foudre : gauche, droite, gauche… BOUM !"
    }
   ]
  },
@@ -211,6 +245,42 @@
     "kind": "player",
     "frames": 65,
     "text": "TON LACET EST DÉFAIT !"
+   },
+   {
+    "id": "bubble",
+    "kind": "opp",
+    "frames": 100,
+    "text": "BULLE DE CHEWING-GUM GÉANTE !"
+   },
+   {
+    "id": "hiccup",
+    "kind": "opp",
+    "frames": 95,
+    "text": "CRISE DE HOQUET !"
+   },
+   {
+    "id": "disco",
+    "kind": "pause",
+    "frames": 180,
+    "text": "LA BOULE DISCO DESCEND : TOUT LE MONDE DANSE !"
+   },
+   {
+    "id": "cat",
+    "kind": "pause",
+    "frames": 150,
+    "text": "UN CHAT TRAVERSE LE RING !"
+   },
+   {
+    "id": "cake",
+    "kind": "pause",
+    "frames": 170,
+    "text": "C’EST L’ANNIVERSAIRE DE L’ARBITRE !"
+   },
+   {
+    "id": "fly",
+    "kind": "player",
+    "frames": 60,
+    "text": "UNE MOUCHE SUR TON NEZ !"
    }
   ]
  },
@@ -232,6 +302,13 @@
   "betweenRoundHeal": 0.15,
   "introFrames": 100,
   "breakFrames": 240,
-  "fallFrames": 60
+  "fallFrames": 60,
+  "spinFrames": 150
+ },
+ "oneCountKO": {
+  "base": 0.12,
+  "super": 0.4,
+  "counter": 0.12,
+  "perKnockdown": 0.15
  }
 }

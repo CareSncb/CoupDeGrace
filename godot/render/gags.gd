@@ -202,6 +202,104 @@ func _draw() -> void:
 				for i in 10: pts.append(Vector2(960 + s * (120 + i * 16), 1040 - sin(i * 0.9 + t * 4.0) * 14))
 				draw_polyline(pts, Color.WHITE, 6, true)
 			sfx("OUPS...", Vector2(1260, 780), 72, 0.12, Color("#9fe0ff"))
+		"bubble":
+			# it grows from the mouth, wobbles, then pops all over the face
+			var grow := clampf(t / (dur * 0.7), 0.0, 1.0)
+			var mouth := head + Vector2(0, 60)
+			if grow < 1.0:
+				var r := 20.0 + 150.0 * grow * grow
+				_disc(mouth + Vector2(0, r * 0.3), r * (1.0 + 0.03 * sin(t * 20.0)), Color("#ff8ac8"))
+				draw_circle(mouth + Vector2(-r * 0.4, -r * 0.1), r * 0.18, Color(1, 1, 1, 0.7), true, -1.0, true)
+			else:
+				for i in 10:
+					var a := TAU * i / 10.0
+					draw_circle(mouth + Vector2.from_angle(a) * (60 + 40 * sin(i * 3.0)), 18, Color("#ff8ac8"), true, -1.0, true)
+				sfx("PLOC !", head + Vector2(240, -20), 96, 0.15, Color("#ff8ac8"))
+		"hiccup":
+			for i in 3:
+				var k := fmod(t * 1.6 + i / 3.0, 1.0)
+				sfx("HIC !", head + Vector2(150 + i * 60, 40 - k * 120), 58, 0.1 * (i - 1), Color("#bfe8ff"))
+		"disco":
+			var down := clampf(t * 2.0, 0.0, 1.0) * clampf((dur - t) * 2.0, 0.0, 1.0)
+			draw_rect(Rect2(-400, -400, 2720, 1880), Color(0.02, 0, 0.08, 0.55 * down))
+			var ball := Vector2(960, -80 + 280 * down)
+			draw_line(Vector2(960, -200), ball, Color(0.7, 0.7, 0.75), 4)
+			_disc(ball, 70, Color("#c8ccd6"))
+			for i in 16:
+				var q := ball + Vector2.from_angle(i * 0.9 + t * 2.0) * (20 + (i % 3) * 16)
+				draw_rect(Rect2(q - Vector2(8, 8), Vector2(16, 16)), Color.from_hsv(fmod(i * 0.13 + t, 1.0), 0.4, 1.0))
+			for i in 8:
+				var spot := Vector2(960 + sin(t * 1.7 + i * 1.3) * 760, 600 + cos(t * 1.3 + i * 2.1) * 360)
+				draw_circle(spot, 70, Color.from_hsv(fmod(i * 0.125 + t * 0.3, 1.0), 0.8, 1.0, 0.35 * down), true, -1.0, true)
+			sfx("DISCOOO !", Vector2(960, 420), 96, -0.06 + sin(t * 8.0) * 0.06, Color("#ff9af0"))
+		"cat":
+			var x := lerpf(2060.0, -140.0, t / dur)
+			var p := Vector2(x, 950)
+			var orange := Color("#f29a3a")
+			_ink(PackedVector2Array([p + Vector2(-70, -10), p + Vector2(60, -10), p + Vector2(60, 30), p + Vector2(-70, 30)]), orange)
+			_disc(p + Vector2(-80, -30), 36, orange)
+			for sd in [-1.0, 1.0]: _ink(PackedVector2Array([p + Vector2(-80 + sd * 26, -50), p + Vector2(-80 + sd * 30, -86), p + Vector2(-80 + sd * 8, -62)]), orange, 4)
+			for sd in [-1.0, 1.0]: draw_circle(p + Vector2(-80 + sd * 13, -34), 6, Color.BLACK, true, -1.0, true)
+			var tail := PackedVector2Array()
+			for i in 8: tail.append(p + Vector2(60 + i * 12, -10 - i * 10 + sin(t * 8.0 + i * 0.6) * 10))
+			draw_polyline(tail, Color(0.05, 0.02, 0.08), 18, true)
+			draw_polyline(tail, orange, 11, true)
+			for i in 4:
+				var leg := p + Vector2(-50 + i * 34, 30)
+				draw_line(leg, leg + Vector2(sin(t * 16.0 + i * PI) * 12, 34), orange, 12, true)
+			sfx("MIAOU !", p + Vector2(-60, -170), 70, -0.1)
+		"cake":
+			var p := Vector2(560, 860)
+			draw_set_transform(p, 0.0, Vector2.ONE * e)
+			_ink(PackedVector2Array([Vector2(-150, 0), Vector2(150, 0), Vector2(150, 110), Vector2(-150, 110)]), Color("#ffb0d0"))
+			_ink(PackedVector2Array([Vector2(-110, -90), Vector2(110, -90), Vector2(110, 0), Vector2(-110, 0)]), Color("#fff3e0"))
+			for i in 5:
+				var cx := -80.0 + i * 40.0
+				draw_rect(Rect2(cx - 6, -140, 12, 50), Color("#7fd4ff"))
+				draw_colored_polygon(Flame.shape(Vector2(cx, -140), 10, 2.0, 4, t * 3.0 + i, i, Vector2.UP), Color("#ffb02e"))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("JOYEUX ANNIVERSAIRE !", Vector2(960, 300), 70, -0.06, Color("#ffb0d0"))
+		"fly":
+			var c := Vector2(960, 700) + Vector2(sin(t * 9.0) * 120, cos(t * 13.0) * 60)
+			draw_circle(c, 12, Color(0.1, 0.1, 0.12), true, -1.0, true)
+			for sd in [-1.0, 1.0]: draw_circle(c + Vector2(sd * 12, -10), 10, Color(0.8, 0.9, 1.0, 0.6 + 0.3 * sin(t * 60.0)), true, -1.0, true)
+			sfx("BZZZZ !", c + Vector2(150, -90), 56, 0.12, Color("#c8ffd0"))
+		"pouch":
+			for i in 12:
+				var a := -PI / 2 + (i - 5.5) * 0.22
+				var d := fmod(t * 520.0 + i * 41.0, 520.0)
+				var q := waist + Vector2(0, -60) + Vector2.from_angle(a) * d + Vector2(0, d * d * 0.0016)
+				draw_set_transform(q, t * 6.0 + i, Vector2.ONE * 0.8)
+				Props.shape(self, "candy", t)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("MIAM, DES BONBONS !", head + Vector2(260, -40), 56, 0.12, Color("#ff9ad0"))
+		"roller":
+			var k := clampf(t / dur, 0.0, 1.0)
+			var p := (waist + Vector2(60, 300)).lerp(Vector2(2100, 980), k)
+			draw_set_transform(p, sin(t * 10.0) * 0.1, Vector2.ONE)
+			_ink(PackedVector2Array([Vector2(-50, -60), Vector2(10, -60), Vector2(10, -10), Vector2(60, 0), Vector2(60, 20), Vector2(-50, 20)]), Color("#f4f1e8"))
+			for wx in [-34, 0, 40]: _disc(Vector2(wx, 34), 14, Color("#ffd23a"), 4)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			sfx("ROULE, ROULE !", Vector2(1500, 760), 60, 0.1)
+		"sock":
+			for i in 6:
+				var pts := PackedVector2Array()
+				var x0 := 760.0 + i * 70.0
+				for j in 10: pts.append(Vector2(x0 + sin(t * 4.0 + j * 0.8 + i) * 22, 1000 - j * 60 - fmod(t * 120.0, 60.0)))
+				draw_polyline(pts, Color(0.55, 0.85, 0.3, 0.6 * e), 9, true)
+			sfx("PFOUAAAH !", Vector2(960, 360), 90, -0.08, Color("#b8ff7a"))
+		"egg":
+			var p := waist + Vector2(220, 120)
+			var crack := t > 0.6
+			_disc(p, 60, Color("#f4efe0"))
+			if crack:
+				draw_polyline(PackedVector2Array([p + Vector2(-56, -6), p + Vector2(-30, 10), p + Vector2(-10, -12), p + Vector2(14, 8), p + Vector2(36, -10), p + Vector2(56, 4)]), Color(0.05, 0.02, 0.08), 5, true)
+				var bob := absf(sin(t * 8.0)) * 20.0
+				_disc(p + Vector2(0, -70 - bob), 34, Color("#7ed957"))
+				for sd in [-1.0, 1.0]: draw_circle(p + Vector2(sd * 12, -76 - bob), 6, Color.BLACK, true, -1.0, true)
+				sfx("COUIC !", p + Vector2(120, -170), 64, 0.15, Color("#b8ff7a"))
+			else:
+				sfx("CRAC…", p + Vector2(110, -110), 56, 0.15)
 
 
 func _head_prop(e: float) -> void:

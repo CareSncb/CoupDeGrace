@@ -16,6 +16,7 @@ export class Match {
     this.t = tuning; this.diff = difficulty; this.def = opponent;
     this.rng = new Rng(seed);
     this.gagRng = new Rng(seed + 7919); // its own stream: incidents never change the opponent's choices
+    this.koRng = new Rng(seed + 104729); // whether a knockdown is the last one
     this.gag = null; this.gagAt = -1; this.roundFrames = 0;
     this.player = new Player(tuning);
     this.player.superLevel = superLevel;
@@ -154,7 +155,7 @@ export class Match {
     if (riposte) s.ripostes++;
     ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak, fire });
     this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
-    if (o.health <= 0) { o.health = 0; this.knockdown('opp'); return; }
+    if (o.health <= 0) { o.health = 0; this.knockdown('opp', { super: !!pu.super, counter }); return; }
     if (weak) {
       // the third exploit floors him at once; he gets up with no more health than he had
       const ratio = o.health / this.def.health;
@@ -207,7 +208,8 @@ export class Match {
     if (p.health <= 0) { p.health = 0; this.knockdown('player'); }
   }
 
-  knockdown(who) {
+  /** @param {{super?:boolean, counter?:boolean}} cause the blow that floored him */
+  knockdown(who, cause = {}) {
     const T = this.t, ev = this.events;
     this.phase = 'count'; this.pf = 0;
     this.freeze = T.hitstop.knockdown; this.slow = T.slowmo.knockdownFrames;
@@ -216,34 +218,38 @@ export class Match {
     if (who === 'opp') {
       this.opp.knockDown(); this.stats.kdInflicted++;
       const n = this.opp.knockdowns, g = this.def.getup;
-      const at = n <= g.counts.length ? g.counts[n - 1] - this.diff.getupBonus : 99;
-      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0 };
+      const K = T.oneCountKO;
+      const chance = K.base + (cause.super ? K.super : 0) + (cause.counter ? K.counter : 0) + K.perKnockdown * (n - 1);
+      const out = !tko && this.koRng.next() < chance; // this time he stays down for the ten
+      const at = n <= g.counts.length && !out ? g.counts[n - 1] - this.diff.getupBonus : 99;
+      const spin = !!cause.super;
+      this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0, spin, fall: T.match.fallFrames + (spin ? T.match.spinFrames : 0) };
       this.player.setState('idle'); this.player.buffer = null;
     } else {
       this.player.knockdowns++; this.stats.kdSuffered++;
       this.player.setState('down'); this.player.buffer = null;
       const n = this.player.knockdowns;
-      this.down = { who, count: 0, gauge: 0, need: T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1), tko };
+      this.down = { who, count: 0, gauge: 0, need: T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1), tko, spin: false, fall: T.match.fallFrames };
       this.opp.queue = []; this.opp.setState('guard', 9999);
     }
-    ev.push({ type: 'knockdown', who, tko });
+    ev.push({ type: 'knockdown', who, tko, spin: this.down.spin });
   }
 
   countStep(inp) {
     const T = this.t, d = this.down, ev = this.events;
     this.opp.f++; this.player.f++; // the fighter on the floor keeps animating
-    if (d.tko && this.pf >= T.match.fallFrames + 60) {
+    if (d.tko && this.pf >= d.fall + 60) {
       this.finish(d.who === 'opp' ? 'player' : 'opp', 'KO technique');
       return;
     }
-    if (this.pf > T.match.fallFrames && (this.pf - T.match.fallFrames) % 60 === 0) {
+    if (this.pf > d.fall && (this.pf - d.fall) % 60 === 0) {
       d.count++;
       ev.push({ type: 'count', n: d.count, who: d.who });
     }
     if (d.who === 'player' && !d.tko) {
       if (inp.punchL || inp.punchR || inp.super) d.gauge += T.getup.mashPerPress;
       d.gauge = Math.max(0, d.gauge - T.getup.decayPerFrame);
-      if (d.gauge >= d.need && this.pf > T.match.fallFrames) {
+      if (d.gauge >= d.need && this.pf > d.fall) {
         const r = T.getup.restore[Math.min(this.player.knockdowns, T.getup.restore.length) - 1];
         this.player.health = T.player.health * r;
         this.player.resetState();

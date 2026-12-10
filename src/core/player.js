@@ -61,11 +61,13 @@ export class Player {
     if (s === 'idle' || s === 'block') return true;
     if (s === 'punch') {
       const rec = T.punch.startup + T.punch.active;
-      if (f < rec || !this.landed) return false;
-      return !attack || f >= rec + T.punch.chainFrom;
+      if (f < rec) return false;
+      if (!attack) return true; // a dodge always cancels the recovery, landed or not
+      return this.landed && f >= rec + T.punch.chainFrom;
     }
-    if (s === 'dodge') return attack && f >= T.dodge.punchCancelFrom;
-    if (s === 'duck') return attack && f >= T.duck.invulnTo;
+    if (s === 'dodge') return f >= (attack ? T.dodge.punchCancelFrom : T.dodge.chainFrom);
+    if (s === 'duck') return f >= (attack ? T.duck.invulnTo : T.duck.chainFrom);
+    if (s === 'recoil') return !attack && f >= T.punch.recoilDodgeFrom;
     return false;
   }
 

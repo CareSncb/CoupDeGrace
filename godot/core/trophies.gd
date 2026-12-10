@@ -7,7 +7,7 @@ extends RefCounted
 ## Stats of one fight, filled by fight.gd from the events (see src/data/trophies.js for the list).
 static func new_fight_stats() -> Dictionary:
 	return {"hitsTaken": 0, "counters": 0, "perfectDodges": 0, "maxCombo": 0, "weakSpots": 0, "supers": 0, "superKO": 0,
-		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": []}
+		"fireHits": 0, "litUp": 0, "recovered": 0, "knockedDown": 0, "seconds": 0, "round": 1, "gags": 0, "gagIds": [], "spins": 0, "oneCountKO": 0}
 
 
 static func all() -> Array:
@@ -63,6 +63,11 @@ static func _met(t: Dictionary, save: Dictionary, fs: Dictionary, won: bool, met
 		"wins": return int(save.wins) >= int(t.n)
 		"total": return float(save.totals.get(t.stat, 0)) >= float(t.min)
 		"distinctGags": return (save.gagsSeen as Array).size() >= int(t.min)
+		"gear":
+			var n := 0
+			for g in GameData.gear()[t.what]:
+				if g.has("unlock") and GameData.gear_unlocked(g, save): n += 1
+			return n >= int(t.min)
 		"fight":
 			if fs.is_empty() or (t.get("win", false) and not won): return false
 			return float(fs.get(t.stat, 0)) >= float(t.min)

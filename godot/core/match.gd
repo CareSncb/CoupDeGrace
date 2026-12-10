@@ -23,6 +23,7 @@ var result = null  # Dictionary or null
 var score = null
 var frame := 0
 var gag_rng: Rng          # its own stream: incidents never change the opponent's choices
+var ko_rng: Rng           # whether a knockdown is the last one
 var gag = null            # the running 'pause' incident (Dictionary) or null
 var gag_at := -1
 var round_frames := 0
@@ -43,6 +44,7 @@ func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, see
 	time_left = int(t.match.roundSeconds) * 60
 	events.append({"type": "intro", "round": 1})
 	gag_rng = Rng.new(seed_value + 7919)
+	ko_rng = Rng.new(seed_value + 104729)
 	plan_gag()
 
 
@@ -199,7 +201,7 @@ func resolve_punch(pu: Dictionary) -> void:
 	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter or weak else T.hitstop.hit))
 	if o.health <= 0:
 		o.health = 0.0
-		knockdown("opp")
+		knockdown("opp", {"super": bool(pu.super), "counter": counter})
 		return
 	if weak:
 		# the third exploit floors him at once; he gets up with no more health than he had
@@ -262,7 +264,8 @@ func resolve_attack(m: Dictionary) -> void:
 		p.health = 0.0; knockdown("player")
 
 
-func knockdown(who: String) -> void:
+## cause: {super, counter}, the blow that floored him.
+func knockdown(who: String, cause: Dictionary = {}) -> void:
 	var T := t
 	phase = "count"; pf = 0
 	freeze = int(T.hitstop.knockdown); slow = int(T.slowmo.knockdownFrames)
@@ -272,33 +275,39 @@ func knockdown(who: String) -> void:
 		opp.knock_down(); stats.kdInflicted += 1
 		var n := opp.knockdowns
 		var g: Dictionary = def.getup
-		var at: int = int(g.counts[n - 1] - diff.getupBonus) if n <= g.counts.size() else 99
+		var K: Dictionary = T.oneCountKO
+		var chance: float = float(K.base) + (float(K.super) if cause.get("super", false) else 0.0) + (float(K.counter) if cause.get("counter", false) else 0.0) + float(K.perKnockdown) * (n - 1)
+		var out: bool = not tko and ko_rng.next() < chance  # this time he stays down for the ten
+		var at: int = int(g.counts[n - 1] - diff.getupBonus) if n <= g.counts.size() and not out else 99
+		var spin: bool = cause.get("super", false)
 		down = {"who": who, "count": 0, "getupAt": 99 if tko else at,
-			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko, "healed": 0.0}
+			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko, "healed": 0.0,
+			"spin": spin, "fall": int(T.match.fallFrames) + (int(T.match.spinFrames) if spin else 0)}
 		player.set_state("idle"); player.buffer = null
 	else:
 		player.knockdowns += 1; stats.kdSuffered += 1
 		player.set_state("down"); player.buffer = null
 		var n := player.knockdowns
-		down = {"who": who, "count": 0, "gauge": 0.0, "need": float(T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1)), "tko": tko}
+		down = {"who": who, "count": 0, "gauge": 0.0, "need": float(T.getup.baseNeed + T.getup.needPerKnockdown * (n - 1)), "tko": tko,
+			"spin": false, "fall": int(T.match.fallFrames)}
 		opp.queue = []; opp.set_state("guard", 9999)
-	events.append({"type": "knockdown", "who": who, "tko": tko})
+	events.append({"type": "knockdown", "who": who, "tko": tko, "spin": down.spin})
 
 
 func count_step(inp: Dictionary) -> void:
 	var T := t
 	var d: Dictionary = down
 	opp.f += 1; player.f += 1  # the fighter on the floor keeps animating
-	if d.tko and pf >= T.match.fallFrames + 60:
+	if d.tko and pf >= int(d.fall) + 60:
 		finish("player" if d.who == "opp" else "opp", "KO technique")
 		return
-	if pf > T.match.fallFrames and (pf - int(T.match.fallFrames)) % 60 == 0:
+	if pf > int(d.fall) and (pf - int(d.fall)) % 60 == 0:
 		d.count += 1
 		events.append({"type": "count", "n": d.count, "who": d.who})
 	if d.who == "player" and not d.tko:
 		if inp.get("punchL", false) or inp.get("punchR", false) or inp.get("super", false): d.gauge += T.getup.mashPerPress
 		d.gauge = maxf(0.0, d.gauge - T.getup.decayPerFrame)
-		if d.gauge >= d.need and pf > T.match.fallFrames:
+		if d.gauge >= d.need and pf > int(d.fall):
 			var restore: Array = T.getup.restore
 			player.health = T.player.health * restore[mini(player.knockdowns, restore.size()) - 1]
 			player.reset_state()

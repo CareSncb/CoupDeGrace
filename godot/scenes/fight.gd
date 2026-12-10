@@ -57,6 +57,8 @@ var fstats := Trophies.new_fight_stats()  # for the trophies
 var last_hit_super := false
 var last_throw_call := -1000  # a volley is announced once
 var special_hits := {}     # special move id -> times it hit the player (two: Rocco gives a tip)
+var spin_pos := Vector2.ZERO  # where the spinning opponent is (Coup de grâce knockdown), or zero
+var spin_landed := false
 
 
 func _ready() -> void:
@@ -71,7 +73,14 @@ func _ready() -> void:
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(opp_id).get("jaw", "square")
 	look["nose"] = Styles.of(opp_id).get("nose", "")
-	m = Match.new(GameData.tuning(), def, GameData.difficulty("normal"), int(cap.get("seed", Time.get_ticks_usec() % 100000)) + 1,
+	# the locker: the item's mods go into copies of the tuning (captures: --item=id --gloves=id)
+	var save := GameData.load_save()
+	var item := GameData.gear_pick("items", String(save.item), save)
+	var glove := GameData.gear_pick("gloves", String(save.gloves), save)
+	if cap.has("gloves"): glove = _gear_by_id("gloves", String(cap.gloves))
+	if cap.has("item"): item = _gear_by_id("items", String(cap.item))
+	var td: Array = GameData.apply_item(GameData.tuning(), GameData.difficulty("normal"), item)
+	m = Match.new(td[0], def, td[1], int(cap.get("seed", Time.get_ticks_usec() % 100000)) + 1,
 		int(cap.get("super", GameData.equipped_super())))
 	cam = Camera2D.new()
 	cam.position = Vector2(960, 540)
@@ -94,7 +103,8 @@ func _ready() -> void:
 	pl_view.view = "back"
 	pl_view.rim = ring.rim_color()
 	pl_view.set_look({"skin": "#c98a62", "skinShade": "#93603f", "hair": "#2a1c14", "hairStyle": "short", "shorts": "#0f8f7a", "trim": "#f4f1e8",
-		"gloves": "#16b59a", "shoulders": 1.1, "neck": 1.1, "headScale": 1.0, "arms": 1.05})
+		"gloves": glove.color, "gloveTrim": glove.trim, "glovePattern": glove.get("pattern", ""), "glovePatternColor": glove.get("patternColor", "#ffffff"),
+		"gloveWire": item.get("wire", false), "shoulders": 1.1, "neck": 1.1, "headScale": 1.0, "arms": 1.05})
 	add_child(pl_view)
 	fx = Fx.new()
 	add_child(fx)
@@ -121,6 +131,7 @@ func _ready() -> void:
 	layer.add_child(hud)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
 	if cap.has("meter"): m.player.meter = float(cap.meter)  # captures: start with the arrow filled
+	if cap.has("oppHp"): m.opp.health = float(cap.oppHp)  # captures: one blow from the floor
 	if cap.has("gag"):
 		m.force_gag = String(cap.gag); m.gag_at = 90
 	touch = TouchPad.new()
@@ -136,7 +147,7 @@ func _ready() -> void:
 	layer.add_child(pause_menu)
 	_update_views(0.0)
 	if cap.is_empty():
-		Sound.music("fight")
+		Sound.music(Sound.fight_theme(def))
 		Sound.crowd(0.3)
 
 
@@ -243,6 +254,8 @@ func _track(e: Dictionary) -> void:
 		"knockdown":
 			if e.who == "player": fstats.knockedDown += 1
 			elif last_hit_super: fstats.superKO += 1
+			if e.get("spin", false): fstats.spins += 1
+			if e.who == "opp" and m.down != null and int(m.down.getupAt) > 10 and not e.tko and m.opp.knockdowns == 1: fstats.oneCountKO = 1
 		"gag":
 			fstats.gags += 1
 			fstats.gagIds.append(String(e.id))
@@ -300,7 +313,7 @@ func _collect() -> Dictionary:
 	if cap.has("kickAt"):
 		var kf := frame_i - int(cap.kickAt)
 		if kf == 0: referee.enter()
-		if kf > 0 and kf % 60 == 0 and kf <= 180: referee.count(6 + kf / 60, true); seen["kick"] = true
+		if kf > 0 and kf % 60 == 0 and kf <= 180: referee.count(6 + kf / 60, kf == 180); seen["kick"] = true
 	pressed = {}
 	return inp
 
@@ -354,6 +367,7 @@ func _update_views(dt: float) -> void:
 	po["sx"] = OPP_POS.x
 	po["sy"] = OPP_POS.y
 	po["scale"] = OPP_SCALE
+	_spin(po)
 	opp_view.pose = po
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
@@ -394,15 +408,53 @@ func _weak_open() -> bool:
 	return false
 
 
-## The referee's wake-up kick lands on the fallen opponent: a thud, and he sleeps on.
+## A glove or item by id, whatever the save (captures).
+func _gear_by_id(what: String, id: String) -> Dictionary:
+	for g in GameData.gear()[what]:
+		if g.id == id: return g
+	return GameData.gear()[what][0]
+
+
+## The referee's wake-up kick lands on the fallen opponent: he jolts, and either gets up on the
+## next count (DEBOUT !) or sleeps on (ZZZ…, the count goes on to ten).
 func _on_referee_kick() -> void:
 	var at := Vector2(1130, 820)
+	var wakes: bool = m.down != null and int(m.down.getupAt) <= 10
 	trauma = maxf(trauma, 0.5)
 	manga.focus(at, 0.3)
 	manga.word("TOC !", at + Vector2(-40, -90), 90, Color("#fff4c0"), 0.15, 0.5)
-	manga.word("ZZZ…", at + Vector2(-260, -260), 70, Color("#bfe3ff"), -0.1, 1.2)
+	if wakes: manga.word("HEIN ?! DEBOUT !", at + Vector2(-330, -280), 64, Color("#ffe14a"), -0.08, 1.0)
+	else: manga.word("ZZZ…", at + Vector2(-260, -260), 70, Color("#bfe3ff"), -0.1, 1.2)
+	anim_o.impulse("y", -900.0)
+	anim_o.impulse("headRot", 8.0)
 	Sound.play("punch_body", -4.0, 0.8)
 	Sound.play("crowd_laugh", -6.0)
+
+
+## Floored by a Coup de grâce: he goes once round the ring, spinning on himself, then drops where
+## he started. Moves the drawn opponent along an ellipse (smaller at the back of the ring).
+func _spin(po: Dictionary) -> void:
+	var o := m.opp
+	var sf := float(m.t.match.spinFrames)
+	if not (m.phase == "count" and m.down != null and m.down.who == "opp" and m.down.get("spin", false) and o.state == "down" and o.f < sf):
+		spin_pos = Vector2.ZERO
+		return
+	var u := clampf(float(o.f) / sf, 0.0, 1.0)
+	var th := BoxAnimator.ease_in_out(u) * TAU
+	var depth := 0.5 - 0.5 * cos(th)  # 0 at the front, 1 at the back of the ring
+	po["sx"] = OPP_POS.x + 560.0 * sin(th)
+	po["sy"] = OPP_POS.y - 150.0 * depth
+	po["scale"] = OPP_SCALE * (1.0 - 0.3 * depth)
+	var c := cos(anim_o.time * 11.0)
+	po["flipX"] = signf(c) * maxf(0.3, absf(c))  # never a stick seen edge-on
+	spin_pos = Vector2(po.sx, po.sy)
+	if o.f + 2 >= int(sf) and not spin_landed:
+		spin_landed = true
+		trauma = 1.0; zoom_kick = 0.1
+		manga.impact(OPP_POS + Vector2(0, -60), 0.12)
+		manga.word("BADABOUM !", Vector2(960, 420), 130, Color("#ffb02e"), -0.08, 0.9)
+		Sound.play("punch_body", 0.0, 0.6)
+		Sound.play("crowd_roar", -2.0)
 
 
 ## The thrown object: leaves the hand at the release, flies for its last thrown.flight frames.
@@ -439,7 +491,10 @@ func _camera(delta: float) -> void:
 	var drift := Vector2(anim_p.value("x") * 0.06 + sin(t * 0.4) * 6.0, sin(t * 0.33) * 4.0)
 	var focus := Vector2(960, 540) + drift
 	var z := 1.0 + zoom_kick
-	if m.phase == "count" and m.down != null and m.down.who == "opp":
+	if spin_pos != Vector2.ZERO:
+		focus = focus.lerp(spin_pos + Vector2(0, -120), 0.45)
+		z -= 0.04
+	elif m.phase == "count" and m.down != null and m.down.who == "opp":
 		focus = focus.lerp(OPP_POS + Vector2(0, -60), 0.35)
 		z += 0.12
 	cam.position = cam.position.lerp(focus, minf(1.0, delta * 6.0))
@@ -497,6 +552,21 @@ func _events(evs: Array) -> void:
 								if last:
 									flash_rect.color = Color(1, 0.85, 0.3, 0.8)
 									manga.impact(at, 0.25)
+							"toupie":
+								manga.word(["ZIP !", "ZAP !", "ZOU !", "FIOU !"][blow % 4], at + Vector2(-dir * 200, -80 + blow * 6), 70, Color("#ffb0f0"), -dir * 0.25, 0.3)
+								if last: manga.focus(at, 0.5)
+							"volcan":
+								zoom_kick = 0.14; trauma = 1.0
+								flash_rect.color = Color(1, 0.45, 0.1, 0.85)
+								manga.impact(at, 0.25)
+								manga.word("ÉRUPTION !", Vector2(960, 880), 120, Color("#ff6a1a"), -0.08, 1.0)
+								fx.add("critical", at + Vector2(0, -60), 1.0)
+							"tonnerre":
+								flash_rect.color = Color(0.75, 0.9, 1.0, 0.7 if not last else 0.95)
+								manga.word("KRAK !" if not last else "BOUM !!", at + Vector2(-dir * 230, -90), 90 if not last else 130, Color("#bfe8ff"), -dir * 0.15, 0.5)
+								if last:
+									trauma = 1.0; zoom_kick = 0.12
+									manga.impact(at, 0.25)
 					elif e.counter:
 						kind = "counter"
 						trauma = 0.6; zoom_kick = 0.06; dilate_t = 0.3
@@ -526,7 +596,7 @@ func _events(evs: Array) -> void:
 					var mv := _move(e.move)
 					if mv.has("thrown"): props.arrive(true)
 					var anim: String = mv.get("anim", "jab")
-					memo.pHit = "jaw" if anim == "uppercut" else ("body" if anim == "body" else "head")
+					memo.pHit = "jaw" if anim == "uppercut" else ("body" if anim == "body" or anim == "kick" else "head")
 					memo.pHitDir = -1.0 if e.hand == "L" else 1.0
 					memo.pHitN += 1
 					memo.last = "landed"
@@ -583,11 +653,19 @@ func _events(evs: Array) -> void:
 				manga.impact(kd_at, 0.12)
 				manga.focus(kd_at, 1.0)
 				referee.enter()
+				memo["spin"] = int(m.t.match.spinFrames) if e.get("spin", false) else 0
+				spin_landed = false
+				if e.get("spin", false):
+					manga.word("QUELLE TOUPIE !", Vector2(960, 640), 96, Color("#9fe8ff"), -0.1, 1.6)
+					Sound.play("dizzy", -2.0)
 			"bell":
 				ring.hype = 0.6
 				hud.popup("BOXE !" if e.start else "GONG !", Color.WHITE, Vector2(960, 420), true)
 			"count":
-				referee.count(int(e.get("n", 0)), m.down != null and m.down.who == "opp")
+				# the wake-up kick: just before he gets up, or at nine when he stays down
+				var n := int(e.get("n", 0))
+				var kick: bool = m.down != null and m.down.who == "opp" and (n == int(m.down.getupAt) - 1 or n == 9)
+				referee.count(n, kick)
 			"gag":
 				gags.start(e)
 				hud.popup(String(e.text), Color("#ffe14a"), Vector2(960, 250), true)

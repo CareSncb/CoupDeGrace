@@ -9,6 +9,7 @@ import { CIRCUITS } from '../src/data/roster.js';
 import { PLAYER_LOOK } from '../src/data/player-look.js';
 import * as STORY from '../src/data/story.js';
 import { TROPHIES } from '../src/data/trophies.js';
+import { GLOVES, ITEMS } from '../src/data/gear.js';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'data');
 await mkdir(out, { recursive: true });
@@ -19,5 +20,6 @@ await write('circuits.json', CIRCUITS.map((c) => ({ ...c, opponents: c.opponents
 await write('player.json', PLAYER_LOOK);
 await write('story.json', { ...STORY });
 await write('trophies.json', TROPHIES);
+await write('gear.json', { gloves: GLOVES, items: ITEMS });
 for (const c of CIRCUITS) for (const o of c.opponents) await write(`opponents/${o.id}.json`, o);
 console.log('godot/data written');

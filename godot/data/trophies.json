@@ -59,9 +59,86 @@
   "id": "tableau",
   "icon": "star",
   "name": "Tableau de chasse",
-  "desc": "Bats les 24 boxeurs du jeu.",
+  "desc": "Bats les 28 boxeurs du jeu.",
   "kind": "beatAll",
   "circuit": "*"
+ },
+ {
+  "id": "sauvage",
+  "icon": "belt",
+  "name": "Ceinture Sauvage",
+  "desc": "Bats les quatre bagarreurs du circuit Sauvage.",
+  "kind": "beatAll",
+  "circuit": "sauvage"
+ },
+ {
+  "id": "boing",
+  "icon": "wind",
+  "name": "Boing boing",
+  "desc": "Bats Kiki le Kangourou.",
+  "kind": "beat",
+  "opp": "kiki"
+ },
+ {
+  "id": "freins",
+  "icon": "wind",
+  "name": "Coup de frein",
+  "desc": "Bats Zaza la Roller.",
+  "kind": "beat",
+  "opp": "zaza"
+ },
+ {
+  "id": "timber",
+  "icon": "glove",
+  "name": "Timber !",
+  "desc": "Bats Gaspard Grosses Bottes.",
+  "kind": "beat",
+  "opp": "gaspard"
+ },
+ {
+  "id": "extinction",
+  "icon": "crown",
+  "name": "Extinction",
+  "desc": "Bats Rex le Dino.",
+  "kind": "beat",
+  "opp": "rex"
+ },
+ {
+  "id": "toupie",
+  "icon": "fire",
+  "name": "Quelle toupie !",
+  "desc": "Fais tournoyer un boxeur autour du ring avec un Coup de grâce.",
+  "kind": "fight",
+  "stat": "spins",
+  "min": 1
+ },
+ {
+  "id": "un_compte",
+  "icon": "bolt",
+  "name": "Il ne se relève pas",
+  "desc": "Gagne par K.-O. dès le premier knock-down.",
+  "kind": "fight",
+  "stat": "oneCountKO",
+  "min": 1,
+  "win": true
+ },
+ {
+  "id": "armoire",
+  "icon": "glove",
+  "name": "Garde-robe",
+  "desc": "Débloque 4 paires de gants.",
+  "kind": "gear",
+  "what": "gloves",
+  "min": 4
+ },
+ {
+  "id": "bricoleur",
+  "icon": "target",
+  "name": "Bricoleur",
+  "desc": "Débloque 3 objets spéciaux.",
+  "kind": "gear",
+  "what": "items",
+  "min": 3
  },
  {
   "id": "habitue",

@@ -4,6 +4,7 @@ import { VOLT, MIRELA, TORO, CONSTANCE } from './opponents/argent.js';
 import { KAZIMIR, LULU, NOTAIRE, AMARU } from './opponents/or.js';
 import { HANA, TITAN, VESPER, IMPERIA } from './opponents/platine.js';
 import { SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM } from './opponents/legendes.js';
+import { KIKI, ZAZA, GASPARD, REX } from './opponents/sauvage.js';
 import { addThrows } from './throws.js';
 
 /**
@@ -12,6 +13,8 @@ import { addThrows } from './throws.js';
  */
 const RAW = [
   { id: 'bronze', name: 'Circuit Bronze', color: '#d08a4c', opponents: [METRONOME, PIA, BRIOCHE, IXCHEL] },
+  /** No rules here: they kick. Open from the start in free fight (a bonus circuit, not in the story). */
+  { id: 'sauvage', name: 'Circuit Sauvage', color: '#7ed957', bonus: true, opponents: [KIKI, ZAZA, GASPARD, REX] },
   { id: 'argent', name: 'Circuit Argent', color: '#c9d2dc', opponents: [VOLT, MIRELA, TORO, CONSTANCE] },
   { id: 'or', name: 'Circuit Or', color: '#f2c14e', opponents: [KAZIMIR, LULU, NOTAIRE, AMARU] },
   { id: 'platine', name: 'Circuit Platine', color: '#b8f0ff', opponents: [HANA, TITAN, VESPER, IMPERIA] },
@@ -29,8 +32,10 @@ export function findOpponent(id) {
 
 /** A circuit opens when every boxer of the previous one is beaten. */
 export function circuitUnlocked(index, beaten) {
-  if (index === 0) return true;
-  const prev = CIRCUITS[index - 1];
+  if (index === 0 || CIRCUITS[index].bonus) return true;
+  let k = index - 1;
+  while (k > 0 && CIRCUITS[k].bonus) k--; // a bonus circuit does not stand in the way
+  const prev = CIRCUITS[k];
   return prev.opponents.length > 0 && prev.opponents.every((o) => beaten[o.id]);
 }
 

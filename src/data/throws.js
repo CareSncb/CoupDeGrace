@@ -34,6 +34,10 @@ export const PROPS = {
   tess: { prop: 'yarn', label: 'Pelote de laine' },
   kiro: { prop: 'glowstick', label: 'Bâton néon' },
   sam: { prop: 'sponge', label: 'Éponge du coin' },
+  kiki: { prop: 'candy', label: 'Bonbon collant' },
+  zaza: { prop: 'wheel', label: 'Roulette folle' },
+  gaspard: { prop: 'boot', label: 'Vieille botte' },
+  rex: { prop: 'bone', label: 'Os de dino' },
 };
 
 /** Volley per circuit: objects, gap between throws, flight frames, damage, pattern weight. */
@@ -43,6 +47,7 @@ const VOLLEY = {
   or: { n: 3, gap: 12, flight: 23, damage: 9, w: 2, lob: true },
   platine: { n: 4, gap: 10, flight: 21, damage: 10, w: 2, lob: true },
   legendes: { n: 5, gap: 8, flight: 19, damage: 11, w: 2, lob: true },
+  sauvage: { n: 3, gap: 13, flight: 24, damage: 9, w: 1, lob: true },
 };
 const WINDUP = 18;
 

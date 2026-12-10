@@ -377,6 +377,42 @@ static func _accessories(ci: CanvasItem, look: Dictionary, skin: Dictionary, hai
 			puff = Geometry2D.merge_polygons(puff, Vec.ellipse(q, Vector2(28, 26)))[0]
 		Vec.cel(ci, puff, white, 4.5, 0.8)
 		Vec.cel(ci, Vec.path(Vector2(-40, -72)).line(Vector2(40, -72)).line(Vector2(42, -48)).quad(Vector2(0, -56), Vector2(-42, -48)).done(), white, 4.5, 0.5)
+	if acc.has("bandana"):
+		var red := Vec.pal(Color("#d8232f"))
+		Vec.cel(ci, Vec.path(Vector2(-46, -26)).quad(Vector2(0, -62), Vector2(46, -26)).line(Vector2(45, -14)).quad(Vector2(0, -40), Vector2(-45, -14)).done(), red, 3.5, 0.5)
+		Vec.cel(ci, Vec.path(Vector2(40, -22)).line(Vector2(66, -6)).line(Vector2(58, 8)).line(Vector2(38, -10)).done(), red, 3, 0.4)
+		for q in [Vector2(-24, -36), Vector2(0, -42), Vector2(24, -36)]: ci.draw_circle(q, 3, Color.WHITE, true, -1.0, true)
+	if acc.has("helmet"):
+		# a roller-derby helmet with a star
+		var hp := Vec.pal(Color("#f4f1e8"))
+		Vec.cel(ci, Vec.path(Vector2(-50, -14)).cubic(Vector2(-52, -82), Vector2(52, -82), Vector2(50, -14)).quad(Vector2(0, -34), Vector2(-50, -14)).done(), hp, 4.5, 0.8)
+		ci.draw_colored_polygon(Fx.star(Vector2(0, -50), 15, 6, 5, 0.0), Color.html(look.get("trim", "#ff4f9a")))
+		Vec.stroke(ci, Vec.path(Vector2(-46, -12)).quad(Vector2(-42, 30), Vector2(-20, 54)).done(), Color(0.2, 0.2, 0.25), 3)
+		Vec.stroke(ci, Vec.path(Vector2(46, -12)).quad(Vector2(42, 30), Vector2(20, 54)).done(), Color(0.2, 0.2, 0.25), 3)
+	if acc.has("ears"):
+		# a headband with two big kangaroo ears
+		var fur := Vec.pal(Color.html(look.get("hair", "#c4672e")))
+		for sd in [-1.0, 1.0]:
+			var ear := Vec.path(Vector2(sd * 22, -50)).quad(Vector2(sd * 46, -110), Vector2(sd * 34, -136)).quad(Vector2(sd * 14, -104), Vector2(sd * 8, -54)).done()
+			Vec.cel(ci, ear, fur, 4, 0.6)
+			Vec.fill(ci, Vec.path(Vector2(sd * 22, -62)).quad(Vector2(sd * 36, -104), Vector2(sd * 30, -124)).quad(Vector2(sd * 18, -98), Vector2(sd * 15, -64)).done(), Color("#f6b8a8"))
+		Vec.cel(ci, Vec.path(Vector2(-44, -38)).quad(Vector2(0, -60), Vector2(44, -38)).line(Vector2(43, -30)).quad(Vector2(0, -52), Vector2(-43, -30)).done(), Vec.pal(Color("#2a2a2a")), 3, 0.4)
+	if acc.has("dinohood"):
+		# a dinosaur costume hood: the snout over the forehead, teeth, eyes and back spikes
+		var green := Vec.pal(Color("#3d9a3a"))
+		for k in 5:
+			var x := -40.0 + k * 20.0
+			Vec.cel(ci, PackedVector2Array([Vector2(x - 12, -58 + absf(x) * 0.2), Vector2(x, -96 + absf(x) * 0.5), Vector2(x + 12, -58 + absf(x) * 0.2)]), Vec.pal(Color("#ffd23a")), 3, 0.4)
+		var hood := Vec.path(Vector2(-54, 20)).cubic(Vector2(-60, -70), Vector2(60, -70), Vector2(54, 20)).line(Vector2(46, 22)).cubic(Vector2(46, -40), Vector2(-46, -40), Vector2(-46, 22)).done()
+		Vec.cel(ci, hood, green, 4.5, 0.8)
+		var snout := Vec.path(Vector2(-40, -30)).cubic(Vector2(-44, -64), Vector2(44, -64), Vector2(40, -30)).quad(Vector2(0, -22), Vector2(-40, -30)).done()
+		Vec.cel(ci, snout, green, 4, 0.6)
+		for k in 6:
+			var x := -30.0 + k * 12.0
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 5, -28), Vector2(x, -18), Vector2(x + 5, -28)]), Color.WHITE)
+		for sd in [-1.0, 1.0]:
+			ci.draw_circle(Vector2(sd * 20, -52), 8, Color.WHITE, true, -1.0, true)
+			ci.draw_circle(Vector2(sd * 20, -51), 4, INK, true, -1.0, true)
 	if acc.has("crown"):
 		var cr := Vec.path(Vector2(-34, -58)).line(Vector2(-38, -96)).line(Vector2(-20, -76)).line(Vector2(0, -104)).line(Vector2(20, -76)).line(Vector2(38, -96)).line(Vector2(34, -58)).quad(Vector2(0, -64), Vector2(-34, -58)).done()
 		Vec.cel(ci, cr, gold, 4, 0.7)

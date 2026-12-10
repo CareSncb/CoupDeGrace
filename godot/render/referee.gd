@@ -60,12 +60,12 @@ func leave() -> void:
 	mode = "out"
 
 
-## A count; at nine, when kick, he kicks the fallen opponent to try to wake him up.
+## A count; when kick, he kicks the fallen opponent to wake him up.
 func count(k := 0, kick := true) -> void:
 	since = 0.0
 	talk = 1.0
 	n = k if k > 0 else n + 1
-	if n == 9 and kick: kick_t = 0.0
+	if kick: kick_t = 0.0
 
 
 func stop_fight() -> void:

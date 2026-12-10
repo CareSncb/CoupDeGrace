@@ -50,6 +50,7 @@ var _head_p: Part
 var _arm_p := {}    # side -> Part (redrawn every frame)
 var _glove_p := {}  # side -> Part (unit glove, placed and scaled by depth)
 var _flame_p := {}  # side -> [behind, front] Parts under the glove, redrawn while burning
+var _kick_p: Part   # the kicking leg, in front of everything
 
 
 func _ready() -> void:
@@ -66,6 +67,7 @@ func _ready() -> void:
 		var back_f := _part(_glove_p[sd], _paint_flame.bind(sd, false))
 		back_f.show_behind_parent = true
 		_flame_p[sd] = [back_f, _part(_glove_p[sd], _paint_flame.bind(sd, true))]
+	_kick_p = _part(self, _paint_kick)
 	_order(false)
 
 
@@ -124,9 +126,11 @@ func _process(_dt: float) -> void:
 	position = Vector2(P("sx") + P("x"), P("sy") + P("y"))
 	rotation = P("lean")
 	var s := P("scale", 1.0)
-	scale = Vector2(s, s * L("height", 1.0))
+	scale = Vector2(s * P("flipX", 1.0), s * L("height", 1.0))  # flipX: spinning on himself
 	_body.scale = Vector2(1.0, P("squash", 1.0))
-	_legs_p.want(Vector2i(roundi(P("crouch")), roundi(P("hip"))))
+	_legs_p.want(Vector3i(roundi(P("crouch")), roundi(P("hip")), roundi(P("kick") * 8.0)))
+	_kick_p.visible = absf(P("kick")) > 0.06
+	if _kick_p.visible: _kick_p.queue_redraw()
 	_torso_p.want(Vector2i(roundi(P("twist") * 60.0), roundi(P("sh") * 0.5)))
 	_shorts_p.want(Vector2i(roundi(P("twist") * 60.0), roundi(P("hip"))))
 	_neck_p.want(Vector2i(roundi(P("headX") * 0.3), roundi(P("crouch") * 0.5)))
@@ -165,7 +169,9 @@ func _glove_of(side: float) -> Dictionary:
 func _paint_legs(ci: CanvasItem) -> void:
 	var crouch := P("crouch")
 	var spread := 58.0 + P("hip") * 0.3
+	var ksd := signf(P("kick")) if absf(P("kick")) > 0.06 else 0.0  # that leg is drawn by _paint_kick
 	for sd in [-1.0, 1.0]:
+		if sd == ksd: continue
 		var hipj := Vector2(sd * 42 + P("hip") * 0.5, 40)
 		var knee := Vector2(sd * (spread + 6) + P("hip") * 0.2, 170 + crouch * 0.4)
 		var ankle := Vector2(sd * (spread + 2), 290)
@@ -177,6 +183,41 @@ func _paint_legs(ci: CanvasItem) -> void:
 		Vec.fill(ci, Vec.path(ankle + Vector2(-36, 24)).line(ankle + Vector2(42, 24)).line(ankle + Vector2(40, 34)).line(ankle + Vector2(-36, 34)).done(), Color(0.95, 0.95, 0.95))
 		for i in 3:
 			Vec.taper(ci, PackedVector2Array([ankle + Vector2(-10, -38 + i * 14), ankle + Vector2(10, -32 + i * 14)]), 3 * 1.4, _boots.line)
+
+
+## A kick toward the camera: the thigh comes up, the shin points at the player and the boot sole
+## grows as it nears (front view). ext 0..1; kickH lifts it from the body to the face.
+func _paint_kick(ci: CanvasItem) -> void:
+	var k := P("kick")
+	var sd := signf(k)
+	var ext := clampf(absf(k), 0.0, 1.1)
+	var hi := P("kickH")
+	var spread := 58.0 + P("hip") * 0.3
+	var hipj := Vector2(sd * 42 + P("hip") * 0.5, 40)
+	var stand_knee := Vector2(sd * (spread + 6), 170 + P("crouch") * 0.4)
+	var chamber := minf(1.0, ext / 0.4)
+	var knee := stand_knee.lerp(Vector2(sd * 70, -10 - 90 * hi), chamber)
+	var foot := knee.lerp(Vector2(sd * 30, -80 - 230 * hi), clampf((ext - 0.3) / 0.7, 0.0, 1.0)) if ext > 0.3 else knee + Vector2(sd * 10, 120 * (1.0 - chamber))
+	var fz := 1.0 + 1.5 * clampf((ext - 0.3) / 0.7, 0.0, 1.0)  # nearer = bigger
+	if glow != null and glow.get("foot", false):  # the attack cue glows round the boot
+		var col: Color = glow.color
+		for i in 4:
+			col.a = (0.16 + 0.3 * glow.amount) * (1.0 - i / 4.0)
+			ci.draw_circle(foot, 60.0 * fz * (1.2 + i * 0.35 + glow.amount * 0.3), col, true, -1.0, true)
+	Vec.cel(ci, Vec.limb(hipj, knee, 44, 34, 6, 0.45), _skin, 5, 0.9)
+	Vec.cel(ci, Vec.limb(knee, foot, 32, 26 * fz, 6, 0.3), _skin, 5, 0.8)
+	# the boot seen from under its sole: a big rubber sole with treads, the boot around it
+	var sole := Vec.ellipse(foot, Vector2(40, 62) * fz, sd * 0.25)
+	Vec.cel(ci, Vec.ellipse(foot, Vector2(48, 70) * fz, sd * 0.25), _boots, 5, 0.7)
+	Vec.fill(ci, sole, Color(0.16, 0.15, 0.18))
+	Vec.outline(ci, sole, Vec.INK, 4)
+	for i in 4:
+		var y := (-40.0 + i * 26.0) * fz
+		ci.draw_line(foot + Vector2(-26 * fz, y).rotated(sd * 0.25), foot + Vector2(26 * fz, y).rotated(sd * 0.25), Color(0.32, 0.31, 0.36), 6 * fz)
+	if ext > 0.85:  # whoosh lines
+		for i in 3:
+			var a := Vector2.from_angle(-PI / 2 + (i - 1) * 0.5)
+			ci.draw_line(foot + a * 90 * fz, foot + a * 140 * fz, Color(1, 1, 1, 0.8), 5)
 
 
 func _paint_shorts(ci: CanvasItem) -> void:
@@ -314,11 +355,68 @@ func _paint_glove(ci: CanvasItem, side: float) -> void:
 	var gl := Vec.path(c + Vector2(-r * 0.62, -r * 0.42)).quad(c + Vector2(-r * 0.3, -r * 0.86), c + Vector2(r * 0.22, -r * 0.82)).quad(c + Vector2(-r * 0.22, -r * 0.62), c + Vector2(-r * 0.62, -r * 0.42)).done()
 	Vec.fill(ci, gl, Color(1, 1, 1, 0.85))
 	ci.draw_circle(c + Vector2(r * 0.42, -r * 0.62), r * 0.08, Color(1, 1, 1, 0.9), true, -1.0, true)
+	glove_pattern(ci, c, r, String(look.get("glovePattern", "")), Color.html(String(look.get("glovePatternColor", "#ffffff"))))
+	if look.get("gloveWire", false): glove_wire(ci, c, r)
 	# cuff with laces
 	var cuff := Vec.path(c + Vector2(-r * 0.66, r * 0.72)).line(c + Vector2(r * 0.66, r * 0.72)).line(c + Vector2(r * 0.6, r * 1.22)).line(c + Vector2(-r * 0.6, r * 1.22)).done()
 	Vec.cel(ci, cuff, _cuff, 4, 0.4, 0.4)
 	for i in 3:
 		Vec.taper(ci, PackedVector2Array([c + Vector2(-r * 0.2, r * (0.84 + i * 0.12)), c + Vector2(r * 0.2, r * (0.9 + i * 0.12))]), 2.5 * 1.4, _cuff.line)
+
+
+## The glove's print (look.glovePattern): stars, leopard spots, flames, stripes, polka dots, lightning.
+static func glove_pattern(ci: CanvasItem, c: Vector2, r: float, pat: String, col: Color) -> void:
+	match pat:
+		"stars":
+			for p in [Vector2(-0.35, 0.1), Vector2(0.3, 0.3), Vector2(0.05, -0.25)]:
+				ci.draw_colored_polygon(Fx.star(c + p * r, r * 0.2, r * 0.09, 5, 0.3), col)
+		"leopard":
+			for p in [Vector2(-0.45, 0.05), Vector2(0.25, 0.35), Vector2(0.0, -0.2), Vector2(0.45, -0.1), Vector2(-0.2, 0.5)]:
+				ci.draw_circle(c + p * r, r * 0.13, col.darkened(0.6), true, -1.0, true)
+				ci.draw_circle(c + p * r, r * 0.07, col, true, -1.0, true)
+		"flames":
+			var pts := PackedVector2Array([c + Vector2(-0.7, 0.6) * r])
+			for i in 7: pts.append(c + Vector2(-0.7 + i * 0.23, (0.05 if i % 2 else -0.35) + 0.0) * r)
+			pts.append(c + Vector2(0.75, 0.6) * r)
+			ci.draw_colored_polygon(pts, col)
+		"stripes":
+			for i in 3: ci.draw_line(c + Vector2(-0.8, -0.3 + i * 0.35) * r, c + Vector2(0.8, -0.1 + i * 0.35) * r, col, r * 0.14)
+		"dots":
+			for p in [Vector2(-0.4, -0.1), Vector2(0.35, 0.05), Vector2(-0.05, 0.4), Vector2(0.1, -0.35), Vector2(-0.45, 0.45)]:
+				ci.draw_circle(c + p * r, r * 0.12, col, true, -1.0, true)
+		"bolt":
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0.1, -0.7) * r, c + Vector2(-0.3, 0.05) * r, c + Vector2(0.02, 0.05) * r, c + Vector2(-0.15, 0.65) * r, c + Vector2(0.35, -0.12) * r, c + Vector2(0.05, -0.12) * r]), col)
+
+
+## A glove for menus (the locker): body, thumb, cuff, its print and the optional wire.
+static func glove_icon(ci: CanvasItem, c: Vector2, r: float, g: Dictionary, wire := false) -> void:
+	var p := Vec.pal(Color.html(String(g.color)))
+	Vec.cel(ci, Vec.ellipse(c, Vector2(r * 1.02, r * 1.1), 0.0), p, 6, 1.0)
+	Vec.cel(ci, Vec.ellipse(c + Vector2(-0.66 * r, r * 0.05), Vector2(r * 0.32, r * 0.55), -0.26), p, 4, 0.7, 0.5)
+	glove_pattern(ci, c, r, String(g.get("pattern", "")), Color.html(String(g.get("patternColor", "#ffffff"))))
+	var gl := Vec.path(c + Vector2(-r * 0.62, -r * 0.42)).quad(c + Vector2(-r * 0.3, -r * 0.86), c + Vector2(r * 0.22, -r * 0.82)).quad(c + Vector2(-r * 0.22, -r * 0.62), c + Vector2(-r * 0.62, -r * 0.42)).done()
+	Vec.fill(ci, gl, Color(1, 1, 1, 0.7))
+	var cuff := Vec.path(c + Vector2(-r * 0.66, r * 0.72)).line(c + Vector2(r * 0.66, r * 0.72)).line(c + Vector2(r * 0.6, r * 1.22)).line(c + Vector2(-r * 0.6, r * 1.22)).done()
+	Vec.cel(ci, cuff, Vec.pal(Color.html(String(g.get("trim", "#ffffff")))), 4, 0.4, 0.4)
+	if wire: glove_wire(ci, c, r)
+
+
+## Barbed wire wrapped round the glove (the special item): a grey strand with little spikes.
+static func glove_wire(ci: CanvasItem, c: Vector2, r: float) -> void:
+	var wire := Color(0.62, 0.64, 0.68)
+	for row in [-0.25, 0.25]:
+		var pts := PackedVector2Array()
+		for i in 13:
+			var u := -1.0 + i / 6.0
+			pts.append(c + Vector2(u * r * 0.95, row * r + sin(i * 1.7) * r * 0.06 + u * row * r * 0.2))
+		ci.draw_polyline(pts, Vec.INK, 7, true)
+		ci.draw_polyline(pts, wire, 3.5, true)
+		for i in range(1, 12, 3):
+			var p := pts[i]
+			ci.draw_line(p + Vector2(-8, -10), p + Vector2(8, 10), Vec.INK, 4)
+			ci.draw_line(p + Vector2(8, -10), p + Vector2(-8, 10), Vec.INK, 4)
+			ci.draw_line(p + Vector2(-7, -9), p + Vector2(7, 9), wire, 2)
+			ci.draw_line(p + Vector2(7, -9), p + Vector2(-7, 9), wire, 2)
 
 
 ## The arm follows its glove every frame: upper arm, deltoid, forearm, plus the glove's aura
@@ -355,7 +453,7 @@ func _paint_arm(ci: CanvasItem, side: float) -> void:
 		for i in 3:
 			gcol.a = 0.14 * (1.0 - i / 3.0)
 			ci.draw_circle(gc, r * (1.25 + i * 0.3), gcol, true, -1.0, true)
-	if glow != null and (glow.side == side or glow.side == 0):
+	if glow != null and not glow.get("foot", false) and (glow.side == side or glow.side == 0):
 		var col: Color = glow.color
 		for i in 4:
 			col.a = (0.16 + 0.3 * glow.amount) * (1.0 - i / 4.0)

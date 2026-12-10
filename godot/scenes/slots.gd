@@ -41,6 +41,7 @@ func _read() -> void:
 func _chapter(n: int) -> String:
 	var k := 0
 	for c in GameData.circuits():
+		if c.get("bonus", false): continue  # not in the story
 		k += (c.opponents as Array).size()
 		if n < k: return String(c.name)
 	return "Histoire terminée"
