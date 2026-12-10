@@ -27,16 +27,21 @@ func _ready() -> void:
 	_bold.variation_embolden = 1.0
 	_bold.variation_transform = Transform2D(Vector2(1, 0), Vector2(-0.18, 1), Vector2.ZERO)
 	GameData.story_fight = false
+	Sound.music("title")
+	Sound.crowd(-1.0)
 	var save := GameData.load_save()
 	var n: int = save.story
-	if n >= 16:
+	var total: int = (GameData.load_json("res://data/story.json").FIGHTS as Array).size()
+	if n >= total:
 		items.append({"label": "HISTOIRE TERMINÉE", "sub": "Revoir la fin", "act": "ending"})
 	elif n > 0:
-		items.append({"label": "CONTINUER L’HISTOIRE", "sub": "Combat %d / 16" % (n + 1), "act": "story"})
+		items.append({"label": "CONTINUER L’HISTOIRE", "sub": "Combat %d / %d" % [n + 1, total], "act": "story"})
 	else:
 		items.append({"label": "MODE HISTOIRE", "sub": "La salle du Phare", "act": "story"})
 	items.append({"label": "COMBAT LIBRE", "sub": "Choisis ton adversaire", "act": "free"})
+	items.append({"label": "TROPHÉES", "sub": "%d / %d débloqués" % [(save.trophies as Array).size(), Trophies.all().size()], "act": "trophies"})
 	if n > 0: items.append({"label": "RECOMMENCER L’HISTOIRE", "sub": "Efface la progression", "act": "reset"})
+	items.append({"label": "CHANGER DE SAUVEGARDE", "sub": "Sauvegarde %d" % maxi(GameData.slot, 1), "act": "slots"})
 	_hero = _bust("nino", "confident", Vector2(330, 960), 1.0)
 	_rival = _bust("imperia", "smug", Vector2(1590, 960), -1.0)
 
@@ -55,28 +60,33 @@ func _bust(who: String, mood: String, pos: Vector2, facing: float) -> BoxerView.
 
 
 func _item_rect(i: int) -> Rect2:
-	return Rect2(660, 470 + i * 130, 600, 104)
+	return Rect2(660, 400 + i * 112, 600, 96)
 
 
 func _go(i: int) -> void:
+	Sound.play("menu_select", -4.0)
 	match String(items[i].act):
 		"story", "ending":
 			if items[i].act == "ending":
-				var s := GameData.load_save(); s.story = 15; s.tries = 0; GameData.write_save(s)
+				var s := GameData.load_save(); s.story = (GameData.load_json("res://data/story.json").FIGHTS as Array).size() - 1; s.tries = 0; GameData.write_save(s)
 				GameData.story_result = "win"
 			get_tree().change_scene_to_file("res://scenes/story.tscn")
+		"slots":
+			get_tree().change_scene_to_file("res://scenes/slots.tscn")
+		"trophies":
+			get_tree().change_scene_to_file("res://scenes/trophies.tscn")
 		"free":
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 		"reset":
-			GameData.write_save({"story": 0, "tries": 0})
+			var s2 := GameData.load_save(); s2.story = 0; s2.tries = 0; GameData.write_save(s2)
 			get_tree().reload_current_scene()
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
-			KEY_UP: sel = (sel - 1 + items.size()) % items.size()
-			KEY_DOWN: sel = (sel + 1) % items.size()
+			KEY_UP: sel = (sel - 1 + items.size()) % items.size(); Sound.play("menu_move", -6.0)
+			KEY_DOWN: sel = (sel + 1) % items.size(); Sound.play("menu_move", -6.0)
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_C: _go(sel)
 	elif e is InputEventJoypadButton and e.pressed:
 		match e.button_index:

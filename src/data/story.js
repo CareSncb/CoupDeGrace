@@ -47,6 +47,15 @@ export const CHAPTERS = {
       { who: 'nino', mood: 'focus', text: 'Moi, j’irai plus loin. Pour lui aussi.' },
     ],
   },
+  legendes: {
+    title: 'CHAPITRE 5', subtitle: 'LE PANTHÉON DES LÉGENDES',
+    lines: [
+      { who: 'rocco', mood: 'focus', text: 'Une lettre pour toi, Nino. Un cachet doré : « Le Panthéon des Légendes t’attend. »' },
+      { who: 'nino', mood: 'panic', text: 'Le Panthéon ? Les huit plus grands boxeurs de tous les temps ?' },
+      { who: 'rocco', mood: 'tired', text: 'Et au bout, il y a Sam. Mon vieil ami. Mon vieux rival. Je ne l’ai pas revu depuis quarante ans.' },
+      { who: 'nino', mood: 'confident', text: 'Alors on va le chercher. Ensemble.' },
+    ],
+  },
   platine: {
     title: 'CHAPITRE 4', subtitle: 'LE CIRCUIT PLATINE',
     lines: [
@@ -176,7 +185,66 @@ export const FIGHTS = [
       { who: 'nino', mood: 'focus', text: 'Je ne me bats pas pour une couronne. Je me bats pour une salle, un quartier, et un vieux têtu.' },
       { who: 'imperia', mood: 'confident', text: 'Agenouille-toi. Ou tombe.' },
     ],
-    win: [{ who: 'imperia', mood: 'down', text: 'Cinquante victoires… et un gamin des Docks. Prends-la, cette couronne. Tu l’as gagnée.' }] },
+    win: [
+      { who: 'imperia', mood: 'down', text: 'Cinquante victoires… et un gamin des Docks. Prends-la, cette couronne. Tu l’as gagnée.' },
+      { who: 'rocco', mood: 'victory', text: 'Champion du monde ! Le Phare ne fermera pas : la mairie a classé la salle « lieu de légende » !' },
+      { who: 'nino', mood: 'jolly', text: 'Lieu de légende… Ils auraient pu dire « salle qui sent la chaussette », c’était plus vrai.' },
+    ] },
+  { opp: 'sasha',
+    before: [
+      { who: 'sasha', mood: 'smug', text: 'Le nouveau champion ! Souris, gamin, on est en direct. Ce soir, c’est moi la vedette.' },
+      { who: 'rocco', mood: 'focus', text: 'Il vit pour les applaudissements. Quand il salue la foule, il reprend des forces : coupe-lui le spectacle.' },
+    ],
+    win: [{ who: 'sasha', mood: 'tired', text: 'Coupez… coupez ! Bon. Tu feras une belle carrière à la télé, toi.' }] },
+  { opp: 'gus',
+    before: [
+      { who: 'gus', mood: 'angry', text: 'Champion ? Un titre, ça se casse. Comme le reste.' },
+      { who: 'nino', mood: 'panic', text: 'Il a les poings comme des parpaings…' },
+      { who: 'rocco', mood: 'focus', text: 'Il fonce tout droit. Esquive au tout dernier moment, et laisse les cordes faire le travail.' },
+    ],
+    win: [{ who: 'gus', mood: 'dizzy', text: 'Le mur… il a bougé… Non, c’est moi.' }] },
+  { opp: 'bjorn',
+    before: [
+      { who: 'bjorn', mood: 'focus', text: 'Hm.' },
+      { who: 'rocco', mood: 'focus', text: 'Quand il frappe le sol, tout le ring tremble : garde. Et sa Hache d’acier, seul un Coup de grâce la fend.' },
+      { who: 'nino', mood: 'confident', text: 'Alors je garde ma flèche pour la Hache.' },
+    ],
+    win: [{ who: 'bjorn', mood: 'tired', text: 'La montagne… s’incline. C’est rare. Profite.' }] },
+  { opp: 'ada',
+    before: [
+      { who: 'ada', mood: 'smug', text: 'J’ai analysé tes 18 combats. Tu esquives à gauche 61 % du temps. Ton avenir est calculé.' },
+      { who: 'nino', mood: 'angry', text: 'Encore quelqu’un qui m’espionne ?!' },
+      { who: 'rocco', mood: 'smug', text: 'Alors sois imprévisible. Change de côté, change de cible. Les maths n’aiment pas le désordre.' },
+    ],
+    win: [{ who: 'ada', mood: 'pain', text: 'Résultat… impossible. Je dois revoir toutes mes équations.' }] },
+  { opp: 'rafael',
+    before: [
+      { who: 'rafael', mood: 'confident', text: 'Mon père a fait trembler toutes les arènes. Ce soir, c’est à mon tour, pour son nom.' },
+      { who: 'nino', mood: 'focus', text: 'Moi aussi je me bats pour quelqu’un. Pour un vieux têtu.' },
+      { who: 'rocco', mood: 'focus', text: 'Sa Dynastie frappe trois fois : gauche, droite, puis d’en bas. Survis, et il sera à toi.' },
+    ],
+    win: [{ who: 'rafael', mood: 'tired', text: 'Papa aurait aimé ta façon de boxer. Il aurait dit : « Celui-là, il a du cœur. »' }] },
+  { opp: 'tess',
+    before: [
+      { who: 'tess', mood: 'jolly', text: 'Oh, qu’il est mignon ! Tu as mangé, au moins ? Tu es tout maigre.' },
+      { who: 'nino', mood: 'panic', text: 'Papy… je dois vraiment boxer contre une mamie ?' },
+      { who: 'rocco', mood: 'panic', text: 'C’est elle qui m’a mis K.-O. en 1982. Ne la sous-estime pas, et renverse-lui sa tasse de thé.' },
+    ],
+    win: [{ who: 'tess', mood: 'jolly', text: 'Bien joué, mon petit ! Tiens, un biscuit. Tu l’as mérité.' }] },
+  { opp: 'kiro',
+    before: [
+      { who: 'kiro', mood: 'smug', text: 'Dans mes ruelles, la lumière ment. Seuls mes gants disent la vérité.' },
+      { who: 'rocco', mood: 'focus', text: 'Il éteint tout et disparaît. Ne bouge pas trop tôt. Et dépense ta flèche avant son Néon.' },
+    ],
+    win: [{ who: 'kiro', mood: 'tired', text: 'Les néons se rallument… pour toi, cette fois.' }] },
+  { opp: 'sam',
+    before: [
+      { who: 'rocco', mood: 'tired', text: 'Sam Dalton. Le Vieux Lion. On a appris à boxer ensemble, au Phare. Puis il est parti, et il n’est jamais revenu.' },
+      { who: 'sam', mood: 'confident', text: 'Salut, Rocco. Alors c’est lui, ton gamin ? Il a de bons yeux. Les tiens, à son âge.' },
+      { who: 'nino', mood: 'focus', text: 'Je ne me bats pas contre une légende. Je me bats pour qu’il rentre à la maison.' },
+      { who: 'sam', mood: 'focus', text: 'Alors montre-moi. Et souviens-toi, fils : ce n’est pas frapper qui compte. C’est se relever.' },
+    ],
+    win: [{ who: 'sam', mood: 'down', text: 'Ha… Voilà quarante ans que personne ne m’avait couché. Tu as gagné, fils. Pour de bon.' }] },
 ];
 
 /** Papy Rocco after a lost fight (one is picked by the number of tries). */
@@ -187,9 +255,10 @@ export const LOSE_LINES = [
 ];
 
 export const ENDING = [
-  { who: 'rocco', mood: 'victory', text: 'NINO ! Champion du monde ! Le Phare ne fermera pas : la mairie a classé la salle « lieu de légende » !' },
-  { who: 'nino', mood: 'jolly', text: 'Lieu de légende… Ils auraient pu dire « salle qui sent la chaussette », c’était plus vrai.' },
-  { who: 'imperia', mood: 'confident', text: 'Profite de ta couronne, Nino. Je reviendrai la chercher. Entraîne-toi bien.' },
-  { who: 'nino', mood: 'confident', text: 'Je serai au Phare. La porte est toujours ouverte.' },
-  { who: 'rocco', mood: 'jolly', text: 'Allez, tout le monde à la salle ! Ce soir, c’est Brioche qui régale !' },
+  { who: 'rocco', mood: 'victory', text: 'NINO ! Tu as battu le Vieux Lion ! Le Phare a le plus grand champion de son histoire !' },
+  { who: 'sam', mood: 'jolly', text: 'Quarante ans que j’attendais qu’un gamin du Phare me renvoie au tapis. Merci, fils.' },
+  { who: 'rocco', mood: 'tired', text: 'Sam… Reviens à la maison. La salle a gardé ton casier. Je n’ai jamais eu le cœur de le vider.' },
+  { who: 'sam', mood: 'jolly', text: 'Alors je reviens. Mais c’est le gamin qui entraîne, maintenant. On est trop vieux, Rocco.' },
+  { who: 'nino', mood: 'jolly', text: 'Moi, entraîneur ? D’accord. Mais Brioche apporte les croissants, et Mamie Tess le thé.' },
+  { who: 'rocco', mood: 'victory', text: 'Tout le monde au Phare ! Ce soir, c’est la fête des légendes !' },
 ];

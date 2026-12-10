@@ -17,7 +17,7 @@ class Sheet extends Node2D:
 			skin.shade = Color.html(look.get("skinShade", look.skin)).lerp(skin.shade, 0.35)
 			var hair := Vec.pal(Color.html(look.get("hair", "#222222")))
 			var md: String = mood if mood != "own" else String(Styles.of(id).get("mood", "focus"))
-			draw_set_transform(Vector2(140 + (i % 8) * 235, 280 + (i / 8) * 520), 0.0, Vector2(2.1, 2.1))
+			draw_set_transform(Vector2(140 + (i % 8) * 235, 200 + (i / 8) * 350), 0.0, Vector2(1.5, 1.5))
 			Head.draw(self, {"face": BoxAnimator.MOODS.get(md, {}), "time": 0.3}, look, skin, hair, false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

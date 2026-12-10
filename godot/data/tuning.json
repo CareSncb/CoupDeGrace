@@ -41,12 +41,15 @@
  },
  "meter": {
   "perCharge": 100,
-  "charges": 3,
+  "charges": 1,
   "onHit": 8,
   "onCounter": 25,
   "onDodge": 6,
   "onPerfectDodge": 12,
   "lossOnHit": 34
+ },
+ "fire": {
+  "mult": 1.5
  },
  "super": {
   "startup": 10,
@@ -56,22 +59,10 @@
   "spacing": 6,
   "levels": [
    {
-    "hits": 1,
-    "mult": 1,
-    "guardBreak": false,
+    "hits": 3,
+    "mult": 2,
+    "guardBreak": true,
     "name": "COUP DE GRÂCE"
-   },
-   {
-    "hits": 2,
-    "mult": 1.8,
-    "guardBreak": true,
-    "name": "DOUBLE GRÂCE"
-   },
-   {
-    "hits": 4,
-    "mult": 3,
-    "guardBreak": true,
-    "name": "TEMPÊTE DE GRÂCE"
    }
   ]
  },

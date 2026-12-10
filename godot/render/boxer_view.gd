@@ -27,6 +27,9 @@ var look: Dictionary = {}
 var pose: Dictionary = {}
 var glow = null  # {side: -1|0|1, color: Color, amount: 0..1} attack cue on a glove
 var opacity := 1.0
+## 0..1: the gloves burn (the Coup de grâce arrow is lit).
+var fire := 0.0
+var _fire_t := 0.0
 var rim := Color(0.55, 1.0, 0.85)  # arena rim light colour
 
 var _skin: Dictionary
@@ -46,6 +49,7 @@ var _neck_p: Part
 var _head_p: Part
 var _arm_p := {}    # side -> Part (redrawn every frame)
 var _glove_p := {}  # side -> Part (unit glove, placed and scaled by depth)
+var _flame_p := {}  # side -> [behind, front] Parts under the glove, redrawn while burning
 
 
 func _ready() -> void:
@@ -59,6 +63,9 @@ func _ready() -> void:
 	for sd in [-1.0, 1.0]:
 		_arm_p[sd] = _part(_body, _paint_arm.bind(sd))
 		_glove_p[sd] = _part(_body, _paint_glove.bind(sd))
+		var back_f := _part(_glove_p[sd], _paint_flame.bind(sd, false))
+		back_f.show_behind_parent = true
+		_flame_p[sd] = [back_f, _part(_glove_p[sd], _paint_flame.bind(sd, true))]
 	_order(false)
 
 
@@ -112,6 +119,7 @@ func _order(swap: bool) -> void:
 
 func _process(_dt: float) -> void:
 	if look.is_empty() or pose.is_empty() or _body == null: return
+	_fire_t += _dt
 	modulate.a = opacity
 	position = Vector2(P("sx") + P("x"), P("sy") + P("y"))
 	rotation = P("lean")
@@ -131,6 +139,9 @@ func _process(_dt: float) -> void:
 		g.position = Vector2(G.x, G.y)
 		g.scale = Vector2.ONE * maxf(0.3, G.z)
 		g.want(0)
+		for fp in _flame_p[sd]:
+			fp.visible = fire > 0.01
+			if fp.visible: fp.queue_redraw()
 		_arm_p[sd].queue_redraw()
 
 
@@ -275,6 +286,15 @@ func _paint_neck(ci: CanvasItem) -> void:
 
 func _paint_head(ci: CanvasItem) -> void:
 	Head.draw(ci, pose, look, _skin, _hair, view == "back")
+
+
+## Fire around a unit glove: the big blaze behind it, embers and a fringe of licks in front.
+func _paint_flame(ci: CanvasItem, side: float, front: bool) -> void:
+	var up := Vector2.UP.rotated(-rotation)
+	if front:
+		Flame.sparks(ci, Vector2(0, -20), 46.0, _fire_t, fire, side)
+	else:
+		Flame.draw(ci, Vector2(0, -6), 46.0, _fire_t, fire, side * 1.3, up)
 
 
 ## A unit glove (radius 46) at the origin; its node is moved and scaled by depth, so it never

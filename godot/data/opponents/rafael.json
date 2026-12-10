@@ -1,0 +1,327 @@
+{
+ "id": "rafael",
+ "name": "Rafael Mendez",
+ "nickname": "Fils du Roi",
+ "origin": "Quartier des Arènes",
+ "circuit": "legendes",
+ "record": "29 V – 0 D",
+ "quote": "Mon père était une légende. Moi, je suis la suite.",
+ "bio": "Fils d’un champion disparu trop tôt, il boxe pour un nom plus grand que lui. Ses enchaînements sont si rapides qu’on les compte à la télévision, au ralenti.",
+ "weaknessText": "Sa Dynastie frappe trois fois de suite, gauche, droite, puis d’en bas : esquive chaque coup. Son Héritage s’arrête net si tu le contres au départ.",
+ "health": 155,
+ "weakness": {
+  "head": 1.1,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "heritage"
+  ],
+  "zone": "head",
+  "label": "NOM DE FAMILLE"
+ },
+ "gag": {
+  "id": "mum",
+  "kind": "opp",
+  "frames": 95,
+  "text": "SA MÈRE LUI FAIT COUCOU !"
+ },
+ "guard": {
+  "mode": "random",
+  "period": 34,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.75,
+  "coverFrames": 16,
+  "stunFrames": 80,
+  "riposte": "blason"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "blason": {
+   "id": "blason",
+   "label": "Blason",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 11,
+   "active": 3,
+   "recovery": 16,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "dynastie": {
+   "id": "dynastie",
+   "label": "Dynastie",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 18,
+   "recoveryOnHit": 14,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "chain": "dynastie2",
+   "cue": "red",
+   "sound": "blade"
+  },
+  "dynastie2": {
+   "id": "dynastie2",
+   "label": "Dynastie II",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 18,
+   "active": 4,
+   "recovery": 18,
+   "recoveryOnHit": 14,
+   "damage": 11,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "chain": "dynastie3",
+   "cue": "red",
+   "sound": "blade"
+  },
+  "dynastie3": {
+   "id": "dynastie3",
+   "label": "Dynastie III",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 22,
+   "active": 4,
+   "recovery": 90,
+   "recoveryOnHit": 18,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blade"
+  },
+  "heritage": {
+   "id": "heritage",
+   "label": "Héritage",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "blade"
+  },
+  "tribune": {
+   "id": "tribune",
+   "label": "Tribune",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 16,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 12,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Héritier",
+   "speed": 1.08,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "blason"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "tribune"
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "dynastie"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "heritage"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "taunt": 45,
+       "say": "Regarde, papa."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Roi",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.15,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "blason"
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "dynastie"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "feint": "heritage",
+       "at": 20
+      },
+      {
+       "wait": 4
+      },
+      {
+       "move": "heritage"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "tribune"
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "dynastie"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#b87a52",
+  "skinShade": "#8a5638",
+  "hair": "#120c0a",
+  "hairStyle": "afro",
+  "brows": "arched",
+  "eyes": "#2a1408",
+  "shorts": "#8a1a2a",
+  "trim": "#f4d03a",
+  "gloves": "#f4f0e8",
+  "gloveTrim": "#8a1a2a",
+  "shoulders": 1.02,
+  "height": 1.02,
+  "belly": 0,
+  "neck": 0.95,
+  "headScale": 1.12,
+  "acc": [
+   "feather"
+  ]
+ },
+ "lines": {
+  "intro": "Pour le nom.",
+  "win": "Tu as vu, papa ?"
+ }
+}

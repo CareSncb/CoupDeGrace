@@ -10,21 +10,46 @@ static var last_opp := ""
 static var story_fight := false
 static var story_result := ""
 
-const SAVE_PATH := "user://save.json"
+## Save slot in use, 1..SLOTS; 0 until the player picks one at launch (scenes/slots.gd).
+static var slot := 0
+const SLOTS := 3
+const OLD_SAVE := "user://save.json"   # the single save of versions before the slots
 
 
-## Saved progress: {"story": number of story fights won, "tries": losses on the current one}.
-static func load_save() -> Dictionary:
-	var d := {"story": 0, "tries": 0}
-	if FileAccess.file_exists(SAVE_PATH):
-		var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+static func slot_path(i: int) -> String:
+	return "user://save_%d.json" % maxi(i, 1)
+
+
+## Whether slot i holds a game; the old single save moves into slot 1.
+static func slot_used(i: int) -> bool:
+	if i == 1 and FileAccess.file_exists(OLD_SAVE) and not FileAccess.file_exists(slot_path(1)):
+		DirAccess.rename_absolute(OLD_SAVE, slot_path(1))
+	return FileAccess.file_exists(slot_path(i))
+
+
+static func erase_slot(i: int) -> void:
+	if FileAccess.file_exists(slot_path(i)): DirAccess.remove_absolute(slot_path(i))
+
+
+## Saved progress: story (story fights won), tries (losses on the current one), trophies (ids
+## unlocked), beaten (opponent id -> wins against them), wins, totals (career sums of fight
+## stats), gagsSeen (incident ids met).
+static func load_save(i := 0) -> Dictionary:
+	var path := slot_path(i if i > 0 else slot)
+	slot_used(1)
+	var d := {"story": 0, "tries": 0, "trophies": [], "beaten": {}, "wins": 0, "totals": {}, "gagsSeen": []}
+	if FileAccess.file_exists(path):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:
-			for k in d: d[k] = int(parsed.get(k, d[k]))
+			for k in d:
+				if not parsed.has(k): continue
+				if d[k] is int: d[k] = int(parsed[k])
+				elif typeof(parsed[k]) == typeof(d[k]): d[k] = parsed[k]
 	return d
 
 
 static func write_save(d: Dictionary) -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(d))
 
 

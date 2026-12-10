@@ -1,11 +1,19 @@
 extends Node2D
-## Opponent select: the four circuits in rows, four boxers each, with their face.
-## Touch: tap a card. Gamepad / keyboard: d-pad or arrows to move, A / X / Enter / Space to fight.
+## Opponent select: the circuits in rows of up to four boxers, with their face; the list scrolls.
+## The Legends circuit opens once the Empress is beaten in the story.
+## Touch: tap a card, drag to scroll. Gamepad / keyboard: d-pad or arrows to move, A / X / Enter /
+## Space to fight, B / Escape back to the title.
 
 const CARD := Vector2(340, 190)
 const GAP := Vector2(24, 26)
 
 var ids: Array = []        # [row][col] opponent ids
+var row_circ: Array = []   # row -> index in circuits
+var scroll := 0.0
+var scroll_to := 0.0
+var _drag := 0.0          # finger travel since touch down (a long drag is not a tap)
+var _locked := {}          # ids that cannot be picked yet
+var _toast := 0.0
 var circuits: Array = []
 var sel := Vector2i(0, 0)
 var time := 0.0
@@ -19,17 +27,27 @@ func _ready() -> void:
 	if Array(OS.get_cmdline_user_args()).any(func(x): return String(x) == "--demo" or String(x).begins_with("--opp=")):
 		get_tree().change_scene_to_file.call_deferred("res://scenes/fight.tscn")
 		return
+	Sound.music("title")
 	_font = ThemeDB.fallback_font
 	_bold = FontVariation.new()
 	_bold.base_font = _font
 	_bold.variation_embolden = 0.9
 	_bold.variation_transform = Transform2D(Vector2(1, 0), Vector2(-0.18, 1), Vector2.ZERO)
 	circuits = GameData.circuits()
-	for c in circuits: ids.append(c.opponents)
+	var save := GameData.load_save()
+	for ci in circuits.size():
+		var ops: Array = circuits[ci].opponents
+		for start in range(0, ops.size(), 4):
+			ids.append(ops.slice(start, start + 4))
+			row_circ.append(ci)
+		if String(circuits[ci].id) == "legendes" and int(save.story) < 16:
+			for id in ops: _locked[id] = true
 	if GameData.last_opp != "":
 		for r in ids.size():
 			var k: int = (ids[r] as Array).find(GameData.last_opp)
 			if k >= 0: sel = Vector2i(k, r)
+		_follow()
+		scroll = scroll_to
 	for r in ids.size():
 		for k in (ids[r] as Array).size():
 			var id: String = ids[r][k]
@@ -45,7 +63,20 @@ func _ready() -> void:
 func _card(r: int, k: int) -> Rect2:
 	var w := 4 * CARD.x + 3 * GAP.x
 	var x0 := (1920.0 - w) / 2.0 + 90.0
-	return Rect2(Vector2(x0 + k * (CARD.x + GAP.x), 170 + r * (CARD.y + GAP.y)), CARD)
+	return Rect2(Vector2(x0 + k * (CARD.x + GAP.x), 170 + r * (CARD.y + GAP.y) - scroll), CARD)
+
+
+## Keeps the selected row in view.
+func _follow() -> void:
+	var top := sel.y * (CARD.y + GAP.y)
+	var view := 1000.0 - 170.0
+	if top - scroll_to < 0.0: scroll_to = top
+	if top + CARD.y - scroll_to > view: scroll_to = top + CARD.y - view
+	scroll_to = clampf(scroll_to, 0.0, _max_scroll())
+
+
+func _max_scroll() -> float:
+	return maxf(0.0, ids.size() * (CARD.y + GAP.y) - GAP.y - (1000.0 - 170.0))
 
 
 func _paint_face(ci: CanvasItem, id: String) -> void:
@@ -62,6 +93,14 @@ func _paint_face(ci: CanvasItem, id: String) -> void:
 
 func _process(dt: float) -> void:
 	time += dt
+	_toast = maxf(0.0, _toast - dt)
+	scroll = lerpf(scroll, scroll_to, minf(1.0, dt * 12.0))
+	for r in ids.size():
+		for k in (ids[r] as Array).size():
+			var part: Node2D = _faces[ids[r][k]]
+			part.position = _card(r, k).position + Vector2(78, 104)
+			part.visible = part.position.y > 240 and part.position.y < 940
+			part.modulate = Color(0, 0, 0, 0.85) if _locked.has(ids[r][k]) else Color.WHITE
 	if "--shot" in OS.get_cmdline_user_args() and time > 0.6:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(String(OS.get_cmdline_user_args()[OS.get_cmdline_user_args().find("--shot") + 1]))
@@ -79,6 +118,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_UP: mv.y = -1
 			KEY_DOWN: mv.y = 1
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_C: go = true
+			KEY_ESCAPE, KEY_BACKSPACE: get_tree().change_scene_to_file("res://scenes/title.tscn"); return
 	elif e is InputEventJoypadButton and e.pressed:
 		match e.button_index:
 			JOY_BUTTON_DPAD_LEFT: mv.x = -1
@@ -86,12 +126,21 @@ func _unhandled_input(e: InputEvent) -> void:
 			JOY_BUTTON_DPAD_UP: mv.y = -1
 			JOY_BUTTON_DPAD_DOWN: mv.y = 1
 			JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_START: go = true
+			JOY_BUTTON_B: get_tree().change_scene_to_file("res://scenes/title.tscn"); return
+	elif e is InputEventScreenDrag:
+		_drag += absf(e.relative.y)
+		scroll_to = clampf(scroll_to - e.relative.y, 0.0, _max_scroll())
+		scroll = scroll_to
 	elif e is InputEventScreenTouch and e.pressed:
+		_drag = 0.0
+	elif e is InputEventScreenTouch and not e.pressed and _drag < 24.0:
 		for r in ids.size():
 			for k in (ids[r] as Array).size():
 				if _card(r, k).has_point(e.position):
 					sel = Vector2i(k, r)
 					go = true
+	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		scroll_to = clampf(scroll_to + (-60.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 60.0), 0.0, _max_scroll())
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		for r in ids.size():
 			for k in (ids[r] as Array).size():
@@ -99,9 +148,16 @@ func _unhandled_input(e: InputEvent) -> void:
 					sel = Vector2i(k, r)
 					go = true
 	if mv != Vector2i.ZERO:
+		Sound.play("menu_move", -6.0)
 		sel.y = clampi(sel.y + mv.y, 0, ids.size() - 1)
 		sel.x = clampi(sel.x + mv.x, 0, (ids[sel.y] as Array).size() - 1)
+		_follow()
+	if go and _locked.has(ids[sel.y][sel.x]):
+		Sound.play("block", -6.0)
+		_toast = 2.5
+		go = false
 	if go:
+		Sound.play("menu_select", -4.0)
 		GameData.next_opp = ids[sel.y][sel.x]
 		GameData.last_opp = GameData.next_opp
 		get_tree().change_scene_to_file("res://scenes/fight.tscn")
@@ -133,14 +189,17 @@ func _draw() -> void:
 			PackedColorArray([Color(1, 0.9, 0.6, 0.07), Color(1, 0.9, 0.6, 0.07), Color(1, 0.9, 0.6, 0.0), Color(1, 0.9, 0.6, 0.0)]))
 	_text("COUP DE GRÂCE", Vector2(960, 110), 84, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 12)
 	for r in ids.size():
-		var c: Dictionary = circuits[r]
+		var c: Dictionary = circuits[row_circ[r]]
 		var col := Color(c.color)
 		var first := _card(r, 0)
-		_text(String(c.id).to_upper(), Vector2(first.position.x - 24, first.position.y + 104), 30, col, HORIZONTAL_ALIGNMENT_RIGHT, 6)
+		if first.end.y < 150 or first.position.y > 1010: continue
+		if r == 0 or row_circ[r - 1] != row_circ[r]:
+			_text(String(c.id).to_upper(), Vector2(first.position.x - 24, first.position.y + 104), 30, col, HORIZONTAL_ALIGNMENT_RIGHT, 6)
 		for k in (ids[r] as Array).size():
 			var id: String = ids[r][k]
 			var def := GameData.opponent(id)
 			var rc := _card(r, k)
+			var locked := _locked.has(id)
 			var on := sel == Vector2i(k, r)
 			var poly := PackedVector2Array([rc.position + Vector2(16, 0), Vector2(rc.end.x, rc.position.y), rc.end - Vector2(16, 0), Vector2(rc.position.x, rc.end.y)])
 			draw_polygon(poly, PackedColorArray([col.darkened(0.55), col.darkened(0.55), Color(0.06, 0.03, 0.09), Color(0.06, 0.03, 0.09)]))
@@ -151,11 +210,18 @@ func _draw() -> void:
 				Vec.outline(self, halo, Color(1, 0.85, 0.3, 0.6 + g * 0.4), 5)
 			Vec.outline(self, poly, col if on else Color(1, 1, 1, 0.3), 3)
 			var tw := CARD.x - 150.0 - 26.0
-			var nick := String(def.get("nickname", def.name)).to_upper()
+			var nick := "???" if locked else String(def.get("nickname", def.name)).to_upper()
 			_text(nick, Vector2(rc.position.x + 150, rc.position.y + 74), _fit(nick, 26, tw), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 5)
-			_text(String(def.name), Vector2(rc.position.x + 150, rc.position.y + 108), _fit(String(def.name), 17, tw, false), Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, 0, false)
+			var nm := "Verrouillé" if locked else String(def.name)
+			_text(nm, Vector2(rc.position.x + 150, rc.position.y + 108), _fit(nm, 17, tw, false), Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, 0, false)
 			var ws: Dictionary = def.get("weakSpot", {})
-			if on and not ws.is_empty():
+			if on and not ws.is_empty() and not locked:
 				_text("POINT FAIBLE", Vector2(rc.position.x + 150, rc.position.y + 140), 14, Color("#ffd84a"), HORIZONTAL_ALIGNMENT_LEFT, 0)
 				_text(String(ws.label), Vector2(rc.position.x + 150, rc.position.y + 162), _fit(String(ws.label), 15, tw, false), Color(1, 0.9, 0.6), HORIZONTAL_ALIGNMENT_LEFT, 0, false)
-	_text("Touche un boxeur — ou flèches / croix et A pour choisir", Vector2(960, 1050), 24, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
+	# the title stays on top of the scrolling cards
+	draw_rect(Rect2(0, 0, 1920, 150), Color("#1b0f24"))
+	_text("COUP DE GRÂCE", Vector2(960, 110), 84, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_CENTER, 12)
+	draw_rect(Rect2(0, 1012, 1920, 68), Color("#07040c"))
+	var hint := "Bats l’Impératrice en mode histoire pour ouvrir le circuit Légendes" if _toast > 0.0 else "Touche un boxeur — ou flèches / croix et A pour choisir — Échap : retour"
+	_text(hint, Vector2(960, 1050), 24, Color("#ffb03a") if _toast > 0.0 else Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
+	if scroll_to < _max_scroll() - 4.0: _text("▼", Vector2(1860, 1000 + sin(time * 5.0) * 5.0), 36, Color(1, 1, 1, 0.6))

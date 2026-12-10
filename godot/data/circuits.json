@@ -42,5 +42,20 @@
    "vesper",
    "imperia"
   ]
+ },
+ {
+  "id": "legendes",
+  "name": "Circuit Légendes",
+  "color": "#ff5a3c",
+  "opponents": [
+   "sasha",
+   "gus",
+   "bjorn",
+   "ada",
+   "rafael",
+   "tess",
+   "kiro",
+   "sam"
+  ]
  }
 ]

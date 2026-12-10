@@ -27,6 +27,9 @@ export class Player {
   /** @returns {number} full super charges available */
   get charges() { return Math.floor(this.meter / this.t.meter.perCharge); }
 
+  /** @returns {boolean} the arrow is full: gloves on fire, punches hit harder */
+  get onFire() { return this.meter >= this.t.meter.perCharge * this.t.meter.charges; }
+
   addMeter(n) { this.meter = Math.max(0, Math.min(this.t.meter.perCharge * this.t.meter.charges, this.meter + n)); }
 
   spendStamina(n, events) {

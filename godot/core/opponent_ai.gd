@@ -24,6 +24,9 @@ var weak_hits := 0      # weak-spot exploits since his last weak-spot knockdown
 var crashed := false    # in the opening after a missed charge
 
 var queue: Array = []
+## Patterns since the last special one, and the moves thrown this fight (id -> true); see next_step().
+var since_special := 0
+var thrown := {}
 var move = null  # Dictionary or null
 var hits_in_row := 0
 var pending_riposte := false
@@ -137,13 +140,42 @@ func condition(c) -> bool:
 
 
 ## Runs the next pattern step.
+## Whether a move is special: unblockable, armored, red-cued or a combination.
+static func is_special_move(mv: Dictionary) -> bool:
+	return not mv.get("blockable", false) or mv.get("armored", false) or mv.get("cue", "") == "red" or mv.has("chain")
+
+
+## Whether a pattern holds a special move or a trick.
+func is_special(p: Dictionary) -> bool:
+	for s in p.steps:
+		if s.has("move"):
+			if is_special_move(def.moves[s.move]): return true
+		if s.has("predict") or s.has("mirror") or s.has("dark") or s.has("parry"): return true
+	return false
+
+
+## Runs the next pattern step. Every diff.specialEvery patterns at most, the pick is a special one,
+## preferring a special the player has not seen yet this fight.
 func next_step(events: Array) -> void:
 	update_phase()
 	if queue.is_empty():
 		var usable: Array = []
 		for p in def.phases[phase].patterns:
 			if condition(p.get("if")): usable.append(p)
-		queue = (rng.weighted(usable).steps as Array).duplicate()
+		var pool := usable
+		if since_special >= int(diff.get("specialEvery", 3)) - 1:
+			var special: Array = []
+			var fresh: Array = []
+			for p in usable:
+				if not is_special(p): continue
+				special.append(p)
+				for s in p.steps:
+					if s.has("move") and not thrown.has(s.move): fresh.append(p); break
+			if not fresh.is_empty(): pool = fresh
+			elif not special.is_empty(): pool = special
+		var pick: Dictionary = rng.weighted(pool)
+		since_special = 0 if is_special(pick) else since_special + 1
+		queue = (pick.steps as Array).duplicate()
 	var step: Dictionary = queue.pop_front()
 	say = null; healing = 0.0
 	if step.has("wait"):
@@ -188,7 +220,7 @@ func next_step(events: Array) -> void:
 func start_move(id: String, events: Array) -> void:
 	assert(def.moves.has(id), "Unknown move %s for %s" % [id, def.id])
 	var m: Dictionary = def.moves[id]
-	move = m; hits_in_row = 0
+	move = m; hits_in_row = 0; thrown[id] = true
 	recover_frames = jround(float(m.recovery) * float(diff.recoveryMult))
 	set_state("telegraph", frames(float(m.telegraph)))
 	events.append({"type": "telegraph", "move": m.id, "cue": m.cue})

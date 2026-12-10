@@ -1,0 +1,322 @@
+{
+ "id": "kiro",
+ "name": "Kiro Tanabe",
+ "nickname": "Néon Rouge",
+ "origin": "Ruelles de Shinkō",
+ "circuit": "legendes",
+ "record": "39 V – 4 D",
+ "quote": "Les néons s’éteignent toujours. Moi, jamais.",
+ "bio": "Champion des combats de minuit dans les ruelles de Shinkō. Ses gants rouges laissent des traînées de néon, et quand il disparaît, il ne reste que leur lueur.",
+ "weaknessText": "Il plonge le ring dans le noir et disparaît pendant son élan : attends qu’il réapparaisse, le halo dit le côté. Son Néon vole ta jauge : dépense-la avant.",
+ "health": 155,
+ "weakness": {
+  "head": 1.1,
+  "body": 1.05
+ },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "aube"
+  ],
+  "zone": "head",
+  "label": "COURT-CIRCUIT"
+ },
+ "gag": {
+  "id": "lights",
+  "kind": "pause",
+  "frames": 140,
+  "text": "UN NÉON GRÉSILLE !"
+ },
+ "guard": {
+  "mode": "random",
+  "period": 40,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 12,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.7,
+  "coverFrames": 18,
+  "stunFrames": 80,
+  "riposte": "reflet"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.65,
+   0.45,
+   0.25
+  ]
+ },
+ "moves": {
+  "reflet": {
+   "id": "reflet",
+   "label": "Reflet",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 12,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "zap"
+  },
+  "fantomeG": {
+   "id": "fantomeG",
+   "label": "Fantôme (gauche)",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 46,
+   "active": 4,
+   "recovery": 56,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "vanish": 0.6,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "fantomeD": {
+   "id": "fantomeD",
+   "label": "Fantôme (droite)",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 46,
+   "active": 4,
+   "recovery": 56,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "vanish": 0.6,
+   "cue": "red",
+   "sound": "blink"
+  },
+  "neon": {
+   "id": "neon",
+   "label": "Néon",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 30,
+   "active": 4,
+   "recovery": 46,
+   "recoveryOnHit": 14,
+   "damage": 13,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "drain": 100,
+   "cue": "red",
+   "sound": "hush"
+  },
+  "aube": {
+   "id": "aube",
+   "label": "Aube",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 75,
+   "recoveryOnHit": 18,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "hush"
+  }
+ },
+ "phases": [
+  {
+   "name": "Minuit",
+   "speed": 1.05,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "dark": 360,
+       "say": "Lumières."
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "fantomeG"
+      }
+     ]
+    },
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "fantomeD"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "reflet"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "neon"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "aube"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Trois heures du matin",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "dark": 480
+      },
+      {
+       "move": "fantomeG"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "fantomeD"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "neon"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "aube"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "aube",
+       "at": 20
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "neon"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#ecc8a8",
+  "skinShade": "#c09e84",
+  "hair": "#c81e3a",
+  "hairStyle": "spiky",
+  "brows": "arched",
+  "eyes": "#c81e3a",
+  "shorts": "#141018",
+  "trim": "#ff2a4a",
+  "gloves": "#ff2a4a",
+  "gloveTrim": "#141018",
+  "top": "#141018",
+  "shoulders": 0.98,
+  "height": 1,
+  "belly": 0,
+  "neck": 0.9,
+  "headScale": 1.15,
+  "acc": [
+   "scar"
+  ],
+  "glowGloves": true
+ },
+ "lines": {
+  "intro": "Éteignez tout.",
+  "win": "Rideau de fer."
+ }
+}

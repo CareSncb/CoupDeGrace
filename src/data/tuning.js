@@ -12,14 +12,17 @@ export const TUNING = {
   block: { startup: 2, damageMult: 0.25, staminaCost: 6 },
   hitstun: 18,
   stamina: { max: 100, whiff: 4, blocked: 10, onHitTaken: 5, regenPerFrame: 0.35, regenDelay: 30, windedFrames: 90, windedRefill: 40 },
-  meter: { perCharge: 100, charges: 3, onHit: 8, onCounter: 25, onDodge: 6, onPerfectDodge: 12, lossOnHit: 34 },
+  /** The Coup de grâce arrow: one charge. Full, it lights up (gloves on fire): ordinary punches
+   *  deal fire.mult until a hit taken (lossOnHit) puts it out, or the Coup de grâce spends it. */
+  meter: { perCharge: 100, charges: 1, onHit: 8, onCounter: 25, onDodge: 6, onPerfectDodge: 12, lossOnHit: 34 },
+  fire: { mult: 1.5 },
   /**
-   * Coup de grâce: spends every full charge. Level 1 = one heavy blow; level 2 = two blows through the
-   * guard; level 3 = a four-blow storm through the guard. Damage is the total for the level.
+   * Coup de grâce: spends the full arrow for a three-blow storm through the guard.
+   * Damage is the total of the three blows.
    */
   super: {
     startup: 10, active: 3, recovery: 24, damage: 16, spacing: 6,
-    levels: [{ hits: 1, mult: 1, guardBreak: false, name: 'COUP DE GRÂCE' }, { hits: 2, mult: 1.8, guardBreak: true, name: 'DOUBLE GRÂCE' }, { hits: 4, mult: 3, guardBreak: true, name: 'TEMPÊTE DE GRÂCE' }],
+    levels: [{ hits: 3, mult: 2, guardBreak: true, name: 'COUP DE GRÂCE' }],
   },
   /** riposte: after a perfect dodge, the next punch within riposteFrames hits harder. */
   // weak spot: the opponent's one fatal flaw. Each exploit dazes him (a long flurry window);

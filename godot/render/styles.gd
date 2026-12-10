@@ -30,6 +30,14 @@ const TABLE := {
 	"titan": {"nose": "broad", "guard": "wide", "sway": 0.4, "swayRate": 0.25, "crouch": 4.0, "mood": "confident", "jaw": "square"},
 	"vesper": {"nose": "sharp", "guard": "low", "sway": 0.9, "swayRate": 0.35, "lean": 0.03, "mood": "smug", "jaw": "long"},
 	"imperia": {"nose": "hook", "guard": "classic", "sway": 0.2, "swayRate": 0.3, "lean": -0.05, "mood": "smug", "jaw": "long"},
+	"sasha": {"nose": "sharp", "guard": "low", "sway": 1.1, "swayRate": 1.2, "bounce": 7.0, "bounceRate": 2.6, "mood": "smug", "jaw": "long"},
+	"gus": {"nose": "broad", "guard": "high", "sway": 0.5, "swayRate": 0.5, "crouch": 14.0, "lean": 0.06, "mood": "angry", "jaw": "square"},
+	"bjorn": {"nose": "broad", "guard": "wide", "sway": 0.3, "swayRate": 0.2, "crouch": 4.0, "mood": "focus", "jaw": "square"},
+	"ada": {"nose": "button", "guard": "peek", "sway": 0.4, "swayRate": 0.8, "bounce": 3.0, "bounceRate": 2.0, "mood": "focus", "jaw": "round"},
+	"rafael": {"nose": "sharp", "guard": "high", "sway": 0.8, "swayRate": 1.3, "bounce": 6.0, "bounceRate": 2.8, "mood": "confident", "jaw": "long"},
+	"tess": {"nose": "button", "guard": "classic", "sway": 0.6, "swayRate": 0.35, "crouch": 6.0, "mood": "jolly", "jaw": "round"},
+	"kiro": {"nose": "sharp", "guard": "peek", "sway": 0.7, "swayRate": 1.5, "bounce": 5.0, "bounceRate": 3.0, "jitter": 0.6, "mood": "taunt", "jaw": "long"},
+	"sam": {"nose": "broad", "guard": "classic", "sway": 0.5, "swayRate": 0.45, "crouch": 6.0, "mood": "confident", "jaw": "square"},
 }
 
 ## Glove offsets of each high-guard shape, for the opponent's view (gL on screen side +1).

@@ -1,0 +1,310 @@
+{
+ "id": "bjorn",
+ "name": "Björn Halvorsen",
+ "nickname": "Avalanche",
+ "origin": "Fjords de Hvit",
+ "circuit": "legendes",
+ "record": "44 V – 1 D",
+ "quote": "La montagne ne se presse pas.",
+ "bio": "Bûcheron des hauts fjords. Il abattait des sapins d’un seul coup de poing, dit-on. Il parle peu, avance lentement, et quand il frappe, la neige tombe des toits.",
+ "weaknessText": "Son Avalanche secoue tout le ring : reste en GARDE. Quand ses poings deviennent d’acier, tes coups ne l’arrêtent pas : esquive, ou fends la Hache avec un COUP DE GRÂCE.",
+ "health": 185,
+ "weakness": {
+  "head": 1.05,
+  "body": 0.9
+ },
+ "weakSpot": {
+  "on": "armor",
+  "zone": "any",
+  "label": "HACHE BRISÉE"
+ },
+ "gag": {
+  "id": "sneeze",
+  "kind": "opp",
+  "frames": 90,
+  "text": "ATCHOUM DES MONTAGNES !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 80,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 10,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.5,
+  "coverFrames": 26,
+  "stunFrames": 95,
+  "riposte": "souche"
+ },
+ "getup": {
+  "counts": [
+   6,
+   8,
+   9
+  ],
+  "restore": [
+   0.6,
+   0.4,
+   0.25
+  ]
+ },
+ "moves": {
+  "souche": {
+   "id": "souche",
+   "label": "Souche",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 9,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.4,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "hache": {
+   "id": "hache",
+   "label": "Hache",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 44,
+   "active": 5,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "tronc": {
+   "id": "tronc",
+   "label": "Tronc",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 38,
+   "active": 4,
+   "recovery": 56,
+   "recoveryOnHit": 16,
+   "damage": 17,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "armored": true,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "avalanche": {
+   "id": "avalanche",
+   "label": "Avalanche",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 40,
+   "active": 5,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 17,
+   "avoid": [],
+   "blockable": true,
+   "quake": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "stomp"
+  },
+  "congere": {
+   "id": "congere",
+   "label": "Congère",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 24,
+   "active": 3,
+   "recovery": 28,
+   "recoveryOnHit": 12,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "chill": 120,
+   "cue": "white",
+   "sound": "breath"
+  }
+ },
+ "phases": [
+  {
+   "name": "Premières neiges",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "hache"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 42
+      },
+      {
+       "move": "avalanche"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "souche"
+      },
+      {
+       "wait": 16
+      },
+      {
+       "move": "congere"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 40
+      },
+      {
+       "move": "tronc"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 60,
+       "say": "…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tempête blanche",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 10,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "avalanche"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "hache"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 28
+      },
+      {
+       "move": "tronc"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "congere"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "avalanche",
+       "at": 22
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "tronc"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#f0cfb4",
+  "skinShade": "#c4a08a",
+  "hair": "#c87a3a",
+  "hairStyle": "long",
+  "brows": "flat",
+  "eyes": "#3a6a9a",
+  "shorts": "#2a5a3a",
+  "trim": "#e8e0c8",
+  "gloves": "#7a4a2a",
+  "gloveTrim": "#e8e0c8",
+  "shoulders": 1.3,
+  "height": 1.15,
+  "belly": 0.15,
+  "neck": 1.4,
+  "headScale": 1.1,
+  "acc": [
+   "beard"
+  ]
+ },
+ "lines": {
+  "intro": "Hm.",
+  "win": "La neige retombe."
+ }
+}

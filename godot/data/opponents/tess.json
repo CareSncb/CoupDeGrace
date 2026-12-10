@@ -1,0 +1,301 @@
+{
+ "id": "tess",
+ "name": "Tess Okafor",
+ "nickname": "Grand-Mère",
+ "origin": "Faubourg des Lavandières",
+ "circuit": "legendes",
+ "record": "61 V – 9 D",
+ "quote": "Assieds-toi, mon petit. Prends un biscuit. Et tombe.",
+ "bio": "Soixante-et-une victoires, onze petits-enfants. Elle entraîne tout son quartier le matin, boxe l’après-midi et fait des confitures le soir. Personne ne lui a jamais dit non deux fois.",
+ "weaknessText": "Quand elle sort sa tasse de thé, elle reprend des forces : frappe-la, ça lui renverse la tasse. Son Rouleau à pâtisserie s’abat d’en haut : esquive sur le côté.",
+ "health": 160,
+ "weakness": {
+  "head": 1.05,
+  "body": 1.05
+ },
+ "weakSpot": {
+  "on": "heal",
+  "zone": "any",
+  "label": "THÉ RENVERSÉ"
+ },
+ "gag": {
+  "id": "croissant",
+  "kind": "opp",
+  "frames": 110,
+  "text": "ELLE SORT UN GÂTEAU !"
+ },
+ "guard": {
+  "mode": "alternate",
+  "period": 60,
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 13,
+  "maxCombo": 3,
+  "stunBonusHits": 3,
+  "counterOnBlock": 0.6,
+  "coverFrames": 22,
+  "stunFrames": 85,
+  "riposte": "tricot"
+ },
+ "getup": {
+  "counts": [
+   6,
+   8,
+   9
+  ],
+  "restore": [
+   0.7,
+   0.5,
+   0.3
+  ]
+ },
+ "moves": {
+  "tricot": {
+   "id": "tricot",
+   "label": "Tricot",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 14,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "chain": "tricot2",
+   "cue": "white",
+   "sound": "tock"
+  },
+  "tricot2": {
+   "id": "tricot2",
+   "label": "Maille à l’envers",
+   "hand": "R",
+   "anim": "jab",
+   "telegraph": 10,
+   "active": 3,
+   "recovery": 22,
+   "recoveryOnHit": 10,
+   "damage": 7,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0,
+   "cue": "white",
+   "sound": "tock"
+  },
+  "rouleau": {
+   "id": "rouleau",
+   "label": "Rouleau à pâtisserie",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 36,
+   "active": 4,
+   "recovery": 70,
+   "recoveryOnHit": 18,
+   "damage": 20,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "torchon": {
+   "id": "torchon",
+   "label": "Coup de torchon",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 40,
+   "recoveryOnHit": 14,
+   "damage": 14,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "cue": "red",
+   "sound": "wind"
+  },
+  "sac": {
+   "id": "sac",
+   "label": "Sac à main",
+   "hand": "R",
+   "anim": "body",
+   "telegraph": 20,
+   "active": 3,
+   "recovery": 28,
+   "recoveryOnHit": 12,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tock"
+  }
+ },
+ "phases": [
+  {
+   "name": "L’heure du thé",
+   "speed": 1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 34
+      },
+      {
+       "move": "tricot"
+      },
+      {
+       "wait": 14
+      },
+      {
+       "move": "torchon"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "taunt": 120,
+       "heal": 16,
+       "say": "Une petite tasse de thé…"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "sac"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Colère de mamie",
+   "when": {
+    "healthBelow": 0.5,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.12,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "move": "sac"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "rouleau"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "tricot"
+      },
+      {
+       "wait": 8
+      },
+      {
+       "move": "torchon"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "taunt": 100,
+       "heal": 18,
+       "say": "Avec deux sucres."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#5a3a28",
+  "skinShade": "#3e2618",
+  "hair": "#eae6e0",
+  "hairStyle": "bun",
+  "brows": "arched",
+  "eyes": "#2a1a10",
+  "shorts": "#7a3a8a",
+  "trim": "#f4e0a0",
+  "gloves": "#f07aa8",
+  "gloveTrim": "#f4e0a0",
+  "top": "#7a3a8a",
+  "shoulders": 0.98,
+  "height": 0.94,
+  "belly": 0.25,
+  "neck": 0.95,
+  "headScale": 1.15,
+  "acc": [
+   "earrings",
+   "monocle"
+  ]
+ },
+ "lines": {
+  "intro": "Tiens-toi droit.",
+  "win": "Va te coucher, maintenant."
+ }
+}

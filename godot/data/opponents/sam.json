@@ -1,0 +1,453 @@
+{
+ "id": "sam",
+ "name": "Sam Dalton",
+ "nickname": "Le Vieux Lion",
+ "origin": "Salle du Phare (autrefois)",
+ "circuit": "legendes",
+ "record": "72 V – 8 D",
+ "legend": true,
+ "quote": "On ne gagne pas en frappant fort. On gagne en se relevant.",
+ "bio": "Le dernier ami de jeunesse de Papy Rocco, et son plus grand rival. Il a quitté le Phare il y a quarante ans pour devenir la légende des légendes. Il ne reste jamais au tapis.",
+ "weaknessText": "Quand il lève les gants en croix, NE FRAPPE PAS : il pare. Son Rugissement frappe trois fois. Quand ses poings deviennent d’acier, garde ton COUP DE GRÂCE pour son Cœur de lion.",
+ "health": 190,
+ "weakness": {
+  "head": 1,
+  "body": 1
+ },
+ "weakSpot": {
+  "on": "counter",
+  "moves": [
+   "coeur"
+  ],
+  "zone": "head",
+  "label": "CŒUR TOUCHÉ"
+ },
+ "gag": {
+  "id": "crown",
+  "kind": "opp",
+  "frames": 110,
+  "text": "IL PERD SON VIEUX CHAPEAU !"
+ },
+ "guard": {
+  "mode": "adaptive",
+  "first": "high",
+  "second": "low"
+ },
+ "react": {
+  "hitstun": 11,
+  "maxCombo": 3,
+  "stunBonusHits": 2,
+  "counterOnBlock": 0.8,
+  "coverFrames": 18,
+  "stunFrames": 80,
+  "riposte": "patte",
+  "parryRiposte": "griffe"
+ },
+ "getup": {
+  "counts": [
+   5,
+   7,
+   9
+  ],
+  "restore": [
+   0.75,
+   0.55,
+   0.35
+  ]
+ },
+ "moves": {
+  "patte": {
+   "id": "patte",
+   "label": "Patte",
+   "hand": "L",
+   "anim": "jab",
+   "telegraph": 12,
+   "active": 3,
+   "recovery": 18,
+   "recoveryOnHit": 10,
+   "damage": 8,
+   "avoid": [
+    "dodgeL",
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": true,
+   "counterWindow": 0.3,
+   "cue": "white",
+   "sound": "tick"
+  },
+  "griffe": {
+   "id": "griffe",
+   "label": "Griffe",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 34,
+   "active": 4,
+   "recovery": 40,
+   "recoveryOnHit": 14,
+   "damage": 15,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "rugissement": {
+   "id": "rugissement",
+   "label": "Rugissement",
+   "hand": "L",
+   "anim": "hook",
+   "telegraph": 26,
+   "active": 4,
+   "recovery": 18,
+   "recoveryOnHit": 14,
+   "damage": 11,
+   "avoid": [
+    "dodgeL",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0.35,
+   "stunOnCounter": true,
+   "chain": "rugissement2",
+   "cue": "red",
+   "sound": "gong"
+  },
+  "rugissement2": {
+   "id": "rugissement2",
+   "label": "Rugissement II",
+   "hand": "R",
+   "anim": "hook",
+   "telegraph": 20,
+   "active": 4,
+   "recovery": 18,
+   "recoveryOnHit": 14,
+   "damage": 11,
+   "avoid": [
+    "dodgeR",
+    "duck"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "chain": "rugissement3",
+   "cue": "red",
+   "sound": "gong"
+  },
+  "rugissement3": {
+   "id": "rugissement3",
+   "label": "Rugissement III",
+   "hand": "R",
+   "anim": "uppercut",
+   "telegraph": 24,
+   "active": 4,
+   "recovery": 90,
+   "recoveryOnHit": 18,
+   "damage": 15,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "criniere": {
+   "id": "criniere",
+   "label": "Crinière d’acier",
+   "hand": "R",
+   "anim": "charge",
+   "telegraph": 44,
+   "active": 5,
+   "recovery": 70,
+   "recoveryOnHit": 20,
+   "damage": 22,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "armored": true,
+   "duckPunish": 1.5,
+   "cue": "steel",
+   "sound": "clank"
+  },
+  "coeur": {
+   "id": "coeur",
+   "label": "Cœur de lion",
+   "hand": "R",
+   "anim": "overhead",
+   "telegraph": 40,
+   "active": 4,
+   "recovery": 75,
+   "recoveryOnHit": 20,
+   "damage": 21,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": false,
+   "counterWindow": 0.4,
+   "stunOnCounter": true,
+   "duckPunish": 1.5,
+   "cue": "red",
+   "sound": "gong"
+  },
+  "savane": {
+   "id": "savane",
+   "label": "Savane",
+   "hand": "L",
+   "anim": "body",
+   "telegraph": 18,
+   "active": 3,
+   "recovery": 24,
+   "recoveryOnHit": 12,
+   "damage": 10,
+   "avoid": [
+    "dodgeL",
+    "dodgeR"
+   ],
+   "blockable": true,
+   "counterWindow": 0.5,
+   "cue": "white",
+   "sound": "tick"
+  }
+ },
+ "phases": [
+  {
+   "name": "Le vieux lion",
+   "speed": 1.05,
+   "jitter": 6,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "move": "patte"
+      },
+      {
+       "wait": 12
+      },
+      {
+       "move": "savane"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 30
+      },
+      {
+       "parry": 70,
+       "open": 46,
+       "say": "Vas-y, petit. Frappe."
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 36
+      },
+      {
+       "move": "rugissement"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "criniere"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 38
+      },
+      {
+       "move": "coeur"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Le lion se lève",
+   "when": {
+    "healthBelow": 0.6,
+    "knockdownsAtLeast": 1
+   },
+   "speed": 1.1,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "parry": 60,
+       "open": 40
+      },
+      {
+       "move": "rugissement"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "move": "criniere"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "patte"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 26
+      },
+      {
+       "feint": "coeur",
+       "at": 22
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "coeur"
+      }
+     ]
+    },
+    {
+     "w": 1,
+     "steps": [
+      {
+       "wait": 24
+      },
+      {
+       "taunt": 45,
+       "say": "Encore debout."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dernier round",
+   "when": {
+    "healthBelow": 0.3,
+    "knockdownsAtLeast": 2
+   },
+   "speed": 1.16,
+   "jitter": 8,
+   "patterns": [
+    {
+     "w": 3,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "move": "rugissement"
+      },
+      {
+       "wait": 10
+      },
+      {
+       "move": "coeur"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 20
+      },
+      {
+       "parry": 56,
+       "open": 34,
+       "say": "Pas encore."
+      },
+      {
+       "move": "criniere"
+      }
+     ]
+    },
+    {
+     "w": 2,
+     "steps": [
+      {
+       "wait": 22
+      },
+      {
+       "move": "savane"
+      },
+      {
+       "wait": 6
+      },
+      {
+       "move": "rugissement"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "look": {
+  "skin": "#d8a682",
+  "skinShade": "#a87a5a",
+  "hair": "#9a948c",
+  "hairStyle": "short",
+  "brows": "flat",
+  "eyes": "#3a2a1a",
+  "shorts": "#4a4038",
+  "trim": "#d8b070",
+  "gloves": "#8a2a1a",
+  "gloveTrim": "#d8b070",
+  "top": "#6a6a6a",
+  "shoulders": 1.12,
+  "height": 1.04,
+  "belly": 0.1,
+  "neck": 1.15,
+  "headScale": 1.08,
+  "moustache": true,
+  "acc": [
+   "scar",
+   "beard"
+  ]
+ },
+ "lines": {
+  "intro": "Bonsoir, fils.",
+  "win": "Relève-toi. Toujours.",
+  "parry": "Trop tôt."
+ }
+}

@@ -50,6 +50,11 @@ func charges() -> int:
 	return int(floor(meter / t.meter.perCharge))
 
 
+## The arrow is full: gloves on fire, punches hit harder.
+func on_fire() -> bool:
+	return meter >= float(t.meter.perCharge) * float(t.meter.charges)
+
+
 func add_meter(n: float) -> void:
 	meter = maxf(0.0, minf(t.meter.perCharge * t.meter.charges, meter + n))
 

@@ -5,7 +5,7 @@ extends Control
 ##        a bevelled health bar with a damage trail that holds then drains, a white hit flash and a
 ##        shake, a heal glow, a shine sweep and a heartbeat when low; name plates, knockdown pips,
 ##        the opponent's weak-spot stars, and the round clock in a medallion with a time arc.
-##   bottom left: the Coup de grace gauge (three cells of liquid gold, the level name, the key)
+##   bottom left: the Coup de grace arrow (fills with liquid gold; full, it catches fire), the key
 ##        and the stamina bar.
 ## Pop-up words and the cinematic letterbox sit on top of everything.
 
@@ -28,6 +28,8 @@ var time := 0.0
 var bars := {}              # side -> damage trail, hold, flash, shake, heal glow
 var gauge := {"last": 0.0, "gain": 0.0, "loss": 0.0}
 var weak_flash := 0.0
+var tip := {}              # Papy Rocco's tip: {text, t}
+var trophy_q: Array = []   # trophies unlocked, shown one after the other: {name, t}
 var gauge_at := Vector2(46, 930)  # moved up when the touch buttons take the bottom corners
 var _font: Font
 var _bold: FontVariation
@@ -75,6 +77,13 @@ func popup(text: String, col: Color, pos: Vector2, big := false) -> void:
 func _process(dt: float) -> void:
 	time += dt
 	for p in popups: p.t += dt
+	if not tip.is_empty():
+		tip.t += dt
+		if tip.t > 5.0: tip = {}
+	if not trophy_q.is_empty():
+		trophy_q[0].t += dt
+		if trophy_q[0].t > 3.2: trophy_q.pop_front()
+		elif trophy_q[0].t - dt <= 0.0: Sound.play("unlock", -2.0, 1.0, 0.0)
 	popups = popups.filter(func(p): return p.t < 1.1)
 	weak_flash = maxf(0.0, weak_flash - dt * 1.5)
 	if m != null:
@@ -282,58 +291,59 @@ func _paint_over(ci: CanvasItem) -> void:
 
 func _gauge() -> void:
 	var p := m.player
-	var per: float = m.t.meter.perCharge
-	var levels: Array = m.t.super.levels
-	var ch := p.charges()
+	var full_at: float = float(m.t.meter.perCharge) * float(m.t.meter.charges)
+	var fill := clampf(p.meter / full_at, 0.0, 1.0)
+	var lit := fill >= 1.0
 	var origin: Vector2 = gauge_at + Vector2(sin(time * 80.0), 0) * float(gauge.loss) * 6.0
 	# backing plate
 	var plate := _slant(Rect2(origin, Vector2(500, 124)), 24)
 	_vgrad(plate, Color(0.1, 0.06, 0.14, 0.88), Color(0.03, 0.01, 0.05, 0.88))
-	Vec.outline(self, plate, Color(1, 0.85, 0.3, 0.35 + 0.4 * float(ch == 3) * (0.5 + 0.5 * sin(time * 6.0))), 3)
+	Vec.outline(self, plate, Color(1, 0.55, 0.15, 0.5 + 0.4 * sin(time * 8.0)) if lit else Color(1, 0.85, 0.3, 0.35), 3)
 	_text("COUP DE GRÂCE", origin + Vector2(30, 34), 26, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 6)
-	if ch > 0:
-		var lv: Dictionary = levels[mini(ch, levels.size()) - 1]
-		var hits := int(lv.hits)
-		_text("%s  ×%d" % [lv.name, hits] if hits > 1 else String(lv.name), origin + Vector2(470, 34), 17, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, 5, false)
-	# three cells of liquid gold
-	for i in 3:
-		var r := Rect2(origin + Vector2(30 + i * 130, 48), Vector2(122, 40))
-		var cell := _slant(r, 14)
-		_vgrad(cell, Color(0.02, 0.01, 0.04), Color(0.14, 0.09, 0.16))
-		var fill := clampf((p.meter - i * per) / per, 0.0, 1.0)
-		var inner := r.grow(-4)
-		if fill > 0.0:
-			var full := fill >= 1.0
-			var poly := _strip(inner, 0.0, fill, false, 13)
-			if not full and fill > 0.15:
-				# a wavy front on the filling cell
-				poly = PackedVector2Array()
-				var xf := inner.position.x + inner.size.x * fill
-				poly.append(Vector2(inner.position.x + 13, inner.position.y))
-				for k in 9:
-					var y := lerpf(inner.position.y, inner.end.y, k / 8.0)
-					poly.append(Vector2(xf + 13 * (1.0 - k / 8.0) + sin(time * 9.0 + k * 1.1) * 3.0, y))
-				poly.append(Vector2(inner.position.x, inner.end.y))
-			_vgrad(poly, Color("#fff3a8"), Color("#d27d12") if full else Color("#8a5a10"))
-			if full:
-				var pulse := 0.5 + 0.5 * sin(time * 6.0 + i * 0.8)
-				draw_colored_polygon(_strip(inner, 0.0, 1.0, false, 13), Color(1, 1, 0.85, 0.15 + pulse * 0.2))
-				# a glint running across, a twinkle
-				var g := fmod(time * 0.8 + i * 0.33, 1.6)
-				if g < 1.0: draw_colored_polygon(_strip(inner, g - 0.08, g, false, 13), Color(1, 1, 1, 0.5))
-				var sc := r.get_center() + Vector2(sin(time * 2.0 + i) * 30, 0)
-				draw_colored_polygon(Fx.star(sc, 9 + pulse * 3, 3, 4, time * 2.0), Color(1, 1, 1, 0.8))
-			elif gauge.gain > 0.0:
-				draw_colored_polygon(poly, Color(1, 1, 1, gauge.gain * 0.5))
-		if gauge.loss > 0.0: draw_colored_polygon(cell, Color(1, 0.15, 0.1, gauge.loss * 0.4))
-		Vec.outline(self, cell, Color(1, 1, 1, 0.85) if fill >= 1.0 else Color(1, 1, 1, 0.35), 2.5)
-	# the key, alive when a charge is ready
+	if lit:
+		_text("GANTS EN FEU !", origin + Vector2(410, 34), 18, Color("#ff9a3a").lerp(Color.WHITE, 0.5 + 0.5 * sin(time * 10.0)), HORIZONTAL_ALIGNMENT_RIGHT, 5)
+	# the arrow: a shaft and a head pointing at the key, filled from the tail with liquid gold
+	var y0 := origin.y + 70.0
+	var x0 := origin.x + 34.0
+	var x1 := origin.x + 404.0
+	var arrow := PackedVector2Array([Vector2(x0, y0 - 11), Vector2(x1 - 50, y0 - 11), Vector2(x1 - 54, y0 - 26), Vector2(x1, y0),
+		Vector2(x1 - 54, y0 + 26), Vector2(x1 - 50, y0 + 11), Vector2(x0, y0 + 11), Vector2(x0 + 12, y0)])
+	if lit:
+		# the whole arrow burns
+		for k in 6:
+			var fx := lerpf(x0 + 20, x1 - 30, k / 5.0)
+			Flame.draw(self, Vector2(fx, y0 + 2), 11.0 + 2.0 * sin(k * 2.1), time, 0.6, k * 1.7)
+	_vgrad(arrow, Color(0.02, 0.01, 0.04), Color(0.14, 0.09, 0.16))
+	if fill > 0.0:
+		var xf := lerpf(x0, x1, fill)
+		var cut := PackedVector2Array([Vector2(x0 - 20, y0 - 40), Vector2(xf, y0 - 40), Vector2(xf, y0 + 40), Vector2(x0 - 20, y0 + 40)])
+		if not lit and fill > 0.05:
+			cut = PackedVector2Array([Vector2(x0 - 20, y0 - 40)])
+			for k in 9:
+				cut.append(Vector2(xf + sin(time * 9.0 + k * 1.1) * 4.0, lerpf(y0 - 40, y0 + 40, k / 8.0)))
+			cut.append(Vector2(x0 - 20, y0 + 40))
+		for part in Geometry2D.intersect_polygons(arrow, cut):
+			if lit:
+				_vgrad(part, Color("#ffd23a"), Color("#e8321e"))
+				draw_colored_polygon(part, Color(1, 1, 0.85, 0.15 + 0.15 * sin(time * 12.0)))
+			else:
+				_vgrad(part, Color("#fff3a8"), Color("#8a5a10"))
+				if gauge.gain > 0.0: draw_colored_polygon(part, Color(1, 1, 1, gauge.gain * 0.5))
+	if gauge.loss > 0.0: draw_colored_polygon(arrow, Color(1, 0.15, 0.1, gauge.loss * 0.4))
+	Vec.outline(self, arrow, Color(1, 0.95, 0.8, 0.95) if lit else Color(1, 1, 1, 0.45), 3.0 if lit else 2.5)
+	if lit:
+		var g := fmod(time * 1.2, 1.5)
+		if g < 1.0:
+			var gx := lerpf(x0, x1, g)
+			for part in Geometry2D.intersect_polygons(arrow, PackedVector2Array([Vector2(gx - 18, y0 - 30), Vector2(gx, y0 - 30), Vector2(gx - 12, y0 + 30), Vector2(gx - 30, y0 + 30)])):
+				draw_colored_polygon(part, Color(1, 1, 1, 0.6))
+		Flame.sparks(self, Vector2(x1 - 20, y0), 20.0, time, 1.0)
+	# the key, alive when the arrow is lit
 	var kc: Vector2 = origin + Vector2(450, 68)
-	var ready := ch > 0
 	var kr := Rect2(kc - Vector2(20, 18), Vector2(40, 36))
-	draw_rect(kr.grow(2 + (2.0 * sin(time * 8.0) if ready else 0.0)), Color(1, 0.85, 0.3, 0.9) if ready else Color(1, 1, 1, 0.2))
+	draw_rect(kr.grow(2 + (2.0 * sin(time * 8.0) if lit else 0.0)), Color(1, 0.55, 0.2, 0.95) if lit else Color(1, 1, 1, 0.2))
 	draw_rect(kr, Color(0.08, 0.04, 0.1))
-	_text("V", kc + Vector2(0, 10), 26, Color("#ffd23a") if ready else Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
+	_text("V", kc + Vector2(0, 10), 26, Color("#ffd23a") if lit else Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_CENTER, 0, false)
 	# stamina
 	var st := p.stamina / float(m.t.stamina.max)
 	var sr := Rect2(origin + Vector2(28, 98), Vector2(330, 12))
@@ -369,6 +379,46 @@ func _draw() -> void:
 		var a := 1.0 if u < 0.7 else 1.0 - (u - 0.7) / 0.3
 		var sz := int((86 if p.big else 54) * k)
 		if sz > 4: _text(p.text, p.pos + Vector2(0, -u * 60), sz, Color(p.col, a), HORIZONTAL_ALIGNMENT_CENTER, 10)
+	if not trophy_q.is_empty(): _trophy_banner(trophy_q[0])
+	if not tip.is_empty(): _tip_bubble()
+
+
+## Shows a tip from Papy Rocco under the opponent's bar for a few seconds.
+func hint(text: String) -> void:
+	tip = {"text": text, "t": 0.0}
+
+
+func _tip_bubble() -> void:
+	var t: float = tip.t
+	var a := clampf(t / 0.25, 0.0, 1.0) * clampf((5.0 - t) / 0.4, 0.0, 1.0)
+	var w := minf(1100.0, _font.get_string_size(String(tip.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 70.0)
+	var r := Rect2(960 - w / 2, 600 + (1.0 - a) * 30.0, w, 92)
+	var poly := _slant(r, 18)
+	draw_colored_polygon(poly, Color(0.98, 0.95, 0.86, 0.95 * a))
+	Vec.outline(self, poly, Color(0.05, 0.03, 0.08, a), 4)
+	_text("PAPY ROCCO", r.position + Vector2(34, 32), 20, Color(0.75, 0.2, 0.1, a), HORIZONTAL_ALIGNMENT_LEFT, 0)
+	_text(String(tip.text), r.position + Vector2(34, 70), 26, Color(0.1, 0.06, 0.12, a), HORIZONTAL_ALIGNMENT_LEFT, 0, false)
+
+
+func trophy(t: Dictionary) -> void:
+	trophy_q.append({"name": String(t.name), "desc": String(t.desc), "t": -0.3 * trophy_q.size()})
+
+
+## A gold banner sliding down under the clock: TROPHÉE DÉBLOQUÉ, the name, what it was for.
+func _trophy_banner(q: Dictionary) -> void:
+	var t: float = q.t
+	if t < 0.0: return
+	var k := clampf(t / 0.3, 0.0, 1.0) * clampf((3.2 - t) / 0.3, 0.0, 1.0)
+	var y := lerpf(-140.0, 190.0, Fx.pop_curve(clampf(t / 0.35, 0.0, 1.0))) if t < 2.9 else lerpf(-140.0, 190.0, k)
+	var r := Rect2(560, y, 800, 118)
+	var poly := _slant(r, 26)
+	_vgrad(poly, Color(0.16, 0.1, 0.02, 0.95), Color(0.05, 0.03, 0.0, 0.95))
+	Vec.outline(self, poly, Color("#ffd23a"), 4)
+	draw_colored_polygon(Fx.star(r.position + Vector2(78, 59), 38, 16, 5, time), Color("#ffd23a"))
+	draw_colored_polygon(Fx.star(r.position + Vector2(78, 59), 20, 9, 5, time), Color("#fff3b0"))
+	_text("TROPHÉE DÉBLOQUÉ !", r.position + Vector2(140, 36), 22, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 5)
+	_text(q.name, r.position + Vector2(140, 76), 34, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 7)
+	_text(q.desc, r.position + Vector2(140, 104), 17, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_LEFT, 0, false)
 
 
 func _clock() -> void:

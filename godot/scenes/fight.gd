@@ -6,7 +6,8 @@ extends Node2D
 ## Keyboard: arrows left/right dodge, down guard, up held aims at the face, Space duck,
 ## X left punch, C right punch, V Coup de grace. Gamepad: d-pad or stick, L1/R1 dodge, Y or L2 duck,
 ## X/A punches, B or R2 Coup de grace. Phones: on-screen buttons (render/touch_pad.gd).
-## Escape / Start goes back to the opponent select; so does any press once the fight is over.
+## Escape / Start / the phone's back button / the II button under the clock pause the fight (resume
+## or main menu). Once the fight is over, any press goes on (opponent select, or the story).
 
 const STEP := 1.0 / 60.0
 const OPP_POS := Vector2(960, 690)
@@ -48,6 +49,12 @@ var render_frame := 0
 var seen := {}  # event types and states met so far (capture triggers)
 var touch: TouchPad
 var over_t := 0.0  # seconds since the fight ended
+var cutin: SuperCutin
+var pause_menu: PauseMenu
+var paused := false
+var fstats := Trophies.new_fight_stats()  # for the trophies
+var last_hit_super := false
+var special_hits := {}     # special move id -> times it hit the player (two: Rocco gives a tip)
 
 
 func _ready() -> void:
@@ -107,13 +114,24 @@ func _ready() -> void:
 	hud.accent = Color(circ.color)
 	layer.add_child(hud)
 	hud.subtitle = "%s « %s »" % [def.name, def.get("nickname", "")]
+	if cap.has("meter"): m.player.meter = float(cap.meter)  # captures: start with the arrow filled
 	if cap.has("gag"):
 		m.force_gag = String(cap.gag); m.gag_at = 90
 	touch = TouchPad.new()
 	touch.sink = _axis
 	layer.add_child(touch)
 	if "--touch" in OS.get_cmdline_user_args(): touch.active = true  # to check the layout in captures
+	for a in OS.get_cmdline_user_args(): if a.begins_with("--stick="): touch.demo_stick(a.substr(8))
+	cutin = SuperCutin.new()
+	layer.add_child(cutin)
+	pause_menu = PauseMenu.new()
+	pause_menu.chosen = _pause_choice
+	pause_menu.show_button = not demo and cap.is_empty()
+	layer.add_child(pause_menu)
 	_update_views(0.0)
+	if cap.is_empty():
+		Sound.music("fight")
+		Sound.crowd(0.3)
 
 
 # ---------------------------------------------------------------- input
@@ -127,7 +145,28 @@ func _input(e: InputEvent) -> void:
 	var leave: bool = (e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START)
 	if m.phase == "over" and over_t > 2.0 and not demo and e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventJoypadButton or e is InputEventScreenTouch or e is InputEventMouseButton):
 		leave = true
+	var pause_key: bool = (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_ESCAPE, KEY_P]) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START)
+	if m.phase != "over" and cap.is_empty() and not demo:
+		if pause_key:
+			_set_paused(not paused); get_viewport().set_input_as_handled(); return
+		if (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)) and e.pressed:
+			if pause_menu.tap(e.position): get_viewport().set_input_as_handled(); return
+		if paused:
+			if e is InputEventKey and e.pressed and not e.echo:
+				match e.physical_keycode:
+					KEY_UP: pause_menu.move(-1)
+					KEY_DOWN: pause_menu.move(1)
+					KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_C: _pause_choice(pause_menu.sel)
+			elif e is InputEventJoypadButton and e.pressed:
+				match e.button_index:
+					JOY_BUTTON_DPAD_UP: pause_menu.move(-1)
+					JOY_BUTTON_DPAD_DOWN: pause_menu.move(1)
+					JOY_BUTTON_A, JOY_BUTTON_X: _pause_choice(pause_menu.sel)
+					JOY_BUTTON_B: _set_paused(false)
+			return
+		leave = false
 	if leave and cap.is_empty():
+		Sound.crowd(-1.0)
 		if GameData.story_fight:
 			# story mode: the result goes back to the story (Escape mid-fight counts as a loss)
 			GameData.story_result = "win" if m.phase == "over" and m.result.winner == "player" else "lose"
@@ -158,15 +197,99 @@ func _input(e: InputEvent) -> void:
 	if act != null: _axis(act, down)
 
 
+## Papy Rocco's tip for a special that keeps landing, built from the move's data.
+func _dodge_tip(mv: Dictionary) -> String:
+	var ways: Array = []
+	var av: Array = mv.get("avoid", [])
+	if av.has("dodgeL") and av.has("dodgeR"): ways.append("esquive à gauche ou à droite")
+	elif av.has("dodgeL"): ways.append("esquive à gauche")
+	elif av.has("dodgeR"): ways.append("esquive à droite")
+	if av.has("duck"): ways.append("baisse-toi")
+	if mv.get("blockable", false): ways.append("mets ta garde")
+	var tip := String(mv.label) + " : "
+	if ways.is_empty(): tip += "encaisse en garde"
+	elif ways.size() == 1: tip += String(ways[0])
+	else: tip += ", ".join(ways.slice(0, ways.size() - 1)) + " ou " + String(ways[-1])
+	tip += " !"
+	if mv.get("armored", false): tip += " Seul un Coup de grâce brise son blindage."
+	elif mv.has("chain"): tip += " Attention, il enchaîne."
+	elif float(mv.get("counterWindow", 0)) >= 0.3: tip += " Frappe-le pendant qu’il arme."
+	elif mv.has("whiffOpen"): tip += " S’il te rate, il est grand ouvert."
+	return tip
+
+
+## Fight stats for the trophies; recorded once the fight ends (not in demos or captures).
+func _track(e: Dictionary) -> void:
+	match e.type:
+		"hit":
+			if e.by == "player":
+				last_hit_super = e.super
+				if e.get("fire", false): fstats.fireHits += 1
+			else:
+				fstats.hitsTaken += 1
+				var mv2: Dictionary = m.opp.def.moves.get(e.get("move", ""), {})
+				if not mv2.is_empty() and OpponentAI.is_special_move(mv2):
+					special_hits[e.move] = int(special_hits.get(e.move, 0)) + 1
+					if special_hits[e.move] == 2 and not demo: hud.hint(_dodge_tip(mv2))
+		"super": fstats.supers += 1
+		"weakSpot": fstats.weakSpots += 1
+		"recover": fstats.recovered = maxi(int(fstats.recovered), int(e.total))
+		"knockdown":
+			if e.who == "player": fstats.knockedDown += 1
+			elif last_hit_super: fstats.superKO += 1
+		"gag":
+			fstats.gags += 1
+			fstats.gagIds.append(String(e.id))
+		"matchEnd":
+			fstats.counters = int(m.stats.counters)
+			fstats.perfectDodges = int(m.stats.perfectDodges)
+			fstats.maxCombo = int(m.stats.maxCombo)
+			fstats.seconds = float(e.seconds)
+			fstats.round = int(e.round)
+			if not demo and cap.is_empty():
+				for t in Trophies.record_fight(opp_id, e.winner == "player", String(e.method), fstats): hud.trophy(t)
+
+
+func _set_paused(on: bool) -> void:
+	paused = on
+	pause_menu.open = on
+	pause_menu.sel = 0
+	touch.visible = not on
+	held = {}
+	pressed = {}
+	Sound.pause_fight(on)
+
+
+## -1: the pause button; 0: resume; 1: main menu (the fight is abandoned, the story is not saved).
+func _pause_choice(i: int) -> void:
+	if i == -1: _set_paused(true)
+	elif i == 0: _set_paused(false)
+	else:
+		GameData.story_fight = false
+		GameData.story_result = ""
+		Sound.music("title")
+		get_tree().change_scene_to_file("res://scenes/title.tscn")
+
+
+func _notification(what: int) -> void:
+	# the phone's back button, or the app sent to the background, pauses the fight
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if m != null and m.phase != "over" and not paused and not demo and cap.is_empty(): _set_paused(true)
+
+
 func _axis(act: String, down: bool) -> void:
 	if down and not held.get(act, false): pressed[act] = true
 	held[act] = down
 
 
 func _collect() -> Dictionary:
-	if demo: return Bot.input(m, frame_i)
+	if demo:
+		var b: Dictionary = Bot.input(m, frame_i)
+		if cap.has("superAt") and frame_i == int(cap.superAt): b["super"] = true
+		return b
 	var inp := {"down": held.get("down", false), "up": held.get("up", false)}
 	for a in pressed: inp[a] = true
+	if cap.has("superAt") and frame_i == int(cap.superAt): inp["super"] = true
 	pressed = {}
 	return inp
 
@@ -179,6 +302,7 @@ func _process(delta: float) -> void:
 	var target_dilate := 0.3 if dilate_t > 0.0 else 1.0
 	dilate = move_toward(dilate, target_dilate, delta * (12.0 if target_dilate < dilate else 3.0))
 	var scale_t := m.time_scale() * dilate
+	if paused or cutin.active: scale_t = 0.0
 	if m.phase != "over":
 		acc += delta * scale_t
 		var guard := 0
@@ -187,11 +311,15 @@ func _process(delta: float) -> void:
 			frame_i += 1
 			_events(m.drain_events())
 			acc -= STEP
+			if cutin.active: acc = 0.0; break
 			guard += 1
 	# hit-stop freezes the bodies on the impact frame; effects and camera keep living
-	var anim_dt := 0.0 if m.freeze > 0 else delta * scale_t
+	var anim_dt := 0.0 if m.freeze > 0 or paused or cutin.active else delta * scale_t
+	if m.player.on_fire(): fstats.litUp = 1
+	pl_view.fire = move_toward(pl_view.fire, 1.0 if m.player.on_fire() else 0.0, delta * (5.0 if m.player.on_fire() else 3.0))
 	_update_views(anim_dt)
 	_camera(delta)
+	if not paused and m.phase != "over": Sound.crowd(0.15 + 0.85 * ring.hype)
 	ring.dark = move_toward(ring.dark, 1.0 if m.opp.dark > 0 else 0.0, delta * 3.0)
 	flash_rect.color.a = maxf(0.0, flash_rect.color.a - delta * 4.0)
 	var lb := 1.0 if m.phase == "intro" or m.phase == "roundBreak" or m.phase == "over" else 0.0
@@ -285,7 +413,11 @@ func _events(evs: Array) -> void:
 	seen[m.phase] = true
 	for e in evs:
 		seen[e.type] = true
+		Sound.fight_event(e, m)
+		_track(e)
 		match e.type:
+			"super":
+				cutin.start()
 			"hit":
 				if e.by == "player":
 					var dir := 1.0 if e.hand == "L" else -1.0
@@ -302,7 +434,7 @@ func _events(evs: Array) -> void:
 						trauma = 0.9; zoom_kick = 0.08
 						flash_rect.color = Color(1, 1, 1, 0.6)
 						ring.hype = 1.0
-						hud.popup("COUP DE GRÂCE !", Color("#ffd23a"), Vector2(960, 330), true)
+						if int(e.get("blow", 0)) == 0: hud.popup("COUP DE GRÂCE !", Color("#ffd23a"), Vector2(960, 330), true)
 					elif e.counter:
 						kind = "counter"
 						trauma = 0.6; zoom_kick = 0.06; dilate_t = 0.3
@@ -316,6 +448,8 @@ func _events(evs: Array) -> void:
 						if e.riposte: hud.popup("RIPOSTE !", Color("#7fffd4"), Vector2(960, 330))
 					else:
 						trauma = maxf(trauma, 0.18)
+					if e.get("fire", false) and kind == "light":
+						kind = "strong"; trauma = maxf(trauma, 0.3)
 					fx.add(kind, at, dir)
 					# secondary motion: the head snaps, the body squashes; big hits knock him back
 					var lvl: float = {"light": 0.0, "strong": 1.0, "counter": 2.0, "critical": 3.0}.get(kind, 0.0)
@@ -325,7 +459,7 @@ func _events(evs: Array) -> void:
 						anim_o.impulse("x", dir * 500.0 * lvl)
 						anim_o.impulse("lean", dir * 1.2 * lvl)
 						anim_o.impulse("y", -300.0 * lvl if not e.high else 200.0 * lvl)
-					_hit_word(kind, at, dir)
+					_hit_word(kind, at, dir, e.get("fire", false))
 				else:
 					var mv := _move(e.move)
 					var anim: String = mv.get("anim", "jab")
@@ -410,16 +544,26 @@ func _events(evs: Array) -> void:
 			"getup":
 				referee.leave()
 			"matchEnd":
+				Sound.music("victory" if e.get("winner", "") == "player" else "defeat")
 				if String(e.method).contains("KO"): referee.stop_fight()
 				else: referee.leave()
 			"telegraph":
-				pass
+				# a special announces itself by name, Super Punch-Out style, so it can be learned
+				var mv: Dictionary = m.opp.def.moves.get(e.move, {})
+				if not e.get("feint", false) and not mv.is_empty() and OpponentAI.is_special_move(mv):
+					var col := Color("#9fd8ff") if mv.get("armored", false) else (Color("#ff5a3c") if mv.get("cue", "") == "red" else Color("#ffd23a"))
+					manga.word(String(mv.label).to_upper() + " !", _opp_head_screen() + Vector2(-330, -10), 64, col, -0.1, 0.9)
+					zoom_kick = maxf(zoom_kick, 0.025)
+					seen["special"] = true
 
 
 ## A comic-book sound word on the player's hits: bigger and louder for bigger hits.
-func _hit_word(kind: String, at: Vector2, dir: float) -> void:
+func _hit_word(kind: String, at: Vector2, dir: float, fire := false) -> void:
 	word_i += 1
 	var off := Vector2(-dir * 170, -90)
+	if fire and kind == "strong":
+		manga.word(["FLAM !", "CRAC !", "FWOOM !"][word_i % 3], at + off, 100, Color("#ff7a1a"), -dir * 0.18, 0.5)
+		return
 	match kind:
 		"light": manga.word(["PAF !", "POC !", "TAP !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
 		"strong": manga.word(["BAM !", "PAN !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
@@ -442,6 +586,9 @@ func _move(id) -> Dictionary:
 
 func _capture() -> void:
 	render_frame += 1
+	if cap.has("pauseAt") and render_frame == int(cap.pauseAt): _set_paused(true)
+	if cap.has("trophyAt") and render_frame == int(cap.trophyAt): hud.trophy(Trophies.all()[11])
+	if cap.has("tipAt") and render_frame == int(cap.tipAt): hud.hint(_dodge_tip(m.opp.def.moves.values()[1]))
 	if render_frame % 120 == 0 and not cap.is_empty(): print("frame ", render_frame, " ", m.phase, " ", m.opp.state)
 	if render_frame > 60 * 400: get_tree().quit()  # safety: a trigger that never comes
 	if cap.has("on") and not cap.has("from") and seen.has(cap.on):

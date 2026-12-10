@@ -20,6 +20,8 @@ export class Opponent {
     /** Player habits, for adaptive opponents (phase 5). */
     this.memory = { dodgeL: 0, dodgeR: 0, duck: 0, block: 0, lastZones: [], lastDodges: [], guardFrames: 0 };
     this.randomGuard = null; this.randomGuardIdx = -1; this.healing = 0;
+    /** Patterns since the last special one, and the moves thrown this fight (see next()). */
+    this.sinceSpecial = 0; this.thrown = new Set();
     this.resetForRound();
   }
 
@@ -103,12 +105,34 @@ export class Opponent {
     return this.state === 'telegraph' && !!this.move?.vanish && this.f < this.dur * this.move.vanish;
   }
 
-  /** Runs the next pattern step. */
+  /** @returns {boolean} whether a move is special: unblockable, armored, red-cued or a combination */
+  static isSpecialMove(m) {
+    return !m.blockable || !!m.armored || m.cue === 'red' || !!m.chain;
+  }
+
+  /** @returns {boolean} whether a pattern holds a special move or a trick */
+  isSpecial(p) {
+    return p.steps.some((s) => (s.move && Opponent.isSpecialMove(this.def.moves[s.move]))
+      || !!s.predict || !!s.mirror || !!s.dark || !!s.parry);
+  }
+
+  /**
+   * Runs the next pattern step. Every diff.specialEvery patterns at most, the pick is a special
+   * one, preferring a special the player has not seen yet this fight.
+   */
   next(events) {
     this.updatePhase();
     if (this.queue.length === 0) {
       const usable = this.def.phases[this.phase].patterns.filter((p) => this.condition(p.if));
-      this.queue = this.rng.weighted(usable).steps.slice();
+      let pool = usable;
+      if (this.sinceSpecial >= (this.diff.specialEvery ?? 3) - 1) {
+        const special = usable.filter((p) => this.isSpecial(p));
+        const fresh = special.filter((p) => p.steps.some((s) => s.move && !this.thrown.has(s.move)));
+        if (fresh.length) pool = fresh; else if (special.length) pool = special;
+      }
+      const pick = this.rng.weighted(pool);
+      this.sinceSpecial = this.isSpecial(pick) ? 0 : this.sinceSpecial + 1;
+      this.queue = pick.steps.slice();
     }
     const step = this.queue.shift();
     this.say = null; this.healing = 0;
@@ -151,7 +175,7 @@ export class Opponent {
   startMove(id, events) {
     const m = this.def.moves[id];
     if (!m) throw new Error(`Unknown move "${id}" for ${this.def.id}`);
-    this.move = m; this.hitsInRow = 0;
+    this.move = m; this.hitsInRow = 0; this.thrown.add(id);
     this.recoverFrames = Math.round(m.recovery * this.diff.recoveryMult);
     this.setState('telegraph', this.frames(m.telegraph));
     events.push({ type: 'telegraph', move: m.id, cue: m.cue });

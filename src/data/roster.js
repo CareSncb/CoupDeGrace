@@ -3,6 +3,7 @@ import { PIA, BRIOCHE, IXCHEL } from './opponents/bronze.js';
 import { VOLT, MIRELA, TORO, CONSTANCE } from './opponents/argent.js';
 import { KAZIMIR, LULU, NOTAIRE, AMARU } from './opponents/or.js';
 import { HANA, TITAN, VESPER, IMPERIA } from './opponents/platine.js';
+import { SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM } from './opponents/legendes.js';
 
 /**
  * Circuits and their opponents, in fight order. A new boxer = a new definition plus one line here.
@@ -13,6 +14,7 @@ export const CIRCUITS = [
   { id: 'argent', name: 'Circuit Argent', color: '#c9d2dc', opponents: [VOLT, MIRELA, TORO, CONSTANCE] },
   { id: 'or', name: 'Circuit Or', color: '#f2c14e', opponents: [KAZIMIR, LULU, NOTAIRE, AMARU] },
   { id: 'platine', name: 'Circuit Platine', color: '#b8f0ff', opponents: [HANA, TITAN, VESPER, IMPERIA] },
+  { id: 'legendes', name: 'Circuit Légendes', color: '#ff5a3c', opponents: [SASHA, GUS, BJORN, ADA, RAFAEL, TESS, KIRO, SAM] },
 ];
 
 /** @returns {object|undefined} the opponent with this id */

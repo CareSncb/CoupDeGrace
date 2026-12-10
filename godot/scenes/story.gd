@@ -38,6 +38,8 @@ func _ready() -> void:
 	_bold.variation_embolden = 0.9
 	_bold.variation_transform = Transform2D(Vector2(1, 0), Vector2(-0.15, 1), Vector2.ZERO)
 	story = GameData.load_json("res://data/story.json")
+	Sound.music("title")
+	Sound.crowd(-1.0)
 	save = GameData.load_save()
 	_left = _portrait(Vector2(430, 690), 1.0)
 	_right = _portrait(Vector2(1490, 690), -1.0)
@@ -75,6 +77,7 @@ func _build() -> void:
 			pages.append(_line(lose[int(save.tries) % lose.size()]))
 			save.tries = int(save.tries) + 1
 		GameData.write_save(save)
+		Trophies.check_story()
 		GameData.story_result = ""
 		if n >= fights.size():
 			for l in story.ENDING: pages.append(_line(l))
@@ -88,7 +91,10 @@ func _build() -> void:
 		for l in story.PROLOGUE: pages.append(_line(l))
 	var opp: String = fights[n].opp
 	var circ := _circuit_of(opp)
-	if n % 4 == 0 and story.CHAPTERS.has(circ):
+	var first := false
+	for c in GameData.circuits():
+		if String(c.id) == circ: first = (c.opponents as Array)[0] == opp
+	if first and story.CHAPTERS.has(circ):
 		var ch: Dictionary = story.CHAPTERS[circ]
 		pages.append({"kind": "title", "title": ch.title, "sub": ch.subtitle})
 		for l in ch.lines: pages.append(_line(l))
@@ -145,6 +151,7 @@ func _advance() -> void:
 		return
 	if p.kind == "title" and page_t < 0.4: return
 	idx += 1
+	Sound.play("page", -10.0)
 	_enter()
 
 
@@ -165,7 +172,9 @@ func _process(dt: float) -> void:
 	time += dt
 	page_t += dt
 	if idx < pages.size() and pages[idx].kind == "line":
+		var before := int(shown)
 		shown = minf(shown + dt * CPS, String(pages[idx].text).length())
+		if int(shown) / 3 != before / 3: Sound.play("type", -14.0, 1.0, 0.15)
 	# the speaker is lit, the other one waits in the shade
 	var speaking := ""
 	if idx < pages.size() and pages[idx].kind == "line":
@@ -251,7 +260,8 @@ func _draw() -> void:
 	if shown >= String(p.text).length():
 		_text("▼", Vector2(1740, 1020 + sin(time * 6.0) * 5.0), 36, INK, HORIZONTAL_ALIGNMENT_LEFT, 0, true, 60)
 	var n: int = save.story
-	_text("COMBAT %d / 16" % mini(n + 1, 16), Vector2(1880 - 400, 60), 28, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, 0, true, 400)
+	var total: int = (story.FIGHTS as Array).size()
+	_text("COMBAT %d / %d" % [mini(n + 1, total), total], Vector2(1880 - 400, 60), 28, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, 0, true, 400)
 
 
 func _wrap(s: String, size_px: int, width: float) -> Array:

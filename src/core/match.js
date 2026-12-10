@@ -139,19 +139,20 @@ export class Match {
     const zone = pu.high ? this.def.weakness.head : this.def.weakness.body;
     const base = pu.super ? T.super.damage * lvl.mult / lvl.hits : pu.high ? T.punch.dmgHead : T.punch.dmgBody;
     const riposte = !pu.super && p.riposte > 0;
+    const fire = !pu.super && p.onFire;
     if (riposte) p.riposte = 0;
     const counterMult = counter ? (o.move?.counterMult ?? T.counter.mult) : 1;
     const armorMult = v.armor && !pu.super ? T.armor.chipMult : 1; // an armoured wind-up only takes a scratch
     const ws = this.def.weakSpot;
     const weak = ws ? isWeakSpot(ws, pu, o, counter, v) : false;
-    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
+    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * (fire ? T.fire.mult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
     o.health -= dmg; p.landed = true;
     if (!pu.super) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
     if (weak) p.addMeter(T.weakSpot.meter);
     s.landed++; s.damageDealt += dmg; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
     if (counter) s.counters++;
     if (riposte) s.ripostes++;
-    ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak });
+    ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak, fire });
     this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
     if (o.health <= 0) { o.health = 0; this.knockdown('opp'); return; }
     if (weak) {

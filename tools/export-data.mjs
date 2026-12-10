@@ -8,6 +8,7 @@ import { DIFFICULTY, DIFFICULTY_ORDER } from '../src/data/difficulty.js';
 import { CIRCUITS } from '../src/data/roster.js';
 import { PLAYER_LOOK } from '../src/data/player-look.js';
 import * as STORY from '../src/data/story.js';
+import { TROPHIES } from '../src/data/trophies.js';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'data');
 await mkdir(out, { recursive: true });
@@ -17,5 +18,6 @@ await write('difficulty.json', { order: DIFFICULTY_ORDER, levels: DIFFICULTY });
 await write('circuits.json', CIRCUITS.map((c) => ({ ...c, opponents: c.opponents.map((o) => o.id) })));
 await write('player.json', PLAYER_LOOK);
 await write('story.json', { ...STORY });
+await write('trophies.json', TROPHIES);
 for (const c of CIRCUITS) for (const o of c.opponents) await write(`opponents/${o.id}.json`, o);
 console.log('godot/data written');

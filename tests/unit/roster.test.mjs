@@ -41,7 +41,7 @@ function bot(m, i) {
 }
 
 test('every opponent definition is complete and consistent', () => {
-  assert.equal(ALL.length, 16);
+  assert.equal(ALL.length, 24);
   const ids = new Set();
   for (const d of ALL) {
     assert.ok(!ids.has(d.id), `duplicate id ${d.id}`); ids.add(d.id);
@@ -156,14 +156,30 @@ test('Constance: she only attacks once you stay in guard', () => {
   assert.ok(attacks > idle * 2, `guarding provokes her (${idle} → ${attacks})`);
 });
 
-test('Coup de grâce levels: 3 charges break the guard in four blows', () => {
+test('Coup de grâce: the full arrow breaks the guard in three blows', () => {
   const m = fightingMatch(CONSTANCE); // guard: all
-  m.player.meter = 300;
+  m.player.meter = 100;
   m.step({ super: true });
   const ev = run(m, 80);
   const hits = ev.filter((e) => e.type === 'hit' && e.by === 'player' && e.super);
-  assert.equal(hits.length, 4);
+  assert.equal(hits.length, 3);
   assert.equal(m.player.meter, 0);
+});
+
+test('fire: a full arrow lights the gloves, punches hit harder until a hit taken puts it out', () => {
+  const plain = fightingMatch(PIA); plain.opp.queue = [{ open: 200 }]; plain.opp.setState('stunned', 200);
+  const lit = fightingMatch(PIA); lit.opp.queue = [{ open: 200 }]; lit.opp.setState('stunned', 200);
+  lit.player.meter = 100;
+  assert.ok(lit.player.onFire && !plain.player.onFire);
+  const hp = [plain.opp.health, lit.opp.health];
+  plain.step({ punchL: true }); lit.step({ punchL: true });
+  const ev = run(lit, 12); run(plain, 12);
+  const hit = ev.find((e) => e.type === 'hit' && e.by === 'player');
+  assert.ok(hit && hit.fire, 'the punch is a fire punch');
+  const dPlain = hp[0] - plain.opp.health, dLit = hp[1] - lit.opp.health;
+  assert.ok(Math.abs(dLit - dPlain * TUNING.fire.mult) < 1e-6, `${dPlain} x ${TUNING.fire.mult} = ${dLit}`);
+  lit.player.addMeter(-TUNING.meter.lossOnHit);
+  assert.ok(!lit.player.onFire, 'a hit taken puts the fire out');
 });
 
 test('riposte: the punch right after a perfect dodge hits harder', () => {
@@ -313,11 +329,11 @@ test('Vesper: puts the lights out and steals the super meter', () => {
   m.opp.queue = [{ dark: 300 }]; m.opp.setState('guard', 1);
   run(m, 3);
   assert.ok(m.opp.dark > 0);
-  m.player.meter = 250;
+  m.player.meter = 100;
   m.opp.startMove('eclipse', m.events);
   const ev = run(m, m.opp.dur + 3);
   assert.ok(ev.some((e) => e.type === 'drain'));
-  assert.equal(m.player.meter, 250 - 100 - TUNING.meter.lossOnHit);
+  assert.equal(m.player.meter, 0);
 });
 
 test('Imperia: a punch into her parry stance is answered at once; waiting opens her', () => {
@@ -347,4 +363,20 @@ test('story: one fight per opponent, in circuit order, with known speakers and m
     assert.ok(l.text.length <= 130, `too long: ${l.text}`);
   }
   for (const c of CIRCUITS) assert.ok(CHAPTERS[c.id], `chapter ${c.id}`);
+});
+
+test('trophies: 32, unique, each refers to something that exists', async () => {
+  const { TROPHIES } = await import('../../src/data/trophies.js');
+  const ids = CIRCUITS.flatMap((c) => c.opponents.map((o) => o.id));
+  const circuits = ['*', ...CIRCUITS.map((c) => c.id)];
+  const stats = ['hitsTaken', 'counters', 'perfectDodges', 'maxCombo', 'weakSpots', 'supers', 'superKO', 'fireHits', 'litUp', 'recovered', 'knockedDown', 'seconds', 'round', 'gags'];
+  assert.equal(TROPHIES.length, 32);
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 32);
+  for (const t of TROPHIES) {
+    assert.ok(t.name && t.desc && t.icon, t.id);
+    if (t.kind === 'beat') assert.ok(ids.includes(t.opp), t.id);
+    else if (t.kind === 'beatAll') assert.ok(circuits.includes(t.circuit), t.id);
+    else if (['fight', 'fightMax', 'total'].includes(t.kind)) assert.ok(stats.includes(t.stat), t.id);
+    else assert.ok(['story', 'wins', 'distinctGags'].includes(t.kind), `${t.id}: ${t.kind}`);
+  }
 });
