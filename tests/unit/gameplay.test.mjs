@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { Input } from '../../src/input/input.js';
 import { attackHint } from '../../src/ui/hud.js';
 import { Match } from '../../src/core/match.js';
 import { CIRCUITS } from '../../src/data/roster.js';
@@ -117,4 +118,15 @@ test('Godot roster matches the source and every assisted prompt describes a vali
       assert.ok(hints[attackHint(m)], d.id + '.' + move.id);
     }
   }
+});
+
+test('sub-step display frames retain high punches exactly once without repeating UI toggles', () => {
+  const input = Object.assign(Object.create(Input.prototype), {
+    held: new Set(), nativeHeld: new Set(), pressed: new Set(['up', 'punchL', 'debug']), pollPad() {},
+  });
+  for (let i = 0; i < 3; i++) input.deferFight(input.collect());
+  const step = input.collect();
+  assert.ok(step.punchL && step.up);
+  assert.equal(step.debug, false);
+  assert.equal(input.collect().punchL, false);
 });

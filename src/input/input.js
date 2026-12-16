@@ -43,7 +43,7 @@ export class Input {
       this.held.add(a);
     });
     target.addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) this.held.delete(a); });
-    target.addEventListener('blur', () => this.held.clear());
+    target.addEventListener('blur', () => { this.held.clear(); this.pressed.clear(); this.nativeHeld.clear(); });
   }
 
   pollPad() {
@@ -60,6 +60,14 @@ export class Input {
     this.padHeld = now; this.padPrev = now;
   }
 
+  /** No simulation step yet. Never replay pause/debug or lose the high punch modifier. */
+  deferFight(inp) {
+    for (const key of ['left', 'right', 'duck', 'punchL', 'punchR', 'super']) {
+      if (inp[key]) this.pressed.add(key);
+    }
+    if (inp.up && (inp.punchL || inp.punchR || inp.super)) this.pressed.add('up');
+  }
+
   /** @returns {object} this frame's actions; presses are cleared */
   collect() {
     this.pollPad();
@@ -67,7 +75,7 @@ export class Input {
     const p = (a) => this.pressed.has(a);
     const out = {
       left: p('left'), right: p('right'), duck: p('duck'), punchL: p('punchL'), punchR: p('punchR'), super: p('super'),
-      down: h('down'), up: h('up'), pause: p('pause'), confirm: p('confirm'), back: p('back'), quit: p('quit'), debug: p('debug'),
+      down: h('down'), up: h('up') || p('up'), pause: p('pause'), confirm: p('confirm'), back: p('back'), quit: p('quit'), debug: p('debug'),
     };
     this.pressed.clear();
     return out;

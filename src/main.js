@@ -100,10 +100,7 @@ function frameLogic(dt) {
           game.unlocked = !wasBeaten && m.result.winner === 'player';
         }
       }
-      if (first && (inp.left || inp.right || inp.duck || inp.punchL || inp.punchR || inp.super)) {
-        // no logic step this display frame (slow motion): keep the press for the next one
-        input.pressed = new Set(Object.keys(inp).filter((k) => inp[k] && !['down', 'up'].includes(k)));
-      }
+      if (first) input.deferFight(inp);
       game.renderer.update(dt, m); game.hud.update(dt, m); sfx.setCrowd(game.renderer.arena.excite);
       if (m.phase === 'over' && m.pf > 150) game.screen = 'result';
       break;
