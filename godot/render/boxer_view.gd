@@ -139,7 +139,8 @@ func _process(_dt: float) -> void:
 	if shock > 0.01:
 		var fl := 0.5 + 0.5 * sin(_fire_t * 75.0)
 		tint = tint.lerp(Color(1.35, 1.3, 0.85) if fl > 0.5 else Color(0.55, 0.55, 0.7), shock * 0.3)
-	modulate = Color(tint.r, tint.g, tint.b, opacity)
+	var light := 3.8 if pose.get("white", false) else 1.0
+	modulate = Color(tint.r * light, tint.g * light, tint.b * light, opacity)
 	var jolt := Vector2(sin(_fire_t * 97.0), cos(_fire_t * 83.0)) * 7.0 * shock
 	position = Vector2(P("sx") + P("x"), P("sy") + P("y")) + jolt
 	rotation = P("lean") + P("rot")

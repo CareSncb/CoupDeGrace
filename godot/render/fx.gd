@@ -9,7 +9,23 @@ extends Node2D
 ##   whiff    a grey swoosh where the glove passed
 ##   hurt     red star on the player's side when he is hit
 
+const LIMIT := 10
 var items: Array = []
+var spare: Array = []
+var stop_left := 0.0
+var hit_player := false
+
+func _init() -> void:
+	for i in LIMIT:
+		spare.append({"kind": "", "pos": Vector2.ZERO, "dir": 0.0, "life": 0.0, "rot": 0.0, "t": 0.0})
+
+# The visual accent uses wall time. Match owns input buffering and the actual freeze.
+func accent(player: bool, strength: float) -> void:
+	hit_player = player
+	stop_left = 0.06 + 0.04 * clampf(strength, 0.0, 1.0)
+
+func tick_accent(dt: float) -> void:
+	stop_left = maxf(0.0, stop_left - dt)
 ## The weak-spot tell: a twinkle on the opponent while his weak spot is open (pos, 0..1).
 var tell_pos := Vector2.ZERO
 var tell := 0.0
@@ -17,14 +33,24 @@ var _time := 0.0
 
 
 func add(kind: String, pos: Vector2, dir: float = 1.0) -> void:
-	var life: float = {"light": 0.14, "strong": 0.22, "counter": 0.38, "critical": 0.5, "blocked": 0.2, "whiff": 0.18, "hurt": 0.24}.get(kind, 0.2)
-	items.append({"kind": kind, "pos": pos, "t": 0.0, "life": life, "dir": dir, "rot": randf() * TAU})
+	var life: float = {"spray": 0.45, "tooth": 0.52, "dust": 0.42, "light": 0.14, "strong": 0.22, "counter": 0.38, "critical": 0.5, "blocked": 0.2, "whiff": 0.18, "hurt": 0.24}.get(kind, 0.2)
+	var item: Dictionary = items.pop_front() if spare.is_empty() else spare.pop_back()
+	item.kind = kind
+	item.pos = pos
+	item.t = 0.0
+	item.life = life
+	item.dir = dir
+	item.rot = randf() * TAU
+	items.append(item)
 
 
 func _process(dt: float) -> void:
 	_time += dt
-	for it in items: it.t += dt
-	items = items.filter(func(it): return it.t < it.life)
+	for i in range(items.size() - 1, -1, -1):
+		var it: Dictionary = items[i]
+		it.t += dt
+		if it.t >= it.life:
+			spare.append(items.pop_at(i))
 	queue_redraw()
 
 
@@ -51,6 +77,8 @@ func _draw() -> void:
 		var c: Vector2 = it.pos
 		var pop := pop_curve(u)
 		match it.kind:
+			"spray", "tooth", "dust":
+				_debris(it.kind, c, u, it.dir)
 			"light", "hurt", "strong":
 				var big := 1.0 if it.kind == "light" else 1.6
 				var col := Color.WHITE if it.kind == "light" else (Color("#ff4d3d") if it.kind == "hurt" else Color("#ffb02e"))
@@ -87,6 +115,31 @@ func _draw() -> void:
 				for k in 3:
 					draw_arc(c, 90 + k * 18, a0 - 0.8 * it.dir, a0 + (0.6 + u) * it.dir, 20, Color(1, 1, 1, 0.5 * (1.0 - u) * (1.0 - k * 0.3)), 5, true)
 
+
+# All fragments share the burst clock, no per-particle nodes or timers.
+func _debris(kind: String, c: Vector2, u: float, side: float) -> void:
+	var fade := 1.0 - u * u
+	if kind == "dust":
+		for i in 6:
+			var p := c + Vector2((i - 2.5) * 112 * (1.0 - fade * fade), -sin(PI * u) * (34 + 20 * (i % 2)))
+			var r := 36.0 * sin(PI * u)
+			draw_circle(p, r + 4, Color(Vec.INK, fade))
+			draw_circle(p, r, Color(1, 0.94, 0.78, fade))
+		return
+	for i in 5:
+		var v := Vector2(side * (130 + i * 65), -440 + i * 47)
+		var p := c + v * u + Vector2(0, 365 * u * u)
+		if i == 2 and kind == "tooth":
+			draw_set_transform(p, side * u * 10)
+			draw_rect(Rect2(-12, -14, 24, 28), Color(Vec.INK, fade))
+			draw_rect(Rect2(-9, -11, 18, 22), Color(1, 1, 0.93, fade))
+			draw_line(Vector2(0, 5), Vector2(0, 12), Color(Vec.INK, fade), 4)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			var tip := p - (v + Vector2(0, 730 * u)).normalized() * 18
+			draw_line(tip, p, Color(Vec.INK, fade), 10, true)
+			draw_line(tip, p, Color(0.34, 0.9, 1, fade), 6, true)
+			draw_circle(p, 5, Color(0.85, 1, 1, fade))
 
 func _ring(c: Vector2, r: float, w: float, col: Color) -> void:
 	if w > 0.5: draw_arc(c, r, 0, TAU, 48, col, w, true)

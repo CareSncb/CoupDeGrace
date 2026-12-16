@@ -399,6 +399,7 @@ func _collect() -> Dictionary:
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.1)
+	if not paused: fx.tick_accent(delta)
 	dilate_t = maxf(0.0, dilate_t - delta)
 	var target_dilate := 0.3 if dilate_t > 0.0 else 1.0
 	dilate = move_toward(dilate, target_dilate, delta * (12.0 if target_dilate < dilate else 3.0))
@@ -452,6 +453,7 @@ func _update_views(dt: float) -> void:
 	_soap_pose(po, dt)
 	_statuses(dt)
 	_finish(po)
+	po["white"] = fx.stop_left > 0.0 and not fx.hit_player
 	opp_view.pose = po
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
@@ -465,6 +467,7 @@ func _update_views(dt: float) -> void:
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
 	_rule_pose(pp, 1.3)
+	pp["white"] = fx.stop_left > 0.0 and fx.hit_player
 	pl_view.pose = pp
 	_props_flight()
 	gags.head = _opp_head_screen()
@@ -562,7 +565,7 @@ func _finish(po: Dictionary) -> void:
 			if at.call(0.92): _finish_land()
 		"wall":
 			if at.call(0.0): _finish_word("DANS LES CORDES !", Color("#ffd23a"), "whoosh_big")
-			if at.call(0.35): Sound.play("finish_wall", 0.0, 1.0, 0.0); trauma = 0.8
+			if at.call(0.35): ring.rebound(); Sound.play("finish_wall", 0.0, 1.0, 0.0); trauma = 0.8
 			if at.call(0.85): _finish_land("PATATRAS !")
 		"blast":
 			if at.call(0.0): _finish_word("KABOUM !", Color("#ff8a2a"), "gag_explosion"); flash_rect.color = Color(1, 0.7, 0.3, 0.7); trauma = 1.0
@@ -716,6 +719,7 @@ func _events(evs: Array) -> void:
 					memo.last = "hurt"
 					var at := _opp_head_screen() if e.high else OPP_POS + Vector2(0, -110 * OPP_SCALE)
 					at += Vector2(-dir * 30, 10)
+					fx.accent(false, 1.0 if e.get("super", false) else (0.75 if e.get("counter", false) else 0.18))
 					anim_o.flash = 1.0
 					var kind := "light"
 					if e.super:
@@ -773,6 +777,8 @@ func _events(evs: Array) -> void:
 					if e.get("fire", false) and kind == "light":
 						kind = "strong"; trauma = maxf(trauma, 0.3)
 					fx.add(kind, at, dir)
+					if e.high:
+						fx.add("tooth" if kind in ["counter", "critical"] else "spray", at, dir)
 					# secondary motion: the head snaps, the body squashes; big hits knock him back
 					var lvl: float = {"light": 0.0, "strong": 1.0, "counter": 2.0, "critical": 3.0}.get(kind, 0.0)
 					anim_o.impulse("headRot", dir * (6.0 if e.high else 1.5) * (1.0 + lvl * 0.35))
@@ -792,6 +798,7 @@ func _events(evs: Array) -> void:
 					memo.last = "landed"
 					trauma = 0.55 if e.dmg > 12 else 0.4
 					zoom_kick = 0.03
+					fx.accent(true, float(e.dmg) / 18.0)
 					anim_p.flash = 1.0
 					fx.add("hurt", PL_POS + Vector2(memo.pHitDir * -20, -330 * PL_SCALE), 1.0)
 					manga.word(["OUF !", "AÏE !", "OUILLE !"][word_i % 3], Vector2(960 + memo.pHitDir * 330, 640), 74, Color("#ff6a5a"), memo.pHitDir * 0.12)
@@ -965,10 +972,10 @@ func _hit_word(kind: String, at: Vector2, dir: float, fire := false) -> void:
 		manga.word(["FLAM !", "CRAC !", "FWOOM !"][word_i % 3], at + off, 100, Color("#ff7a1a"), -dir * 0.18, 0.5)
 		return
 	match kind:
-		"light": manga.word(["PAF !", "POC !", "TAP !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
-		"strong": manga.word(["BAM !", "PAN !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
+		"light": manga.word(["POW !", "POC !", "PAF !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
+		"strong": manga.word(["BAM !", "WHAM !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
 		"counter":
-			manga.word("VLAAAN !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
+			manga.word("WHAM !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
 			manga.focus(at, 0.5)
 		"critical":
 			manga.word("BOOOUM !!!", Vector2(960, 470), 160, Color("#fff2b0"), -0.1, 0.9)
