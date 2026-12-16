@@ -7,10 +7,13 @@ on:
   push:
     branches: [master]
     paths: ["godot/**", ".github/workflows/ios.yml"]
+  pull_request:
+    branches: [master]
+    paths: ["godot/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   GODOT_VERSION: 4.7.2
@@ -95,8 +98,19 @@ jobs:
           path: CoupDeGrace-unsigned.ipa
           if-no-files-found: error
 
+  publish:
+    needs: ipa
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CoupDeGrace-unsigned-ipa
       - name: Publish the IPA as a direct download
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ipa-latest >/dev/null 2>&1 || \

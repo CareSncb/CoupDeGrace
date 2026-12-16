@@ -30,6 +30,40 @@ var accent := Color("#e9c548")   # circuit colour: turnbuckles, apron, logo
 var hype := 0.0                  # crowd excitement 0..1 (big hits, knockdowns)
 var dark := 0.0                  # lights out 0..1
 var time := 0.0
+var rope_age := 1.0
+var rope_layer: BoxerView.Part
+var beam := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+
+var contact_mask := 0
+var active_ropes := 0
+const BACK := 1
+const LEFT := 2
+const RIGHT := 4
+
+func rebound(mask := BACK) -> void:
+	active_ropes = mask
+	rope_age = 0.0
+
+# Screen space only. The far ropes sit behind the fighters at normal depth.
+func _contact(body: Dictionary) -> int:
+	var x := float(body.sx) + float(body.x)
+	var y := float(body.sy) + float(body.y)
+	var mask := BACK if y <= 555.0 and y >= 385.0 and absf(x - 960.0) < 690.0 else 0
+	var radius := 120.0 * float(body.scale)
+	if y > 350.0 and y < 900.0:
+		if x - radius <= 270.0: mask |= LEFT
+		if x + radius >= 1650.0: mask |= RIGHT
+	return mask
+
+func contacts(front: Dictionary, back: Dictionary) -> void:
+	var mask := _contact(front) | _contact(back)
+	var entered := mask & ~contact_mask
+	if entered != 0: rebound(entered)
+	contact_mask = mask
+
+func _wave(k: int) -> float:
+	if (active_ropes & BACK) == 0: return 0.0
+	return 46.0 * sin(rope_age * 28.0 - k * 0.3) * pow(1.0 - rope_age, 3.0)
 var crowd: Crowd
 var _dyn: BoxerView.Part
 var _veil: BoxerView.Part
@@ -52,6 +86,7 @@ func _ready() -> void:
 	add_child(crowd)
 	_dyn = _layer(_paint_dyn)
 	_layer(_paint_ring)
+	rope_layer = _layer(_paint_ropes)
 	_veil = _layer(_paint_veil)
 
 
@@ -66,7 +101,10 @@ func _process(dt: float) -> void:
 	time += dt
 	hype = maxf(0.0, hype - dt * 0.35)
 	crowd.hype = hype
-	if theme.deco == "neon": _dyn.queue_redraw()
+	_dyn.queue_redraw()
+	if rope_age < 1.0:
+		rope_age = minf(1.0, rope_age + dt)
+		rope_layer.queue_redraw()
 	_veil.visible = dark > 0.0
 	_veil.modulate.a = dark
 
@@ -211,29 +249,36 @@ func _paint_ring(ci: CanvasItem) -> void:
 			ci.draw_line(Vector2(x - 17, y - 16), Vector2(x + 17, y - 16), Color(1, 1, 1, 0.35), 2, true)
 			ci.draw_line(Vector2(x - 16, y + 16), Vector2(x + 16, y + 16), Color(0, 0, 0, 0.3), 2, true)
 			ci.draw_line(Vector2(x - 15, y - 12), Vector2(x - 13, y + 10), Color(1, 1, 1, 0.3), 4, true)
+
+
+func _paint_ropes(ci: CanvasItem) -> void:
+	var ropes: Array = theme.ropes
+	_paint_sides(ci, ropes)
 	# three ropes sagging slightly, with a sheen line
 	for k in 3:
 		var y := 400.0 + k * 75.0
-		var sag := 10.0 + k * 2.0
+		var sag := 10.0 + k * 2.0 + _wave(k)
 		var pts := PackedVector2Array()
 		for i in 25:
 			var u := i / 24.0
 			pts.append(Vector2(lerpf(270, 1650, u), y + sin(u * PI) * sag))
 		var rc := Color(ropes[k])
 		if theme.deco == "neon": ci.draw_polyline(pts, Color(rc, 0.25), 26, true)
-		ci.draw_polyline(pts, Color("#1a1024"), 16, true)
+		ci.draw_polyline(pts, Vec.INK, 20, true)
 		ci.draw_polyline(pts, rc, 10, true)
 		ci.draw_polyline(Transform2D(0.0, Vector2(0, -2.5)) * pts, Color(1, 1, 1, 0.5), 2.5, true)
 	# straps tying the three ropes together, a towel hung over the top rope
 	for u in [1.0 / 3.0, 2.0 / 3.0]:
 		var x := lerpf(270, 1650, u)
-		var top := 400.0 + sin(u * PI) * 10.0
-		var bot := 550.0 + sin(u * PI) * 14.0
+		var top := 400.0 + sin(u * PI) * (10.0 + _wave(0))
+		var bot := 550.0 + sin(u * PI) * (14.0 + _wave(2))
 		ci.draw_line(Vector2(x, top - 6), Vector2(x, bot + 6), Color("#1a1024"), 11, true)
 		ci.draw_line(Vector2(x, top - 6), Vector2(x, bot + 6), accent.lightened(0.15), 6, true)
 	var tw := Vec.path(Vector2(1470, 398)).line(Vector2(1530, 402)).line(Vector2(1534, 470)).quad(Vector2(1518, 478), Vector2(1502, 470)).line(Vector2(1486, 462)).quad(Vector2(1474, 466), Vector2(1466, 460)).done()
 	Vec.cel(ci, tw, Vec.pal(Color("#f4f2ec")), 3.5, 0.5)
 	for k in 3: ci.draw_line(Vector2(1470 + k * 2, 440 + k * 6), Vector2(1532, 444 + k * 6), Color(accent, 0.7), 3, true)
+
+func _paint_sides(ci: CanvasItem, ropes: Array) -> void:
 	# the side ropes, running from the far posts toward the camera (out of frame)
 	for sd in [-1.0, 1.0]:
 		var px: float = 960.0 + sd * 690.0
@@ -244,10 +289,15 @@ func _paint_ring(ci: CanvasItem) -> void:
 			var b: Vector2 = Vector2(960.0 + sd * 1170.0, 1024.0 - h * 1.63)
 			var rc := Color(ropes[k])
 			ci.draw_line(a + Vector2(0, 24), b + Vector2(0, 60), Color(0, 0, 0, 0.12), 10, true)
-			if theme.deco == "neon": ci.draw_line(a, b, Color(rc, 0.25), 30, true)
-			ci.draw_line(a, b, Color("#1a1024"), 20, true)
-			ci.draw_line(a, b, rc, 13, true)
-			ci.draw_line(a + Vector2(0, -3), b + Vector2(0, -4), Color(1, 1, 1, 0.45), 3, true)
+			var offset := 0.0
+			if active_ropes & (LEFT if sd < 0 else RIGHT):
+				offset = sd * 70.0 * sin(rope_age * 28.0 - k * 0.3) * pow(1.0 - rope_age, 3.0)
+			var bend := (a + b) * 0.5 + Vector2(offset, 0)
+			var pts := PackedVector2Array([a, bend, b])
+			if theme.deco == "neon": ci.draw_polyline(pts, Color(rc, 0.25), 30, true)
+			ci.draw_polyline(pts, Vec.INK, 20, true)
+			ci.draw_polyline(pts, rc, 13, true)
+			ci.draw_polyline(Transform2D(0.0, Vector2(0, -3)) * pts, Color(1, 1, 1, 0.45), 3, true)
 
 
 ## The canvas: stitched seams, scuffs from the shoes, rosin dust, the ropes' shadows.
@@ -289,6 +339,14 @@ func _paint_veil(ci: CanvasItem) -> void:
 # ---------------------------------------------------------------- live layer
 
 func _paint_dyn(ci: CanvasItem) -> void:
+	for i in 2:
+		var x := 280.0 + 1360.0 * i
+		var aim := x + (1 - 2 * i) * (380.0 + 200.0 * sin(time * 1.6 + i))
+		beam[0] = Vector2(x - 18, 30)
+		beam[1] = Vector2(x + 18, 30)
+		beam[2] = Vector2(aim + 190, 620)
+		beam[3] = Vector2(aim - 190, 620)
+		ci.draw_colored_polygon(beam, Color(Color(theme.beam), 0.08 + hype * 0.08))
 	if theme.deco == "neon":
 		# sweeping lasers from the ring of light
 		for i in 4:

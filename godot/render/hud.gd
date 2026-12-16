@@ -312,8 +312,8 @@ func _gauge() -> void:
 	var y0 := origin.y + 70.0
 	var x0 := origin.x + 34.0
 	var x1 := origin.x + 404.0
-	var arrow := PackedVector2Array([Vector2(x0, y0 - 11), Vector2(x1 - 50, y0 - 11), Vector2(x1 - 54, y0 - 26), Vector2(x1, y0),
-		Vector2(x1 - 54, y0 + 26), Vector2(x1 - 50, y0 + 11), Vector2(x0, y0 + 11), Vector2(x0 + 12, y0)])
+	var arrow := PackedVector2Array([Vector2(x0, y0 - 16), Vector2(x1 - 52, y0 - 16), Vector2(x1 - 60, y0 - 31), Vector2(x1, y0),
+		Vector2(x1 - 60, y0 + 31), Vector2(x1 - 52, y0 + 16), Vector2(x0, y0 + 16), Vector2(x0 + 14, y0)])
 	if lit:
 		# the whole arrow burns, freezes or crackles
 		for k in 6:
@@ -322,7 +322,8 @@ func _gauge() -> void:
 				"glace": ElementFx.ice_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, false)
 				"foudre": ElementFx.zap_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, true)
 				_: Flame.draw(self, Vector2(fx, y0 + 2), 11.0 + 2.0 * sin(k * 2.1), time, 0.6, k * 1.7)
-	_vgrad(arrow, Color(0.02, 0.01, 0.04), Color(0.14, 0.09, 0.16))
+	Vec.outline(self, arrow, Vec.INK, 11.0)
+	draw_colored_polygon(arrow, Color("#301b43"))
 	if fill > 0.0:
 		var xf := lerpf(x0, x1, fill)
 		var cut := PackedVector2Array([Vector2(x0 - 20, y0 - 40), Vector2(xf, y0 - 40), Vector2(xf, y0 + 40), Vector2(x0 - 20, y0 + 40)])
@@ -339,13 +340,18 @@ func _gauge() -> void:
 				_vgrad(part, Color("#fffbd0"), Color("#d8a400"))
 				draw_colored_polygon(part, Color(1, 1, 1, 0.12 + 0.2 * absf(sin(time * 23.0))))
 			elif lit:
-				_vgrad(part, Color("#ffd23a"), Color("#e8321e"))
+				draw_colored_polygon(part, Color("#ff5318"))
 				draw_colored_polygon(part, Color(1, 1, 0.85, 0.15 + 0.15 * sin(time * 12.0)))
 			else:
-				_vgrad(part, Color("#fff3a8"), Color("#8a5a10"))
+				draw_colored_polygon(part, Color("#ffbf18"))
 				if gauge.gain > 0.0: draw_colored_polygon(part, Color(1, 1, 1, gauge.gain * 0.5))
+	if fill > 0.1:
+		draw_line(Vector2(x0 + 14, y0 - 8), Vector2(minf(x1 - 50, x0 + (x1 - x0) * fill - 6), y0 - 8), Color(1, 1, 0.9, 0.78), 5, true)
+	for i in range(1, int(m.t.meter.charges)):
+		var notch := x0 + (x1 - x0) * i / float(m.t.meter.charges)
+		draw_line(Vector2(notch - 6, y0 + 15), Vector2(notch + 6, y0 - 15), Vec.INK, 6, true)
 	if gauge.loss > 0.0: draw_colored_polygon(arrow, Color(1, 0.15, 0.1, gauge.loss * 0.4))
-	Vec.outline(self, arrow, Color(1, 0.95, 0.8, 0.95) if lit else Color(1, 1, 1, 0.45), 3.0 if lit else 2.5)
+	Vec.outline(self, arrow, Color(1, 0.95, 0.8, 0.95) if lit else Color(1, 1, 1, 0.45), 4.5 if lit else 3.0)
 	if lit:
 		var g := fmod(time * 1.2, 1.5)
 		if g < 1.0:

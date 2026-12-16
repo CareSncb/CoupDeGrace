@@ -88,6 +88,7 @@ func _ready() -> void:
 	var save0 := GameData.load_save()
 	if save0.get("mirror", false) or cap.has("mirror"): def = Modes.mirror_def(def)  # MODE MIROIR: he is left-handed
 	var look: Dictionary = def.look.duplicate(true)
+	Styles.dress(opp_id, look)
 	look["jaw"] = Styles.of(opp_id).get("jaw", "square")
 	look["nose"] = Styles.of(opp_id).get("nose", "")
 	# the locker: the item's mods go into copies of the tuning (captures: --item=id --gloves=id)
@@ -399,6 +400,7 @@ func _collect() -> Dictionary:
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.1)
+	if not paused: fx.tick_accent(delta)
 	dilate_t = maxf(0.0, dilate_t - delta)
 	var target_dilate := 0.3 if dilate_t > 0.0 else 1.0
 	dilate = move_toward(dilate, target_dilate, delta * (12.0 if target_dilate < dilate else 3.0))
@@ -451,21 +453,26 @@ func _update_views(dt: float) -> void:
 	_rule_pose(po, 0.0)
 	_soap_pose(po, dt)
 	_statuses(dt)
+	_tumble(po, "opp", m.opp.f)
 	_finish(po)
+	po["white"] = fx.stop_left > 0.0 and not fx.hit_player
 	opp_view.pose = po
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
 	var gauge := 0.0
 	if m.down != null and m.down.who == "player": gauge = float(m.down.gauge) / float(m.down.need)
 	var tp := BoxAnimator.player_target(m.player, m.t, anim_p.time, m.phase, memo, gauge)
-	if m.phase == "over" and m.result.winner == "player": tp = {"id": "victory", "pose": BoxAnimator.with(BoxAnimator.base_pose("back"), {"gLy": -460.0, "gRy": -460.0, "gLx": -90.0, "gRx": 90.0, "y": -absf(sin(anim_p.time * 6.0)) * 14.0}), "blend": 0.1, "mood": "focus"}
+	if m.phase == "over" and m.result.winner == "player": tp = {"id": "victory", "pose": BoxAnimator.with(BoxAnimator.base_pose("back"), {"gLy": -460.0 + 36.0 * sin(anim_p.time * 8), "gRy": -460.0 - 36.0 * sin(anim_p.time * 8), "gLx": -90.0, "gRx": 90.0, "y": -pow(sin(anim_p.time * 6.0), 2) * 28.0}), "blend": 0.1, "mood": "focus"}
 	anim_p.update(dt, tp)
 	var pp := anim_p.pose()
 	pp["sx"] = PL_POS.x
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
 	_rule_pose(pp, 1.3)
+	_tumble(pp, "player", m.player.f)
+	pp["white"] = fx.stop_left > 0.0 and fx.hit_player
 	pl_view.pose = pp
+	ring.contacts(po, pp)
 	_props_flight()
 	gags.head = _opp_head_screen()
 	gags.waist = OPP_POS + Vector2(0, -40 * OPP_SCALE)
@@ -479,6 +486,19 @@ func _update_views(dt: float) -> void:
 
 
 ## Whether the opponent's weak spot can be hit right now (mirrors HitResolve.is_weak_spot).
+# Turn within the existing knockdown clock. Authored finishes own their transforms.
+func _tumble(body: Dictionary, who: String, frame: int) -> void:
+	if m.phase != "count" or m.down == null or m.down.who != who or memo.get("finish", "") != "":
+		return
+	var u := clampf(frame / 22.0, 0.0, 1.0)
+	var spin := cos(TAU * BoxAnimator.ease_in_out(u))
+	body.flipX = maxf(0.09, absf(spin)) * (-1.0 if spin < 0 else 1.0)
+	body.sy -= 90.0 * sin(PI * u)
+	body.sqY = 1.0 + 0.14 * sin(TAU * u)
+	if frame >= 26 and not spin_landed:
+		spin_landed = true
+		fx.add("dust", Vector2(body.sx, 820 if who == "opp" else 980))
+
 func _weak_open() -> bool:
 	var o := m.opp
 	var ws: Dictionary = o.def.get("weakSpot", {})
@@ -626,6 +646,7 @@ func _finish_word(text: String, col: Color, snd: String) -> void:
 func _finish_land(text := "BADABOUM !") -> void:
 	if spin_landed: return
 	spin_landed = true
+	fx.add("dust", Vector2(spin_pos.x, 830))
 	trauma = 1.0; zoom_kick = 0.1
 	manga.impact(OPP_POS + Vector2(0, -60), 0.12)
 	manga.word(text, Vector2(960, 420), 130, Color("#ffb02e"), -0.08, 0.9)
@@ -716,6 +737,7 @@ func _events(evs: Array) -> void:
 					memo.last = "hurt"
 					var at := _opp_head_screen() if e.high else OPP_POS + Vector2(0, -110 * OPP_SCALE)
 					at += Vector2(-dir * 30, 10)
+					fx.accent(false, 1.0 if e.get("super", false) else (0.75 if e.get("counter", false) else 0.18))
 					anim_o.flash = 1.0
 					var kind := "light"
 					if e.super:
@@ -773,6 +795,8 @@ func _events(evs: Array) -> void:
 					if e.get("fire", false) and kind == "light":
 						kind = "strong"; trauma = maxf(trauma, 0.3)
 					fx.add(kind, at, dir)
+					if e.high:
+						fx.add("tooth" if kind in ["counter", "critical"] else "spray", at, dir)
 					# secondary motion: the head snaps, the body squashes; big hits knock him back
 					var lvl: float = {"light": 0.0, "strong": 1.0, "counter": 2.0, "critical": 3.0}.get(kind, 0.0)
 					anim_o.impulse("headRot", dir * (6.0 if e.high else 1.5) * (1.0 + lvl * 0.35))
@@ -792,6 +816,7 @@ func _events(evs: Array) -> void:
 					memo.last = "landed"
 					trauma = 0.55 if e.dmg > 12 else 0.4
 					zoom_kick = 0.03
+					fx.accent(true, float(e.dmg) / 18.0)
 					anim_p.flash = 1.0
 					fx.add("hurt", PL_POS + Vector2(memo.pHitDir * -20, -330 * PL_SCALE), 1.0)
 					manga.word(["OUF !", "AÏE !", "OUILLE !"][word_i % 3], Vector2(960 + memo.pHitDir * 330, 640), 74, Color("#ff6a5a"), memo.pHitDir * 0.12)
@@ -965,10 +990,10 @@ func _hit_word(kind: String, at: Vector2, dir: float, fire := false) -> void:
 		manga.word(["FLAM !", "CRAC !", "FWOOM !"][word_i % 3], at + off, 100, Color("#ff7a1a"), -dir * 0.18, 0.5)
 		return
 	match kind:
-		"light": manga.word(["PAF !", "POC !", "TAP !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
-		"strong": manga.word(["BAM !", "PAN !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
+		"light": manga.word(["POW !", "POC !", "PAF !"][word_i % 3], at + off, 62, Color("#fff4c0"), -dir * 0.15, 0.4)
+		"strong": manga.word(["BAM !", "WHAM !", "VLAN !"][word_i % 3], at + off, 92, Color("#ffb02e"), -dir * 0.18)
 		"counter":
-			manga.word("VLAAAN !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
+			manga.word("WHAM !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
 			manga.focus(at, 0.5)
 		"critical":
 			manga.word("BOOOUM !!!", Vector2(960, 470), 160, Color("#fff2b0"), -0.1, 0.9)

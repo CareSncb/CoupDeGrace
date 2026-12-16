@@ -75,5 +75,143 @@ const GUARDS := {
 }
 
 
+# Glove print, accent and gesture cadence are paired with the costume.
+const SIGNATURES := {
+	"abraca": {"gesture": "flourish", "rate": 4.8, "print": "stars", "ink": "#fffbc2"},
+	"ada": {"gesture": "tick", "rate": 7.2, "print": "bolt", "ink": "#8df4ff"},
+	"amaru": {"gesture": "roar", "rate": 4.2, "print": "stripes", "ink": "#ffe186"},
+	"arbitre": {"gesture": "count", "rate": 5.2, "print": "stripes", "ink": "#ffffff"},
+	"bebe": {"gesture": "bounce", "rate": 6.3, "print": "dots", "ink": "#fff3af"},
+	"bjorn": {"gesture": "flex", "rate": 3.2, "print": "stars", "ink": "#dbffff"},
+	"boo": {"gesture": "peek", "rate": 4.4, "print": "dots", "ink": "#99fded"},
+	"brioche": {"gesture": "belly", "rate": 4.9, "print": "dots", "ink": "#ffe5aa"},
+	"bzzz": {"gesture": "buzz", "rate": 11.4, "print": "stripes", "ink": "#ffd740"},
+	"capitaine": {"gesture": "salute", "rate": 4.5, "print": "stripes", "ink": "#f2fcff"},
+	"constance": {"gesture": "bow", "rate": 3.8, "print": "stars", "ink": "#ffe09b"},
+	"cosmo": {"gesture": "float", "rate": 3.1, "print": "stars", "ink": "#abfaff"},
+	"dracoule": {"gesture": "cloak", "rate": 3.7, "print": "stripes", "ink": "#ff5454"},
+	"electron": {"gesture": "buzz", "rate": 9.7, "print": "bolt", "ink": "#f7ff63"},
+	"flambe": {"gesture": "toss", "rate": 6.7, "print": "flames", "ink": "#ffd32c"},
+	"gaspard": {"gesture": "stomp", "rate": 4.7, "print": "leopard", "ink": "#ffca83"},
+	"gus": {"gesture": "tick", "rate": 4.1, "print": "stripes", "ink": "#ffe89e"},
+	"hana": {"gesture": "bow", "rate": 5.1, "print": "stars", "ink": "#ffbdd8"},
+	"imperia": {"gesture": "salute", "rate": 3.3, "print": "stars", "ink": "#ffd032"},
+	"ixchel": {"gesture": "flourish", "rate": 7.1, "print": "bolt", "ink": "#ffed4d"},
+	"kazimir": {"gesture": "float", "rate": 2.8, "print": "stars", "ink": "#b6faff"},
+	"kiki": {"gesture": "bounce", "rate": 8.9, "print": "dots", "ink": "#93ff89"},
+	"kiro": {"gesture": "bow", "rate": 4.2, "print": "stripes", "ink": "#fdf9ea"},
+	"lulu": {"gesture": "toss", "rate": 5.6, "print": "dots", "ink": "#ffa5ee"},
+	"metronome": {"gesture": "tick", "rate": 6.28, "print": "stripes", "ink": "#fff2b0"},
+	"mime": {"gesture": "wall", "rate": 4.9, "print": "stripes", "ink": "#ffffff"},
+	"mirela": {"gesture": "flourish", "rate": 5.5, "print": "stars", "ink": "#7bfffb"},
+	"momie": {"gesture": "wall", "rate": 2.9, "print": "stripes", "ink": "#fff1bd"},
+	"notaire": {"gesture": "count", "rate": 4.1, "print": "dots", "ink": "#f8d895"},
+	"nounours": {"gesture": "belly", "rate": 3.3, "print": "stars", "ink": "#ffeb8c"},
+	"pantoufle": {"gesture": "toss", "rate": 4.5, "print": "dots", "ink": "#ffcddf"},
+	"pia": {"gesture": "salute", "rate": 6.1, "print": "stars", "ink": "#bbfaff"},
+	"pouet": {"gesture": "peek", "rate": 8.1, "print": "dots", "ink": "#fff72e"},
+	"rafael": {"gesture": "flourish", "rate": 6.4, "print": "flames", "ink": "#ffe745"},
+	"rex": {"gesture": "roar", "rate": 5.3, "print": "leopard", "ink": "#ffb243"},
+	"robot": {"gesture": "tick", "rate": 8.4, "print": "bolt", "ink": "#6afff8"},
+	"rouille": {"gesture": "salute", "rate": 3.9, "print": "stripes", "ink": "#e4f4ff"},
+	"sam": {"gesture": "flex", "rate": 4.6, "print": "stars", "ink": "#ffffdb"},
+	"sasha": {"gesture": "cloak", "rate": 5.6, "print": "leopard", "ink": "#ffe2aa"},
+	"scaphandre": {"gesture": "float", "rate": 2.5, "print": "dots", "ink": "#7dfaff"},
+	"taco": {"gesture": "toss", "rate": 7.3, "print": "flames", "ink": "#ffea30"},
+	"tess": {"gesture": "flex", "rate": 5.7, "print": "bolt", "ink": "#ffda62"},
+	"titan": {"gesture": "flex", "rate": 3.6, "print": "stripes", "ink": "#ffd250"},
+	"toro": {"gesture": "stomp", "rate": 5.9, "print": "flames", "ink": "#ffcb59"},
+	"vesper": {"gesture": "cloak", "rate": 4.2, "print": "stars", "ink": "#e5aaff"},
+	"volt": {"gesture": "buzz", "rate": 12.1, "print": "bolt", "ink": "#fff050"},
+	"wub": {"gesture": "bounce", "rate": 7.5, "print": "bolt", "ink": "#4bffeb"},
+	"yeti": {"gesture": "roar", "rate": 3.8, "print": "stars", "ink": "#86faff"},
+	"zaza": {"gesture": "flourish", "rate": 8.3, "print": "stripes", "ink": "#ffe983"},
+}
+
+static func dress(id: String, look: Dictionary) -> void:
+	if not SIGNATURES.has(id): return
+	var sig: Dictionary = SIGNATURES[id]
+	look.glovePattern = sig.print
+	var ink := Color.html(sig.ink)
+	if absf(ink.get_luminance() - Color.html(look.gloves).get_luminance()) < 0.21:
+		ink = Color("#251632")
+	look.glovePatternColor = ink.to_html(false)
+
+static func gesture(id: String, p: Dictionary, time: float, weight: float) -> void:
+	if not SIGNATURES.has(id): return
+	var sig: Dictionary = SIGNATURES[id]
+	var phase := time * float(sig.rate)
+	var beat := sin(phase) * weight
+	var lift := (0.5 - 0.5 * cos(phase)) * weight
+	match sig.gesture:
+		"tick":
+			p.headRot += beat * 0.23
+			p.gLx += beat * 44.0
+			p.gRy -= lift * 60.0
+		"flourish":
+			p.gLx += beat * 65.0
+			p.gLy -= lift * 92.0
+			p.twist += beat * 0.44
+		"roar":
+			p.gLx += 88.0 * lift
+			p.gRx -= 88.0 * lift
+			p.headY -= 28.0 * lift
+			p.jaw += lift
+		"count":
+			p.gLy -= 105.0 * lift
+			p.gLz += lift * 0.35
+			p.headRot -= beat * 0.13
+		"bounce":
+			p.y -= lift * 44.0
+			p.gLy += beat * 40.0
+			p.gRy -= beat * 40.0
+		"flex":
+			p.gLx += 84.0 * lift
+			p.gRx -= 84.0 * lift
+			p.gLy -= 78.0 * lift
+			p.gRy -= 78.0 * lift
+		"peek":
+			p.gLx -= 55.0 * lift
+			p.gRx += 55.0 * lift
+			p.headX += beat * 46.0
+		"belly":
+			p.gLy += lift * 140.0
+			p.gRy += lift * 140.0
+			p.squash += beat * 0.065
+		"buzz":
+			p.headX += beat * 12.0
+			p.gLx += beat * 30.0
+			p.gRx += beat * 30.0
+		"salute":
+			p.gRx += lift * 30.0
+			p.gRy -= lift * 120.0
+			p.headRot += 0.19 * lift
+		"bow":
+			p.crouch += lift * 52.0
+			p.headY += lift * 30.0
+			p.gLx -= 44.0 * lift
+			p.gRx += 44.0 * lift
+		"float":
+			p.y += beat * 22.0
+			p.gLy -= lift * 72.0
+			p.gRy += lift * 48.0
+		"cloak":
+			p.gRx += lift * 115.0
+			p.gRy -= lift * 30.0
+			p.lean -= lift * 0.14
+		"toss":
+			p.gLy -= 122.0 * lift
+			p.gRy += 76.0 * beat
+			p.headX += 18.0 * beat
+		"stomp":
+			p.crouch += 44.0 * lift
+			p.hip += beat * 34.0
+			p.lean += 0.18 * beat
+		"wall":
+			p.gLz += lift * 0.5
+			p.gRz += lift * 0.5
+			p.gLx += beat * 24.0
+			p.gRx += beat * 24.0
+
 static func of(id: String) -> Dictionary:
 	return TABLE.get(id, {})

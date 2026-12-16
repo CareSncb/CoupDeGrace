@@ -139,7 +139,8 @@ func _process(_dt: float) -> void:
 	if shock > 0.01:
 		var fl := 0.5 + 0.5 * sin(_fire_t * 75.0)
 		tint = tint.lerp(Color(1.35, 1.3, 0.85) if fl > 0.5 else Color(0.55, 0.55, 0.7), shock * 0.3)
-	modulate = Color(tint.r, tint.g, tint.b, opacity)
+	var light := 3.8 if pose.get("white", false) else 1.0
+	modulate = Color(tint.r * light, tint.g * light, tint.b * light, opacity)
 	var jolt := Vector2(sin(_fire_t * 97.0), cos(_fire_t * 83.0)) * 7.0 * shock
 	position = Vector2(P("sx") + P("x"), P("sy") + P("y")) + jolt
 	rotation = P("lean") + P("rot")
@@ -160,7 +161,8 @@ func _process(_dt: float) -> void:
 		var G := _glove_of(sd)
 		var g: Part = _glove_p[sd]
 		g.position = Vector2(G.x, G.y)
-		g.scale = Vector2.ONE * maxf(0.3, G.z) * L("gloveScale", 1.0)
+		var stretch := clampf((float(G.z) - 1.1) * 0.16, -0.07, 0.18)
+		g.scale = Vector2(1.11 + stretch, 1.11 - stretch * 0.65) * maxf(0.3, G.z) * L("gloveScale", 1.0)
 		g.want(0)
 		for fp in _flame_p[sd]:
 			fp.visible = fire > 0.01
@@ -500,7 +502,12 @@ func _paint_arm(ci: CanvasItem, side: float) -> void:
 			col.a = (0.16 + 0.3 * glow.amount) * (1.0 - i / 4.0)
 			ci.draw_circle(gc, r * (1.3 + i * 0.35 + glow.amount * 0.3), col, true, -1.0, true)
 	var vel := Vector2(G.get("vx", 0.0), G.get("vy", 0.0))
-	if vel.length() > 2600:
+	if vel.length_squared() > 1800.0 * 1800.0:
+		var tail := vel.limit_length(4600.0) * 0.042
+		var edge := tail.orthogonal().normalized() * r * 0.62
+		for j in 3:
+			var start := gc + edge * (j - 1)
+			ci.draw_line(start, start - tail * (1.0 if j == 1 else 0.72), Color(1, 0.93, 0.67, 0.75), 5, true)
 		for i in range(3, 0, -1):
 			var sc: Color = _gloves.base
 			sc.a = 0.22 * (4 - i) / 3.0

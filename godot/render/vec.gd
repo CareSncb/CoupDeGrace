@@ -8,7 +8,7 @@ extends RefCounted
 const KEY := Vector2(-0.55, -0.83)
 const RIM := Vector2(0.9, -0.2)
 ## Manga ink: near-black, a little warm.
-const INK := Color(0.06, 0.03, 0.05)
+const INK := Color(0.035, 0.018, 0.05)
 ## Screen-tone hatching in the shadows: line spacing and direction (along the light).
 const HATCH_GAP := 8.0
 const HATCH_DIR := Vector2(0.83, -0.55)
@@ -181,7 +181,9 @@ static func stroke(ci: CanvasItem, pts: PackedVector2Array, col: Color, width: f
 
 ## Palette for one material: base, shade, deep (core shadow), light (highlight), rim, line.
 static func pal(base: Color, rim: Color = Color(0.55, 1.0, 0.85)) -> Dictionary:
-	var shade := base.darkened(0.28)
+	if base.s > 0.18:
+		base = Color.from_hsv(base.h, minf(1.0, base.s * 1.12), minf(1.0, base.v * 1.05), base.a)
+	var shade := base.darkened(0.34)
 	shade = Color.from_hsv(wrapf(shade.h - 0.025, 0.0, 1.0), minf(1.0, shade.s * 1.12), shade.v)
 	var deep := base.darkened(0.48)
 	deep = Color.from_hsv(wrapf(deep.h - 0.04, 0.0, 1.0), minf(1.0, deep.s * 1.2), deep.v)
@@ -190,9 +192,7 @@ static func pal(base: Color, rim: Color = Color(0.55, 1.0, 0.85)) -> Dictionary:
 	return {"base": base, "shade": shade, "deep": deep, "light": base.lightened(0.32), "rim": rim, "line": line}
 
 
-## Paints a volume in the shōnen manga style: a flat colour, one hard shadow away from the key
-## light with screen-tone hatching in it, a thin sharp highlight on the lit edge, a faint arena rim
-## light, then a near-black ink line that is heavier on the shadow side.
+## Three flat values, with one constant-width silhouette.
 ## depth: how round the volume reads (0..1).
 static func cel(ci: CanvasItem, poly: PackedVector2Array, p: Dictionary, line_w: float = 5.0, depth: float = 1.0, rim_amount: float = 1.0) -> void:
 	if poly.size() < 3: return
@@ -204,28 +204,16 @@ static func cel(ci: CanvasItem, poly: PackedVector2Array, p: Dictionary, line_w:
 	var k := size * 0.2 * depth
 	# hard shadow: the part of the shape not covered by itself shifted toward the light
 	var shadow := Geometry2D.clip_polygons(poly, translated(poly, KEY * k))
-	var sc: Color = p.shade.lerp(p.deep, 0.35)
-	fill_all(ci, shadow, sc)
-	# screen tone: hatching inside the big shadows
-	if size > 70 and depth > 0.4:
-		hatch(ci, shadow, bb, Color(INK, 0.32), 1.6)
-	# lit edge: a thin sharp sliver toward the light
-	if depth > 0.3 and size > 24:
-		var hl: Color = p.light
-		hl.a = 0.9
-		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, -KEY * maxf(2.5, size * 0.035))), hl)
-	if rim_amount > 0:
-		var r: Color = p.rim
-		r.a = 0.35 * rim_amount
-		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, RIM * size * 0.04)), r)
+	fill_all(ci, shadow, p.shade)
+	if depth > 0.3 and size > 24 and rim_amount > 0:
+		var offset := -KEY * maxf(3.0, size * 0.06)
+		fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, offset)), p.light)
 	ink(ci, poly, line_w)
 
 
-## The manga ink line: a heavier stroke shifted to the shadow side under a finer one.
 static func ink(ci: CanvasItem, poly: PackedVector2Array, line_w: float) -> void:
 	if line_w <= 0.0: return
-	outline(ci, translated(poly, -KEY * line_w * 0.3), INK, line_w * 1.25)
-	outline(ci, poly, INK, line_w * 0.8)
+	outline(ci, poly, INK, line_w * 1.45)
 
 
 ## A brush stroke: thin at both ends, full width in the middle (manga line work).

@@ -132,9 +132,10 @@ func _draw() -> void:
 	var k := Fx.pop_curve(minf(1.0, since * 3.0))
 	var a := 1.0 if since < 0.75 else 1.0 - (since - 0.75) / 0.2
 	var c := Vector2(-150, -420)
-	draw_set_transform(c, -0.08, Vector2.ONE * k)
+	var spring := sin(since * 28.0) * exp(-since * 9.0)
+	draw_set_transform(c, -0.08 + spring * 0.32, Vector2(1.0 + spring * 0.3, 1.0 - spring * 0.3) * k)
 	draw_colored_polygon(Fx.star(Vector2.ZERO, 92, 66, 12, 0.2), Color(Head.INK, a))
-	draw_colored_polygon(Fx.star(Vector2.ZERO, 82, 58, 12, 0.2), Color(1, 1, 1, a))
+	draw_colored_polygon(Fx.star(Vector2.ZERO, 82, 58, 12, 0.2), Color(1, 0.87, 0.18, a))
 	var txt := str(n)
 	draw_string_outline(_font, Vector2(-80, 30), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 92, 10, Color(Head.INK, a))
 	draw_string(_font, Vector2(-80, 30), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 92, Color("#e8242f", a))

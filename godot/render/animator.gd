@@ -98,7 +98,7 @@ func _update_face(dt: float, tgt: Dictionary) -> void:
 	var want: Dictionary = MOODS.get(tgt.get("mood", "confident"), MOODS.confident).duplicate()
 	for key in tgt.get("face", {}): want[key] = tgt.face[key]
 	# numeric features glide from one expression to the next; shapes switch
-	var r := minf(1.0, dt * 14.0)
+	var r := 1.0 - exp(-16.0 * dt)
 	for key in ["lid", "brow", "browIn", "sweat", "blush", "pupil"]:
 		face[key] = lerpf(float(face.get(key, 0.0)), float(want.get(key, 0.0 if key != "pupil" else 1.0)), r)
 	face.mouth = want.get("mouth", "flat")
@@ -135,7 +135,7 @@ static func ease_in_out(t: float) -> float: return t * t * (3.0 - 2.0 * t)
 static func curve(kind: String, t: float) -> float:
 	t = clampf(t, 0.0, 1.0)
 	match kind:
-		"linear": return t
+		"linear": return ease_in_out(t)
 		"in": return t * t
 		"out": return 1.0 - (1.0 - t) * (1.0 - t)
 		"out3": return 1.0 - pow(1.0 - t, 3.0)
@@ -325,7 +325,7 @@ static func _alive(P: Dictionary, time: float, amp: float, style: Dictionary) ->
 	P.x += sw * 6.0 * amp * float(style.get("sway", 1.0))
 	P.lean += sw * 0.018 * amp
 	var bounce: float = style.get("bounce", 0.0)
-	if bounce > 0: P.y -= absf(sin(time * PI * float(style.get("bounceRate", 2.0)))) * bounce * amp
+	if bounce > 0: P.y -= pow(sin(time * PI * float(style.get("bounceRate", 2.0))), 2) * bounce * 1.5 * amp
 	P.gLx += sin(time * 3.1) * 3.5 * amp
 	P.gLy += cos(time * 3.1) * 3.5 * amp
 	P.gRx += sin(time * 2.7 + 2.0) * 3.5 * amp
@@ -364,6 +364,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			id = "guard:" + zone
 			P = _guard_front(zone, style)
 			_alive(P, time, 1.0, style)
+			if o.state == "intro": Styles.gesture(String(def.id), P, time, 0.4)
 			if style.get("beat", false) and def.guard.has("period"):
 				# the metronome: sways and nods exactly on the beat of his guard swap
 				var beat := fmod(float(o.clock), float(def.guard.period)) / float(def.guard.period)
@@ -441,6 +442,8 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			P.lean = sin(time * 4.5) * 0.05
 			P.headRot = sin(time * 4.5) * 0.1
 			P.hip = sin(time * 4.5) * 12.0
+			var weight := sin(PI * t) if o.dur > 0 else 1.0
+			Styles.gesture(String(def.id), P, time, weight * (0.45 if def.get("stoic", false) else 1.0))
 			mood = "taunt"
 		"parry":
 			P = with(_guard_front("high", style), {"gLx": -34.0, "gLy": -190.0, "gRx": 34.0, "gRy": -190.0, "gLz": 1.1, "gRz": 1.1, "crouch": 6.0})
@@ -489,11 +492,14 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 				# the finish of the super or element that floored him (render/finish.gd)
 				var fb := Finish.body(String(memo.get("finish", "spin")), float(o.f), sf, time, _guard_front("high", style))
 				return {"id": "finish", "pose": fb.pose, "blend": fb.blend, "mood": fb.mood, "face": fb.face, "glow": null, "alpha": 1.0}
-			var u := 1.0 if o.state == "ko" else clampf((o.f - (sf if o.state == "down" else 0.0)) / 26.0, 0.0, 1.0)
+			var u := 1.0 if o.state == "ko" else clampf((o.f - 15.0) / 26.0, 0.0, 1.0)
 			if sf > 0.0 and o.state == "down": u = 1.0  # the finish already laid him down
 			# each boxer falls his own way (memo.fall, set by the fight from his id and the knockdown)
 			var fall := FALLS.get(String(memo.get("fall", "back")), FALLS.back) as Array
 			P = sample(fall, u, _guard_front("high", style))
+			if u >= 1.0:
+				P.headY += 3.0 * sin(time * 4.0)
+				P.gLy += 5.0 * sin(time * 3.0)
 			mood = "defeated" if o.state == "ko" or u > 0.6 else "down"
 			blend = 0.03
 		"getup":
@@ -526,11 +532,16 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			mood = "tired"
 		"victory":
 			P = with(_guard_front("high", style), {"gLx": 84.0, "gLy": -400.0 + sin(time * 8.0) * 10.0, "gRx": -84.0, "gRy": -400.0 + cos(time * 8.0) * 10.0, "gLz": 0.9, "gRz": 0.9})
-			P.y = -absf(sin(time * 6.0)) * 12.0
+			P.y = -pow(sin(time * 6.0), 2) * 25.0
+			P.twist = sin(time * 6.0) * 0.5
+			P.headRot = cos(time * 6.0) * 0.1
 			mood = "victory"
 		_:
 			P = _guard_front("high", style)
 	var fo := {"look": gaze, "damage": 1.0 - hr}
+	if mood == "pain" and t < 0.56:
+		fo["eyes"] = "pop"
+		P.squish = 0.23 * sin(PI * t / 0.56)
 	return {"id": id, "pose": P, "blend": blend, "mood": mood, "face": fo, "glow": glow, "alpha": alpha}
 
 
@@ -608,6 +619,10 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 		"idle", "block":
 			if p.state == "block":
 				P = with(P, {"gLx": -30.0, "gLy": -350.0, "gRx": 30.0, "gRy": -350.0, "gLz": 1.15, "gRz": 1.15, "crouch": 12.0, "y": 10.0, "headY": 8.0})
+				var brace := sin(PI * clampf(float(f) / maxf(1, T.block.startup * 2), 0.0, 1.0))
+				P.crouch += 10.0 * brace
+				P.gLy -= 14.0 * brace
+				P.gRy -= 14.0 * brace
 				blend = 0.04
 			_alive(P, time, 0.8 if p.state == "idle" else 0.3, {"sway": 0.8, "bounce": 5.0, "bounceRate": 1.6})
 		"punch", "super":
@@ -636,6 +651,16 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			var start := _guard_back()
 			var cock := resolve(K.cock, side, hand)
 			var contact := resolve(K.contact, side, hand)
+			# Right cross drives the shoulder through, left jab snaps back.
+			if not sup and kind == "jab" and hand == "R":
+				cock["twist"] = -0.85
+				cock["gRx"] = 106.0
+				contact["twist"] = 1.05
+				contact["headX"] = -26.0
+			elif kind == "hook":
+				cock["g" + hand + "x"] = side * 182.0
+			elif kind == "upper":
+				cock["crouch"] = 68.0
 			if local_f < su:
 				# anticipation: pull back, then explode toward the target, contact on the impact frame
 				P = sample([{"u": 0.45, "p": cock, "e": "out"}, {"u": 1.0, "p": contact, "e": "in"}], float(local_f) / su, start)
@@ -650,7 +675,8 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 		"dodge":
 			var sd := -1.0 if p.dodge_dir == "L" else 1.0
 			var u := float(f) / maxf(1, p.dur)
-			P = sample([{"u": 0.2, "p": {"x": sd * 230.0, "lean": sd * 0.26, "headX": sd * 26.0, "y": 14.0, "hip": sd * 20.0, "gLx": -74.0 + sd * 30.0, "gRx": 74.0 + sd * 30.0}, "e": "snap"},
+			P = sample([{"u": 0.055, "p": {"crouch": 14.0, "lean": -sd * 0.03}, "e": "out"},
+				{"u": 0.2, "p": {"x": sd * 230.0, "lean": sd * 0.26, "headX": sd * 26.0, "y": 14.0, "hip": sd * 20.0, "gLx": -74.0 + sd * 30.0, "gRx": 74.0 + sd * 30.0}, "e": "snap"},
 				{"u": 0.62, "p": {}, "e": "hold"}, {"u": 1.0, "p": _guard_back(), "e": "back"}], u, _guard_back())
 			blend = 0.02
 			if T.get("soapOn", false):
@@ -695,8 +721,9 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			P.x += sin(f * 1.3) * 10.0 * (1.0 - u)
 			blend = 0.02
 		"down", "ko":
-			var u := clampf(f / 40.0, 0.0, 1.0)
+			var u := 1.0 if p.state == "ko" else clampf((f - 10.0) / 30.0, 0.0, 1.0)
 			P = sample([{"u": 1.0, "p": {"y": 360.0, "lean": 0.2, "gLx": -120.0, "gLy": -200.0, "gRx": 120.0, "gRy": -200.0, "headY": 20.0}, "e": "in"}], u, _guard_back())
+			if u >= 1.0: P.headY += sin(time * 4.0) * 4.0
 			if phase == "count" and down_gauge > 0.0:
 				# struggling up: rises with the mashing gauge, shaking
 				P.y = lerpf(360.0, 60.0, clampf(down_gauge, 0.0, 1.0))
