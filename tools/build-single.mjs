@@ -7,7 +7,10 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORDER = [
   'core/rng.js', 'core/hit-resolve.js', 'core/player.js', 'core/opponent-ai.js', 'core/match.js',
-  'data/tuning.js', 'data/difficulty.js', 'data/opponents/metronome.js', 'data/opponents/bronze.js', 'data/opponents/argent.js', 'data/opponents/or.js', 'data/opponents/platine.js', 'data/roster.js', 'data/player-look.js',
+  'data/tuning.js', 'data/difficulty.js', 'data/opponents/metronome.js', 'data/opponents/bronze.js', 'data/opponents/argent.js', 'data/opponents/or.js', 'data/opponents/platine.js',
+  'data/opponents/legendes.js', 'data/opponents/sauvage.js', 'data/opponents/foraine.js',
+  'data/opponents/frisson.js', 'data/opponents/maison.js', 'data/opponents/aventure.js',
+  'data/opponents/bizarre.js', 'data/opponents/secret.js', 'data/throws.js', 'data/roster.js', 'data/player-look.js',
   'render/rig.js', 'render/animator.js', 'render/arena.js', 'render/fx.js', 'render/renderer.js',
   'ui/hud.js', 'ui/screens.js', 'input/input.js', 'audio/sfx.js', 'save/save.js', 'main.js',
 ];
