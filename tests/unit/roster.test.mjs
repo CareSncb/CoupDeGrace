@@ -271,8 +271,16 @@ test('Cóndor: out of reach in the air, only ducking avoids the dive', () => {
 for (const def of ALL) {
   test(`a full bot fight against ${def.nickname} ends cleanly`, () => {
     const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.normal, seed: 11 });
-    for (let i = 0; i < 60 * 60 * 10 && m.phase !== 'over'; i++) { m.step(bot(m, i)); m.drainEvents(); }
+    for (let i = 0; i < 60 * 60 * 10 && m.phase !== 'over'; i++) {
+      m.step(bot(m, i));
+      m.drainEvents();
+      if (m.phase !== 'fight') continue;
+      for (const fighter of [m.player, m.opp]) {
+        if (fighter.dur > 0) assert.ok(fighter.f <= fighter.dur, def.id + ': overdue ' + fighter.state);
+      }
+    }
     assert.equal(m.phase, 'over');
+    assert.equal(m.result.winner, 'player', def.id + ': no win for the reference bot');
     assert.ok(Number.isFinite(m.opp.health) && Number.isFinite(m.player.health));
     test.diagnostic?.(`${def.nickname}: ${m.result.winner} by ${m.result.method} in round ${m.result.round}`);
     console.log(`  [bot] ${def.nickname}: ${m.result.winner} — ${m.result.method}, round ${m.result.round}, ${m.result.seconds}s`);

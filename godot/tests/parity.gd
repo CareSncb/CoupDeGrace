@@ -11,7 +11,7 @@ func _init() -> void:
 			while i < 60 * 60 * 10 and m.phase != "over":
 				m.step(Bot.input(m, i)); m.drain_events()
 				if i % 60 == 0:
-					print("%s %d %d %s %.6f %.6f %s %s %.6f" % [id, seed_value, i, m.phase, m.player.health, m.opp.health, m.player.state, m.opp.state, m.player.meter])
+					print("%s %d %d %s %.6f %.6f %s %s %.6f %.6f %d" % [id, seed_value, i, m.phase, m.player.health, m.opp.health, m.player.state, m.opp.state, m.player.meter, m.player.stamina, int(m.player.winded)])
 				i += 1
 			print("%s %d END %s %s %d %d" % [id, seed_value, m.result.winner, m.result.method, m.result.round, m.result.seconds])
 	# the Légende level, with the ice and lightning elements and every super
