@@ -131,7 +131,8 @@ export class Match {
     if (!pu.super) { o.memory.lastZones.push(pu.high ? 'high' : 'low'); if (o.memory.lastZones.length > 6) o.memory.lastZones.shift(); }
     if (v.parry) {
       // thrown into a parry stance: turned aside, and the answer comes at once
-      p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
+      p.setState('recoil', T.punch.blockedRecoil);
+      if (!['duck', 'dodge'].includes(p.buffer?.type)) p.buffer = null;
       s.combo = 0;
       o.parried(ev);
       this.freeze = T.hitstop.counter;
@@ -140,7 +141,8 @@ export class Match {
     const r = resolvePunchOnOpponent(pu, v);
     if (r.result === 'whiff') { ev.push({ type: 'whiff' }); return; }
     if (r.result === 'blocked') {
-      p.setState('recoil', T.punch.blockedRecoil); p.buffer = null;
+      p.setState('recoil', T.punch.blockedRecoil);
+      if (!['duck', 'dodge'].includes(p.buffer?.type)) p.buffer = null;
       s.blocked++; s.combo = 0;
       o.onPunched('blocked', ev);
       ev.push({ type: 'blocked', by: 'opp', hand: pu.hand, high: pu.high, super: pu.super });

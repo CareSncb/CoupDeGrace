@@ -41,7 +41,7 @@ export class Player {
   addMeter(n) { this.meter = Math.max(0, Math.min(this.t.meter.perCharge * this.t.meter.charges, this.meter + n)); }
 
   /**
-   * Records this frame's input. Pressed actions go to the buffer (the latest wins).
+   * Records this frame's input. Pressed actions go to the buffer (defense takes priority).
    * @param {{left?,right?,down?,up?,duck?,punchL?,punchR?,super?}} inp
    * @param {boolean} frozen during hit-stop the buffer does not age
    */
@@ -54,10 +54,12 @@ export class Player {
       // the paralysed arm does not answer; hammering its button shakes it free sooner
       this.lock = Math.max(1, this.lock - this.t.lock.shake); a = null;
     }
-    if (inp.super) a = { type: 'super', hand: 'R' };
+    if (inp.super && this.charges >= 1) a = { type: 'super', hand: 'R' };
     if (inp.duck) a = { type: 'duck' };
     if (inp.left) a = { type: 'dodge', dir: 'L' };
     if (inp.right) a = { type: 'dodge', dir: 'R' };
+    // A follow-up punch cannot steal a queued escape during hit-stop or recovery.
+    if (['duck', 'dodge'].includes(this.buffer?.type) && ['punch', 'super'].includes(a?.type)) a = null;
     if (a) {
       if (a.type === 'punch' || a.type === 'super') a.high = this.upHeld;
       this.buffer = a; this.bufAge = 0;

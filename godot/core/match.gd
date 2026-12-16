@@ -175,7 +175,8 @@ func resolve_punch(pu: Dictionary) -> void:
 		if o.memory.lastZones.size() > 6: o.memory.lastZones.pop_front()
 	if v.get("parry", false):
 		# thrown into a parry stance: turned aside, and the answer comes at once
-		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
+		p.set_state("recoil", int(T.punch.blockedRecoil))
+		if p.buffer != null and p.buffer.type not in ["duck", "dodge"]: p.buffer = null
 		s.combo = 0
 		o.parried(ev)
 		freeze = int(T.hitstop.counter)
@@ -185,7 +186,8 @@ func resolve_punch(pu: Dictionary) -> void:
 		ev.append({"type": "whiff"})
 		return
 	if r.result == "blocked":
-		p.set_state("recoil", int(T.punch.blockedRecoil)); p.buffer = null
+		p.set_state("recoil", int(T.punch.blockedRecoil))
+		if p.buffer != null and p.buffer.type not in ["duck", "dodge"]: p.buffer = null
 		s.blocked += 1; s.combo = 0
 		o.on_punched("blocked", ev)
 		ev.append({"type": "blocked", "by": "opp", "hand": pu.hand, "high": pu.high, "super": pu.super})

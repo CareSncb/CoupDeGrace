@@ -78,10 +78,12 @@ func read_input(inp: Dictionary, frozen: bool = false) -> void:
 	if a != null and lock > 0 and a.hand == lock_hand:
 		# the paralysed arm does not answer; hammering its button shakes it free sooner
 		lock = maxi(1, lock - int(t.lock.shake)); a = null
-	if inp.get("super", false): a = {"type": "super", "hand": "R"}
+	if inp.get("super", false) and charges() >= 1: a = {"type": "super", "hand": "R"}
 	if inp.get("duck", false): a = {"type": "duck"}
 	if inp.get("left", false): a = {"type": "dodge", "dir": "L"}
 	if inp.get("right", false): a = {"type": "dodge", "dir": "R"}
+	if buffer != null and buffer.type in ["duck", "dodge"] and a != null and a.type in ["punch", "super"]:
+		a = null
 	if a != null:
 		if a.type == "punch" or a.type == "super":
 			a["high"] = up_held
