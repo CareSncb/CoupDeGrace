@@ -76,6 +76,7 @@ func fight_step() -> void:
 	for i in 2:
 		var n0 := events.size()
 		var imp = p[i].tick(events)
+		if imp != null and imp.get("blow", 0) > 0: stats[i].thrown += 1
 		for k in range(n0, events.size()):
 			events[k]["who"] = i
 			if events[k].type == "punch" or events[k].type == "super": stats[i].thrown += 1

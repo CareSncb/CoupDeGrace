@@ -107,6 +107,8 @@ export class Match {
     if (this.maybeGag() && this.phase !== 'fight') return;
     const n0 = ev.length;
     const punch = p.tick(ev);
+    // The activation counts the first blow. Count later blows only if actually thrown.
+    if (punch?.blow > 0) this.stats.thrown++;
     p.pace(ev);
     for (let i = n0; i < ev.length; i++) {
       if (ev[i].type === 'punch' || ev[i].type === 'super') this.stats.thrown++;

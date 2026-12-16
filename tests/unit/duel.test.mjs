@@ -71,3 +71,11 @@ test('duel: same inputs, same fight (lockstep determinism) and a KO ends it', ()
   assert.equal(x.phase, 'over');
   assert.ok(['KO', 'KO technique', 'Décision'].includes(x.result.method));
 });
+
+test('duel: super accuracy counts each blow', () => {
+  const d = fresh();
+  d.p[0].addMeter(TUNING.meter.perCharge);
+  run(d, 120, { super: true });
+  assert.equal(d.stats[0].thrown, TUNING.super.levels[0].hits);
+  assert.equal(d.stats[0].landed, d.stats[0].thrown);
+});

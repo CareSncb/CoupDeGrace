@@ -56,6 +56,8 @@ export class Duel {
     const hits = this.p.map((pl, i) => {
       const n0 = ev.length;
       const imp = pl.tick(ev);
+      // The activation counts the first blow. Count later blows only if actually thrown.
+      if (imp?.blow > 0) this.stats[i].thrown++;
       for (let k = n0; k < ev.length; k++) {
         ev[k].who = i;
         if (ev[k].type === 'punch' || ev[k].type === 'super') this.stats[i].thrown++;

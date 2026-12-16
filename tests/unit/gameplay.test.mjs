@@ -130,3 +130,17 @@ test('sub-step display frames retain high punches exactly once without repeating
   assert.equal(step.debug, false);
   assert.equal(input.collect().punchL, false);
 });
+
+test('super accuracy counts each blow once and stops counting on knockout', () => {
+  for (const health of [1, 100]) {
+    const m = fight();
+    m.opp.health = health;
+    m.opp.setState('recover', 100);
+    m.player.addMeter(TUNING.meter.perCharge);
+    m.step({ super: true });
+    for (let i = 0; i < 180 && m.player.state === 'super'; i++) m.step({});
+    assert.equal(m.stats.supers, 1);
+    assert.equal(m.stats.thrown, health === 1 ? 1 : TUNING.super.levels[0].hits);
+    assert.equal(m.stats.thrown, m.stats.landed);
+  }
+});

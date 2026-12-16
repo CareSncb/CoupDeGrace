@@ -145,6 +145,7 @@ func fight_step() -> void:
 	if maybe_gag() and phase != "fight": return
 	var n0 := ev.size()
 	var punch = p.tick(ev)
+	if punch != null and punch.get("blow", 0) > 0: stats.thrown += 1
 	p.pace(ev)
 	for i in range(n0, ev.size()):
 		if ev[i].type == "punch" or ev[i].type == "super": stats.thrown += 1
