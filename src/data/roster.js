@@ -62,15 +62,18 @@ export function findOpponent(id) {
   return undefined;
 }
 
-/** A circuit opens when every boxer of the previous one is beaten. */
-export function circuitUnlocked(index, beaten) {
+/** The same prerequisite drives both the lock message and the menu action. */
+export function requiredCircuit(index) {
   const c = CIRCUITS[index];
-  if (c.bonus && c.after) return CIRCUITS.find((x) => x.id === c.after).opponents.every((o) => beaten[o.id]);
-  if (index === 0 || c.bonus) return true;
+  if (c.bonus) return c.after ? CIRCUITS.find(x => x.id === c.after) : null;
   let k = index - 1;
-  while (k > 0 && CIRCUITS[k].bonus) k--; // a bonus circuit does not stand in the way
-  const prev = CIRCUITS[k];
-  return prev.opponents.length > 0 && prev.opponents.every((o) => beaten[o.id]);
+  while (k >= 0 && CIRCUITS[k].bonus) k--;
+  return CIRCUITS[k] ?? null;
+}
+
+export function circuitUnlocked(index, beaten) {
+  const prev = requiredCircuit(index);
+  return !prev || (prev.opponents.length > 0 && prev.opponents.every(o => beaten[o.id]));
 }
 
 /** Inside an open circuit, a boxer opens when the one before is beaten. */

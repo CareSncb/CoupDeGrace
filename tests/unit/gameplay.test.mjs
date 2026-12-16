@@ -1,3 +1,4 @@
+import { cardPosition } from '../../src/ui/screens.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -142,5 +143,15 @@ test('super accuracy counts each blow once and stops counting on knockout', () =
     assert.equal(m.stats.supers, 1);
     assert.equal(m.stats.thrown, health === 1 ? 1 : TUNING.super.levels[0].hits);
     assert.equal(m.stats.thrown, m.stats.landed);
+  }
+});
+
+test('every circuit and fighter stays inside the web canvas when selected', () => {
+  for (const list of [CIRCUITS, ...CIRCUITS.map(c => c.opponents)]) {
+    for (let selected = 0; selected < list.length; selected++) {
+      const slots = list.map((_, i) => cardPosition(i, selected, list.length));
+      assert.ok(slots[selected] >= 150 && slots[selected] <= 1130);
+      assert.equal(new Set(slots.filter(x => x !== null)).size, Math.min(list.length, 4));
+    }
   }
 });

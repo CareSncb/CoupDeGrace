@@ -1,3 +1,4 @@
+import { circuitUnlocked, requiredCircuit, opponentUnlocked } from '../data/roster.js';
 import { text, hint } from './hud.js';
 import { drawBoxer } from '../render/rig.js';
 
@@ -35,28 +36,38 @@ export function drawTitle(ctx, t, s) {
     '◀ ▶ ou L1 R1 esquive · ▼ garde · Y ou L2 se baisser · X / A poings (▲ = visage) · B ou R2 coup de grâce · START pause'), 640, 680, 18, '#bfb4d6', 'center', 600, 3);
 }
 
-/** Circuit choice: four plates, locked ones greyed, the unbuilt ones marked "bientôt". */
+/** Keep the four existing card slots and move the window with the selection. */
+export function cardPosition(index, selected, total) {
+  const count = Math.min(4, total);
+  const first = Math.max(0, Math.min(selected - 1, total - count));
+  if (index < first || index >= first + count) return null;
+  return 640 + (index - first - (count - 1) / 2) * 310;
+}
+
 export function drawCircuits(ctx, t, circuits, sel, beaten) {
   backdrop(ctx, t, 220);
   text(ctx, 'CHOISIS TON CIRCUIT', 640, 90, 60, '#ffe27a', 'center', 900, 10);
   circuits.forEach((c, i) => {
-    const x = 175 + i * 310, y = 360, on = i === sel;
-    const open = i === 0 || (circuits[i - 1].opponents.length > 0 && circuits[i - 1].opponents.every((o) => beaten[o.id]));
+    const x = cardPosition(i, sel, circuits.length), y = 360, on = i === sel;
+    if (x === null) return;
+    const open = circuitUnlocked(i, beaten);
     const built = c.opponents.length > 0;
     const done = built && c.opponents.filter((o) => beaten[o.id]).length;
     ctx.save(); ctx.translate(x, y + (on ? Math.sin(t * 4) * 6 : 0)); ctx.scale(on ? 1.08 : 1, on ? 1.08 : 1);
     ctx.fillStyle = open && built ? c.color : '#3a3346'; ctx.strokeStyle = on ? '#ffffff' : '#100a12'; ctx.lineWidth = on ? 8 : 5;
     ctx.beginPath(); ctx.roundRect(-130, -170, 260, 340, 22); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.roundRect(-110, -60, 220, 200, 14); ctx.fill();
-    text(ctx, c.name.replace('Circuit ', '').toUpperCase(), 0, -110, 40, '#100a12', 'center', 900, 0);
+    const label = c.name.replace('Circuit ', '').toUpperCase();
+    text(ctx, label, 0, -110, Math.min(40, 340 / label.length), '#100a12', 'center', 900, 0);
     if (!built) { text(ctx, 'BIENTÔT', 0, 20, 34, '#bfb4d6'); text(ctx, `${c.upcoming?.length ?? 4} boxeurs`, 0, 70, 22, '#8a7fa6', 'center', 700, 3); }
-    else if (!open) { text(ctx, '🔒', 0, 20, 60, '#ffffff'); text(ctx, 'Bats le circuit', 0, 80, 20, '#bfb4d6', 'center', 700, 3); text(ctx, 'précédent', 0, 106, 20, '#bfb4d6', 'center', 700, 3); }
+    else if (!open) { text(ctx, '🔒', 0, 20, 60, '#ffffff'); text(ctx, 'Termine d’abord', 0, 80, 20, '#bfb4d6', 'center', 700, 3); text(ctx, requiredCircuit(i).name, 0, 106, 18, '#bfb4d6', 'center', 700, 3); }
     else {
       text(ctx, `${done} / ${c.opponents.length}`, 0, 20, 54, '#ffffff');
       text(ctx, done === c.opponents.length ? 'CEINTURE !' : 'victoires', 0, 80, 24, done === c.opponents.length ? '#ffe27a' : '#e8e0f5', 'center', 800, 4);
     }
     ctx.restore();
   });
+  text(ctx, (sel + 1) + ' / ' + circuits.length, 640, 590, 23, '#ffffff');
   text(ctx, hint('← → choisir · ENTRÉE valider · ÉCHAP retour', '◀ ▶ choisir · A valider · B retour'), 640, 660, 24, '#bfb4d6', 'center', 600, 3);
 }
 
@@ -64,10 +75,11 @@ export function drawCircuits(ctx, t, circuits, sel, beaten) {
 export function drawSelect(ctx, t, circuits, ci, sel, save) {
   const c = circuits[ci];
   backdrop(ctx, t, 300);
-  text(ctx, c.name.toUpperCase(), 640, 70, 50, c.color, 'center', 900, 10);
+  text(ctx, c.name.toUpperCase() + (c.opponents.length > 4 ? ' · ' + (sel + 1) + '/' + c.opponents.length : ''), 640, 70, 50, c.color, 'center', 900, 10);
   c.opponents.forEach((o, i) => {
-    const x = 175 + i * 310, on = i === sel;
-    const open = i === 0 || !!save.beaten[c.opponents[i - 1].id];
+    const x = cardPosition(i, sel, c.opponents.length), on = i === sel;
+    if (x === null) return;
+    const open = opponentUnlocked(ci, i, save.beaten);
     ctx.save(); ctx.translate(x, 0);
     ctx.fillStyle = on ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)'; ctx.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,0.15)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(-140, 110, 280, 480, 20); ctx.fill(); ctx.stroke();
@@ -84,7 +96,7 @@ export function drawSelect(ctx, t, circuits, ci, sel, save) {
     } else text(ctx, '?', 0, 480, 60, '#8a7fa6');
     ctx.restore();
   });
-  const o = c.opponents[sel], open = sel === 0 || !!save.beaten[c.opponents[sel - 1].id];
+  const o = c.opponents[sel], open = opponentUnlocked(ci, sel, save.beaten);
   if (open) text(ctx, `Point faible : ${o.weaknessText.split(':')[0].split('.')[0]}…`, 640, 630, 20, '#e8e0f5', 'center', 600, 3);
   text(ctx, open ? hint('← → choisir · ENTRÉE combattre · ÉCHAP retour', '◀ ▶ choisir · A combattre · B retour') : 'Bats d’abord l’adversaire précédent', 640, 680, 22, '#bfb4d6', 'center', 600, 3);
 }
