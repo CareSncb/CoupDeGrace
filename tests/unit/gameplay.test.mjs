@@ -28,3 +28,16 @@ test('escape survives a blocked punch, hit-stop and an impatient follow-up', () 
     assert.equal(m.player.defense(), i >= TUNING.dodge.invulnFrom && i <= TUNING.dodge.invulnTo ? 'dodgeL' : null);
   }
 });
+
+test('sampling random guard at different display rates never changes the fight', () => {
+  const d = roster.find(o => o.guard.mode === 'random');
+  const a = fight(d), b = fight(d);
+  for (let i = 0; i < 1200; i++) {
+    a.opp.guardZone();
+    a.opp.guardZone();
+    if (i % 3 === 0) b.opp.guardZone();
+    a.step({}); b.step({});
+    assert.deepEqual(a.drainEvents(), b.drainEvents());
+    assert.equal(a.rng.s, b.rng.s);
+  }
+});

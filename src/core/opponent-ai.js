@@ -1,3 +1,5 @@
+import { Rng } from './rng.js';
+
 /**
  * Data-driven opponent. Its behaviour comes entirely from its definition (data/opponents/*.js):
  * phases chosen by health and knockdowns, weighted patterns of steps (wait, move, feint, taunt),
@@ -19,7 +21,7 @@ export class Opponent {
     this.clock = 0; this.phase = 0;
     /** Player habits, for adaptive opponents (phase 5). */
     this.memory = { dodgeL: 0, dodgeR: 0, duck: 0, block: 0, lastZones: [], lastDodges: [], guardFrames: 0 };
-    this.randomGuard = null; this.randomGuardIdx = -1; this.healing = 0;
+    this.guardSeed = rng.s; this.healing = 0;
     /** Patterns since the last special one, and the moves thrown this fight (see next()). */
     this.sinceSpecial = 0; this.thrown = new Set();
     /** Frozen by ice punches (frames left: he moves slower), and angry (difficulty rageAt). */
@@ -48,10 +50,9 @@ export class Opponent {
     const g = this.def.guard;
     if (g.mode === 'alternate') return Math.floor(this.clock / g.period) % 2 ? g.second : g.first;
     if (g.mode === 'random') {
-      // a new guard each period, drawn from the seeded generator
+      // Rendering may query any period without advancing the combat RNG.
       const idx = Math.floor(this.clock / g.period);
-      if (idx !== this.randomGuardIdx) { this.randomGuardIdx = idx; this.randomGuard = this.rng.next() < 0.5 ? g.first : g.second; }
-      return this.randomGuard;
+      return new Rng(this.guardSeed + 65537 + idx).next() < 0.5 ? g.first : g.second;
     }
     if (g.mode === 'adaptive') {
       // covers the zone the player aimed at most in their last three punches

@@ -17,8 +17,7 @@ var clock := 0
 var phase := 0
 ## Player habits, for adaptive opponents.
 var memory := {"dodgeL": 0, "dodgeR": 0, "duck": 0, "block": 0, "lastZones": [], "lastDodges": [], "guardFrames": 0}
-var random_guard := ""
-var random_guard_idx := -1
+var guard_seed: int
 var healing := 0.0
 var weak_hits := 0      # weak-spot exploits since his last weak-spot knockdown
 var crashed := false    # in the opening after a missed charge
@@ -46,6 +45,7 @@ var dur := 0
 
 func _init(definition: Dictionary, random: Rng, difficulty: Dictionary) -> void:
 	def = definition; rng = random; diff = difficulty
+	guard_seed = rng.s
 	health = float(def.health)
 	reset_for_round()
 
@@ -82,12 +82,9 @@ func guard_zone() -> String:
 		"alternate":
 			return g.second if int(floor(clock / float(g.period))) % 2 else g.first
 		"random":
-			# a new guard each period, drawn from the seeded generator
+			# Rendering must never consume the combat RNG.
 			var idx := int(floor(clock / float(g.period)))
-			if idx != random_guard_idx:
-				random_guard_idx = idx
-				random_guard = g.first if rng.next() < 0.5 else g.second
-			return random_guard
+			return g.first if Rng.new(guard_seed + 65537 + idx).next() < 0.5 else g.second
 		"adaptive":
 			# covers the zone the player aimed at most in their last three punches
 			var z: Array = (memory.lastZones as Array).slice(-3)
