@@ -28,7 +28,7 @@ export function drawTitle(ctx, t, s) {
   text(ctx, 'Difficulté', 640, 420, 28, '#ffffff');
   s.diffs.forEach((d, i) => {
     const sel = i === s.diffIndex;
-    text(ctx, (sel ? '◀ ' : '') + d.label + (sel ? ' ▶' : ''), 640 + (i - 1) * 260, 470, sel ? 38 : 28, sel ? '#9dffe0' : '#8a7fa6');
+    text(ctx, (sel ? '◀ ' : '') + d.label + (sel ? ' ▶' : ''), 640 + (i - (s.diffs.length - 1) / 2) * 260, 470, sel ? 38 : 28, sel ? '#9dffe0' : '#8a7fa6');
   });
   if (Math.floor(t * 2) % 2 === 0) text(ctx, hint('ENTRÉE pour commencer', 'A pour commencer'), 640, 580, 34, '#ffffff');
   text(ctx, hint('← → esquive · ↓ garde · Espace se baisser · X / C poings (↑ = visage) · V coup de grâce · Échap pause',

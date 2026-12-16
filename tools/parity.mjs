@@ -39,7 +39,7 @@ for (const c of CIRCUITS) for (const def of c.opponents) for (const seed of [11,
   const els = ['glace', 'foudre', 'feu'];
   let k = 0;
   for (const c of CIRCUITS) for (const def of c.opponents) {
-    const m = new Match({ tuning: TUNING, opponent: def, difficulty: DIFFICULTY.legende, seed: 7, element: els[k % 3], superLevel: 1 + (k % TUNING.super.levels.length) });
+    const m = new Match({ ...applyMods(TUNING, DIFFICULTY.legende, DIFFICULTY.legende.mods), opponent: def, seed: 7, element: els[k % 3], superLevel: 1 + (k % TUNING.super.levels.length) });
     let i = 0;
     for (; i < 60 * 60 * 10 && m.phase !== 'over'; i++) {
       m.step(bot(m, i)); m.drainEvents();

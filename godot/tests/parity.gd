@@ -18,7 +18,9 @@ func _init() -> void:
 	var els := ["glace", "foudre", "feu"]
 	var kk := 0
 	for id in GameData.all_opponent_ids():
-		var m := Match.new(T, GameData.opponent(id), GameData.difficulty("legende"), 7, 1 + (kk % (T.super.levels as Array).size()), els[kk % 3])
+		var level := GameData.difficulty("legende")
+		var expert := Modes.apply_mods(T, level, level.mods)
+		var m := Match.new(expert[0], GameData.opponent(id), expert[1], 7, 1 + (kk % (T.super.levels as Array).size()), els[kk % 3])
 		var i := 0
 		while i < 60 * 60 * 10 and m.phase != "over":
 			m.step(Bot.input(m, i)); m.drain_events()

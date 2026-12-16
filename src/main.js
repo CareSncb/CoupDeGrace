@@ -1,4 +1,5 @@
 import { Match } from './core/match.js';
+import { applyMods } from './data/modes.js';
 import { TUNING } from './data/tuning.js';
 import { DIFFICULTY, DIFFICULTY_ORDER } from './data/difficulty.js';
 import { CIRCUITS, circuitUnlocked, opponentUnlocked } from './data/roster.js';
@@ -27,7 +28,7 @@ window.__cdg = game; // inspection hook for debugging and automated checks
 function startFight() {
   const diff = DIFFICULTY[DIFFICULTY_ORDER[game.diffIndex]];
   game.seed = (Date.now() & 0xffff) || 1;
-  game.match = new Match({ tuning: TUNING, opponent: game.opponent, difficulty: diff, seed: game.seed });
+  game.match = new Match({ ...applyMods(TUNING, diff, diff.mods), opponent: game.opponent, seed: game.seed });
   game.renderer = new Renderer(ctx); game.hud = new Hud();
   game.screen = 'fight'; game.paused = false; game.acc = 0; game.newBest = false;
 }
@@ -56,7 +57,7 @@ function frameLogic(dt) {
   switch (game.screen) {
     case 'title':
       if (inp.left) { game.diffIndex = Math.max(0, game.diffIndex - 1); sfx.menu(); }
-      if (inp.right) { game.diffIndex = Math.min(2, game.diffIndex + 1); sfx.menu(); }
+      if (inp.right) { game.diffIndex = Math.min(DIFFICULTY_ORDER.length - 1, game.diffIndex + 1); sfx.menu(); }
       if (inp.confirm || inp.punchR) { save.difficulty = game.diffIndex; writeSave(save); game.screen = 'circuits'; sfx.menu(); }
       break;
     case 'circuits':
