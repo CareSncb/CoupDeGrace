@@ -30,7 +30,7 @@ for (const c of CIRCUITS) for (const def of c.opponents) for (const seed of [11,
   let i = 0;
   for (; i < 60 * 60 * 10 && m.phase !== 'over'; i++) {
     m.step(bot(m, i)); m.drainEvents();
-    if (i % 60 === 0) out.push(`${def.id} ${seed} ${i} ${m.phase} ${m.player.health.toFixed(6)} ${m.opp.health.toFixed(6)} ${m.player.state} ${m.opp.state} ${m.player.meter.toFixed(6)} ${m.player.stamina.toFixed(6)} ${Number(m.player.winded)}`);
+    if (i % 60 === 0) out.push(`${def.id} ${seed} ${i} ${m.phase} ${m.player.health.toFixed(6)} ${m.opp.health.toFixed(6)} ${m.player.state} ${m.opp.state} ${m.player.meter.toFixed(6)} ${m.player.stamina.toFixed(6)} ${Number(m.player.winded)} ${m.stats.thrown} ${m.stats.landed}`);
   }
   out.push(`${def.id} ${seed} END ${m.result.winner} ${m.result.method} ${m.result.round} ${m.result.seconds}`);
 }
