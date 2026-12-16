@@ -88,6 +88,7 @@ func _ready() -> void:
 	var save0 := GameData.load_save()
 	if save0.get("mirror", false) or cap.has("mirror"): def = Modes.mirror_def(def)  # MODE MIROIR: he is left-handed
 	var look: Dictionary = def.look.duplicate(true)
+	Styles.dress(opp_id, look)
 	look["jaw"] = Styles.of(opp_id).get("jaw", "square")
 	look["nose"] = Styles.of(opp_id).get("nose", "")
 	# the locker: the item's mods go into copies of the tuning (captures: --item=id --gloves=id)

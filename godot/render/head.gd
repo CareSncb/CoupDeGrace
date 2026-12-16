@@ -28,6 +28,14 @@ static func draw(ci: CanvasItem, pose: Dictionary, look: Dictionary, skin: Dicti
 		Vec.cel(ci, ear, skin, 4, 0.6, 0.4)
 		if not back: Vec.stroke(ci, Vec.path(Vector2(sd * 44, -4)).quad(Vector2(sd * 49, 6), Vector2(sd * 44, 14)).done(), skin.deep, 2.5)
 	var shape := _head_shape(String(look.get("jaw", "square")))
+	if not back and face.get("eyes") == "pop":
+		# Bulge only the struck cheek, leaving the forehead and costume aligned.
+		var side := 1.0 if float(pose.get("headRot", 0.0)) < 0.0 else -1.0
+		for i in shape.size():
+			var pt := shape[i]
+			if pt.x * side > 0:
+				pt.x += side * 16.0 * exp(-pow((pt.y - 20.0) / 17.0, 2.0))
+				shape[i] = pt
 	Vec.cel(ci, shape, skin, 5.5, 0.75)
 	var flash: float = float(pose.get("flash", 0.0))
 	if flash > 0: Vec.fill(ci, shape, Color(1, 1, 1, flash * 0.78))

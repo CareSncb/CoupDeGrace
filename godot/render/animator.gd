@@ -364,6 +364,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			id = "guard:" + zone
 			P = _guard_front(zone, style)
 			_alive(P, time, 1.0, style)
+			if o.state == "intro": Styles.gesture(String(def.id), P, time, 0.4)
 			if style.get("beat", false) and def.guard.has("period"):
 				# the metronome: sways and nods exactly on the beat of his guard swap
 				var beat := fmod(float(o.clock), float(def.guard.period)) / float(def.guard.period)
@@ -441,24 +442,8 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			P.lean = sin(time * 4.5) * 0.05
 			P.headRot = sin(time * 4.5) * 0.1
 			P.hip = sin(time * 4.5) * 12.0
-			# Stable cadence per fighter. Keep the stance and handedness of the style.
-			var signature := absi(String(def.id).hash())
-			var beat := sin(time * (5.0 + 0.13 * (signature % 31)))
-			if def.get("stoic", false):
-				P.headRot *= 0.25
-				P.gLx = 78.0
-				P.gLy = -240.0
-			elif signature % 3 == 0:
-				P.gRy = -320.0 + beat * 42.0
-				P.gLy -= beat * 42.0
-				P.twist = beat * 0.7
-			elif signature % 3 == 1:
-				P.gLz += 0.38 * (1.0 + beat)
-				P.headX = -beat * 18.0
-			else:
-				P.y = -28.0 * beat * beat
-				P.gRx -= beat * 45.0
-				P.headRot += beat * 0.14
+			var weight := sin(PI * t) if o.dur > 0 else 1.0
+			Styles.gesture(String(def.id), P, time, weight * (0.45 if def.get("stoic", false) else 1.0))
 			mood = "taunt"
 		"parry":
 			P = with(_guard_front("high", style), {"gLx": -34.0, "gLy": -190.0, "gRx": 34.0, "gRy": -190.0, "gLz": 1.1, "gRz": 1.1, "crouch": 6.0})
