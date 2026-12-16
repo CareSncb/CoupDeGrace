@@ -507,11 +507,14 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 				# the finish of the super or element that floored him (render/finish.gd)
 				var fb := Finish.body(String(memo.get("finish", "spin")), float(o.f), sf, time, _guard_front("high", style))
 				return {"id": "finish", "pose": fb.pose, "blend": fb.blend, "mood": fb.mood, "face": fb.face, "glow": null, "alpha": 1.0}
-			var u := 1.0 if o.state == "ko" else clampf((o.f - (sf if o.state == "down" else 0.0)) / 26.0, 0.0, 1.0)
+			var u := 1.0 if o.state == "ko" else clampf((o.f - 15.0) / 26.0, 0.0, 1.0)
 			if sf > 0.0 and o.state == "down": u = 1.0  # the finish already laid him down
 			# each boxer falls his own way (memo.fall, set by the fight from his id and the knockdown)
 			var fall := FALLS.get(String(memo.get("fall", "back")), FALLS.back) as Array
 			P = sample(fall, u, _guard_front("high", style))
+			if u >= 1.0:
+				P.headY += 3.0 * sin(time * 4.0)
+				P.gLy += 5.0 * sin(time * 3.0)
 			mood = "defeated" if o.state == "ko" or u > 0.6 else "down"
 			blend = 0.03
 		"getup":
@@ -544,7 +547,9 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 			mood = "tired"
 		"victory":
 			P = with(_guard_front("high", style), {"gLx": 84.0, "gLy": -400.0 + sin(time * 8.0) * 10.0, "gRx": -84.0, "gRy": -400.0 + cos(time * 8.0) * 10.0, "gLz": 0.9, "gRz": 0.9})
-			P.y = -absf(sin(time * 6.0)) * 12.0
+			P.y = -pow(sin(time * 6.0), 2) * 25.0
+			P.twist = sin(time * 6.0) * 0.5
+			P.headRot = cos(time * 6.0) * 0.1
 			mood = "victory"
 		_:
 			P = _guard_front("high", style)
@@ -731,8 +736,9 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			P.x += sin(f * 1.3) * 10.0 * (1.0 - u)
 			blend = 0.02
 		"down", "ko":
-			var u := clampf(f / 40.0, 0.0, 1.0)
+			var u := 1.0 if p.state == "ko" else clampf((f - 10.0) / 30.0, 0.0, 1.0)
 			P = sample([{"u": 1.0, "p": {"y": 360.0, "lean": 0.2, "gLx": -120.0, "gLy": -200.0, "gRx": 120.0, "gRy": -200.0, "headY": 20.0}, "e": "in"}], u, _guard_back())
+			if u >= 1.0: P.headY += sin(time * 4.0) * 4.0
 			if phase == "count" and down_gauge > 0.0:
 				# struggling up: rises with the mashing gauge, shaking
 				P.y = lerpf(360.0, 60.0, clampf(down_gauge, 0.0, 1.0))

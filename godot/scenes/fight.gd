@@ -452,6 +452,7 @@ func _update_views(dt: float) -> void:
 	_rule_pose(po, 0.0)
 	_soap_pose(po, dt)
 	_statuses(dt)
+	_tumble(po, "opp", m.opp.f)
 	_finish(po)
 	po["white"] = fx.stop_left > 0.0 and not fx.hit_player
 	opp_view.pose = po
@@ -460,13 +461,14 @@ func _update_views(dt: float) -> void:
 	var gauge := 0.0
 	if m.down != null and m.down.who == "player": gauge = float(m.down.gauge) / float(m.down.need)
 	var tp := BoxAnimator.player_target(m.player, m.t, anim_p.time, m.phase, memo, gauge)
-	if m.phase == "over" and m.result.winner == "player": tp = {"id": "victory", "pose": BoxAnimator.with(BoxAnimator.base_pose("back"), {"gLy": -460.0, "gRy": -460.0, "gLx": -90.0, "gRx": 90.0, "y": -absf(sin(anim_p.time * 6.0)) * 14.0}), "blend": 0.1, "mood": "focus"}
+	if m.phase == "over" and m.result.winner == "player": tp = {"id": "victory", "pose": BoxAnimator.with(BoxAnimator.base_pose("back"), {"gLy": -460.0 + 36.0 * sin(anim_p.time * 8), "gRy": -460.0 - 36.0 * sin(anim_p.time * 8), "gLx": -90.0, "gRx": 90.0, "y": -pow(sin(anim_p.time * 6.0), 2) * 28.0}), "blend": 0.1, "mood": "focus"}
 	anim_p.update(dt, tp)
 	var pp := anim_p.pose()
 	pp["sx"] = PL_POS.x
 	pp["sy"] = PL_POS.y
 	pp["scale"] = PL_SCALE
 	_rule_pose(pp, 1.3)
+	_tumble(pp, "player", m.player.f)
 	pp["white"] = fx.stop_left > 0.0 and fx.hit_player
 	pl_view.pose = pp
 	_props_flight()
@@ -482,6 +484,19 @@ func _update_views(dt: float) -> void:
 
 
 ## Whether the opponent's weak spot can be hit right now (mirrors HitResolve.is_weak_spot).
+# Turn within the existing knockdown clock. Authored finishes own their transforms.
+func _tumble(body: Dictionary, who: String, frame: int) -> void:
+	if m.phase != "count" or m.down == null or m.down.who != who or memo.get("finish", "") != "":
+		return
+	var u := clampf(frame / 22.0, 0.0, 1.0)
+	var spin := cos(TAU * BoxAnimator.ease_in_out(u))
+	body.flipX = maxf(0.09, absf(spin)) * (-1.0 if spin < 0 else 1.0)
+	body.sy -= 90.0 * sin(PI * u)
+	body.sqY = 1.0 + 0.14 * sin(TAU * u)
+	if frame >= 26 and not spin_landed:
+		spin_landed = true
+		fx.add("dust", Vector2(body.sx, 820 if who == "opp" else 980))
+
 func _weak_open() -> bool:
 	var o := m.opp
 	var ws: Dictionary = o.def.get("weakSpot", {})
@@ -629,6 +644,7 @@ func _finish_word(text: String, col: Color, snd: String) -> void:
 func _finish_land(text := "BADABOUM !") -> void:
 	if spin_landed: return
 	spin_landed = true
+	fx.add("dust", Vector2(spin_pos.x, 830))
 	trauma = 1.0; zoom_kick = 0.1
 	manga.impact(OPP_POS + Vector2(0, -60), 0.12)
 	manga.word(text, Vector2(960, 420), 130, Color("#ffb02e"), -0.08, 0.9)
