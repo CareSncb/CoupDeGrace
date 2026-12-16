@@ -472,6 +472,7 @@ func _update_views(dt: float) -> void:
 	_tumble(pp, "player", m.player.f)
 	pp["white"] = fx.stop_left > 0.0 and fx.hit_player
 	pl_view.pose = pp
+	ring.contacts(po, pp)
 	_props_flight()
 	gags.head = _opp_head_screen()
 	gags.waist = OPP_POS + Vector2(0, -40 * OPP_SCALE)
@@ -581,7 +582,7 @@ func _finish(po: Dictionary) -> void:
 			if at.call(0.92): _finish_land()
 		"wall":
 			if at.call(0.0): _finish_word("DANS LES CORDES !", Color("#ffd23a"), "whoosh_big")
-			if at.call(0.35): ring.rebound(); Sound.play("finish_wall", 0.0, 1.0, 0.0); trauma = 0.8
+			if at.call(0.35): Sound.play("finish_wall", 0.0, 1.0, 0.0); trauma = 0.8
 			if at.call(0.85): _finish_land("PATATRAS !")
 		"blast":
 			if at.call(0.0): _finish_word("KABOUM !", Color("#ff8a2a"), "gag_explosion"); flash_rect.color = Color(1, 0.7, 0.3, 0.7); trauma = 1.0

@@ -34,10 +34,35 @@ var rope_age := 1.0
 var rope_layer: BoxerView.Part
 var beam := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 
-func rebound() -> void:
+var contact_mask := 0
+var active_ropes := 0
+const BACK := 1
+const LEFT := 2
+const RIGHT := 4
+
+func rebound(mask := BACK) -> void:
+	active_ropes = mask
 	rope_age = 0.0
 
+# Screen space only. The far ropes sit behind the fighters at normal depth.
+func _contact(body: Dictionary) -> int:
+	var x := float(body.sx) + float(body.x)
+	var y := float(body.sy) + float(body.y)
+	var mask := BACK if y <= 555.0 and y >= 385.0 and absf(x - 960.0) < 690.0 else 0
+	var radius := 120.0 * float(body.scale)
+	if y > 350.0 and y < 900.0:
+		if x - radius <= 270.0: mask |= LEFT
+		if x + radius >= 1650.0: mask |= RIGHT
+	return mask
+
+func contacts(front: Dictionary, back: Dictionary) -> void:
+	var mask := _contact(front) | _contact(back)
+	var entered := mask & ~contact_mask
+	if entered != 0: rebound(entered)
+	contact_mask = mask
+
 func _wave(k: int) -> float:
+	if (active_ropes & BACK) == 0: return 0.0
 	return 46.0 * sin(rope_age * 28.0 - k * 0.3) * pow(1.0 - rope_age, 3.0)
 var crowd: Crowd
 var _dyn: BoxerView.Part
@@ -224,10 +249,11 @@ func _paint_ring(ci: CanvasItem) -> void:
 			ci.draw_line(Vector2(x - 17, y - 16), Vector2(x + 17, y - 16), Color(1, 1, 1, 0.35), 2, true)
 			ci.draw_line(Vector2(x - 16, y + 16), Vector2(x + 16, y + 16), Color(0, 0, 0, 0.3), 2, true)
 			ci.draw_line(Vector2(x - 15, y - 12), Vector2(x - 13, y + 10), Color(1, 1, 1, 0.3), 4, true)
-	_paint_sides(ci, ropes)
+
 
 func _paint_ropes(ci: CanvasItem) -> void:
 	var ropes: Array = theme.ropes
+	_paint_sides(ci, ropes)
 	# three ropes sagging slightly, with a sheen line
 	for k in 3:
 		var y := 400.0 + k * 75.0
@@ -263,10 +289,15 @@ func _paint_sides(ci: CanvasItem, ropes: Array) -> void:
 			var b: Vector2 = Vector2(960.0 + sd * 1170.0, 1024.0 - h * 1.63)
 			var rc := Color(ropes[k])
 			ci.draw_line(a + Vector2(0, 24), b + Vector2(0, 60), Color(0, 0, 0, 0.12), 10, true)
-			if theme.deco == "neon": ci.draw_line(a, b, Color(rc, 0.25), 30, true)
-			ci.draw_line(a, b, Color("#1a1024"), 20, true)
-			ci.draw_line(a, b, rc, 13, true)
-			ci.draw_line(a + Vector2(0, -3), b + Vector2(0, -4), Color(1, 1, 1, 0.45), 3, true)
+			var offset := 0.0
+			if active_ropes & (LEFT if sd < 0 else RIGHT):
+				offset = sd * 70.0 * sin(rope_age * 28.0 - k * 0.3) * pow(1.0 - rope_age, 3.0)
+			var bend := (a + b) * 0.5 + Vector2(offset, 0)
+			var pts := PackedVector2Array([a, bend, b])
+			if theme.deco == "neon": ci.draw_polyline(pts, Color(rc, 0.25), 30, true)
+			ci.draw_polyline(pts, Vec.INK, 20, true)
+			ci.draw_polyline(pts, rc, 13, true)
+			ci.draw_polyline(Transform2D(0.0, Vector2(0, -3)) * pts, Color(1, 1, 1, 0.45), 3, true)
 
 
 ## The canvas: stitched seams, scuffs from the shoes, rosin dust, the ropes' shadows.
