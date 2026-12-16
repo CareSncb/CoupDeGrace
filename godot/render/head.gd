@@ -11,7 +11,7 @@ const INK := Color(0.1, 0.05, 0.09)
 
 ## Where the head sits in the body's frame (position, tilt, size, squish on impacts).
 static func xform(pose: Dictionary, look: Dictionary) -> Transform2D:
-	var hs: float = float(look.get("headScale", 1.2)) * 1.02
+	var hs: float = float(look.get("headScale", 1.2)) * 1.14
 	var sq: float = clampf(float(pose.get("squish", 0.0)), -0.3, 0.3)
 	var pos := Vector2(float(pose.get("headX", 0.0)), -300.0 + float(pose.get("headY", 0.0)) + float(pose.get("crouch", 0.0)) * 0.5)
 	return Transform2D(float(pose.get("headRot", 0.0)), Vector2(hs * (1 + sq), hs * (1 - sq * 0.6)), 0.0, pos)
@@ -30,7 +30,7 @@ static func draw(ci: CanvasItem, pose: Dictionary, look: Dictionary, skin: Dicti
 	var shape := _head_shape(String(look.get("jaw", "square")))
 	Vec.cel(ci, shape, skin, 5.5, 0.75)
 	var flash: float = float(pose.get("flash", 0.0))
-	if flash > 0: Vec.fill(ci, shape, Color(1, 0.3, 0.25, flash * 0.5))
+	if flash > 0: Vec.fill(ci, shape, Color(1, 1, 1, flash * 0.78))
 	if back:
 		_hair_back_view(ci, st, hair, shape)
 		_back_extras(ci, st, look, hair, pose)
@@ -125,6 +125,14 @@ static func _face(ci: CanvasItem, F: Dictionary, look: Dictionary, skin: Diction
 
 
 static func _eye(ci: CanvasItem, c: Vector2, sd: float, kind: String, lid: float, gaze: float, col: Color, skin: Dictionary, pupil: float, time: float) -> void:
+	if kind == "pop":
+		var eye := c + Vector2(sd * 6, -6)
+		ci.draw_line(c, eye, INK, 22, true)
+		ci.draw_circle(eye, 21, INK, true, -1, true)
+		ci.draw_circle(eye, 17, Color.WHITE, true, -1, true)
+		ci.draw_circle(eye + Vector2(-sd * 4, 2), 5, col, true, -1, true)
+		ci.draw_circle(eye + Vector2(-sd * 4, 2), 3, INK)
+		return
 	match kind:
 		"closed":
 			Vec.taper(ci, Vec.path(c + Vector2(-14, 0)).quad(c + Vector2(0, 7), c + Vector2(14, -1)).done(), 5.5)
@@ -732,6 +740,16 @@ static func _stars(ci: CanvasItem, time: float) -> void:
 	for i in 4:
 		var a := time * 3.0 + i * TAU / 4.0
 		var c := Vector2(cos(a) * 58, -66 + sin(a) * 12)
+		if i % 2:
+			var side := -1.0 if sin(a) > 0 else 1.0
+			ci.draw_circle(c, 11, INK)
+			ci.draw_circle(c, 9, Color("#ffdf32"))
+			ci.draw_circle(c + Vector2(4 * side, -3), 2, INK)
+			ci.draw_line(c + Vector2(8 * side, 1), c + Vector2(15 * side, 1), Color("#ff7224"), 5)
+			var wing := c + Vector2(-13 * side, sin(time * 22) * 8)
+			ci.draw_line(c, wing, INK, 10, true)
+			ci.draw_line(c, wing, Color("#fff5ac"), 6, true)
+			continue
 		var s := Vec.Path.new()
 		for k in 10:
 			var r := 11.0 if k % 2 == 0 else 4.5

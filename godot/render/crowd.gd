@@ -148,8 +148,8 @@ func _process(dt: float) -> void:
 		var g := int(bits[1])
 		var ph := g * 2.39 + row * 1.3
 		var sway := sin(time * speed * (0.9 + 0.13 * (g % 3)) + ph)
-		var jump := maxf(0.0, hype - 0.55) * 2.2 * absf(sin(time * 7.0 + ph))
-		var off := Vector2(sin(time * 0.7 + ph) * 1.5, sway * (1.2 + hype * 4.0) - jump * 14.0)
+		var jump := maxf(0.0, hype - 0.38) * 2.2 * absf(sin(time * 7.0 + ph))
+		var off := Vector2(sin(time * 0.7 + ph) * 1.5, sway * (1.2 + hype * 4.0) - jump * 27.0)
 		_offs[key] = off
 		part.position = _bases[key] + off
 	for live in _live: live.queue_redraw()
