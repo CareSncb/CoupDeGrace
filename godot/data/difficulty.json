@@ -7,6 +7,7 @@
  ],
  "levels": {
   "facile": {
+   "coach": true,
    "tellOffset": 6,
    "label": "Facile",
    "oppSpeed": 0.85,

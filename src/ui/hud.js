@@ -28,6 +28,18 @@ function bar(ctx, x, y, w, h, ratio, ghost, color, flip) {
   ctx.restore();
 }
 
+// The same information as the sound cue, including deliberately silent feints.
+export function attackHint(m) {
+  const { state, move } = m.opp;
+  if (m.phase !== 'fight' || !move || !['telegraph', 'feint'].includes(state)) return '';
+  if (state === 'feint' && m.def.feintsSilent) return '';
+  if (move.blockable) return 'GARDE';
+  const left = move.avoid.includes('dodgeL'), right = move.avoid.includes('dodgeR');
+  if (!left && !right) return 'BAISSE-TOI';
+  if (!m.diff.coach && move.cue !== 'none') return 'ESQUIVE';
+  return left && right ? 'GAUCHE OU DROITE' : left ? 'GAUCHE' : 'DROITE';
+}
+
 export class Hud {
   constructor() { this.popups = []; this.ghostP = 1; this.ghostO = 1; this.banner = null; this.countShow = null; }
 
@@ -111,6 +123,8 @@ export class Hud {
       ctx.fillRect(x, y, 68 * fill, 16);
     }
     text(ctx, p.charges > 0 ? `${T.super.levels[Math.min(p.charges, 3) - 1].name} — V` : 'JAUGE DE GRÂCE', 40, 652, 16, p.charges > 0 ? '#ff9bf0' : '#bfb4d6', 'left', 800, 4);
+    const signal = attackHint(m);
+    if (signal) text(ctx, signal, 795, 118, 24, '#ffffff', 'left');
     // speech
     if (m.opp.say) {
       ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = '#0b0712'; ctx.lineWidth = 4;

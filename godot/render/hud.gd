@@ -397,7 +397,23 @@ func _draw() -> void:
 
 ## Status plates under the health bars: your locked arm (with what is left of the lock and how to
 ## free it), his frost and his rage.
+func _attack_hint() -> String:
+	var o := m.opp
+	if m.phase != "fight" or o.move == null or o.state not in ["telegraph", "feint"]: return ""
+	if o.state == "feint" and m.def.get("feintsSilent", false): return ""
+	if o.move.get("blockable", false): return "GARDE"
+	var left: bool = o.move.avoid.has("dodgeL")
+	var right: bool = o.move.avoid.has("dodgeR")
+	if not left and not right: return "BAISSE-TOI"
+	if not m.diff.get("coach", false) and o.move.cue != "none": return "ESQUIVE"
+	if left and right: return "GAUCHE OU DROITE"
+	return "GAUCHE" if left else "DROITE"
+
+
 func _statuses() -> void:
+	var signal_text := _attack_hint()
+	if not signal_text.is_empty():
+		_text(signal_text, Vector2(1290, 260), 32, Color.WHITE)
 	var p := m.player
 	if p.stamina < float(m.t.stamina.max):
 		var ratio := p.stamina / float(m.t.stamina.max)

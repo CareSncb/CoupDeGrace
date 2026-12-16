@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { attackHint } from '../../src/ui/hud.js';
 import { Match } from '../../src/core/match.js';
 import { CIRCUITS } from '../../src/data/roster.js';
 import { TUNING } from '../../src/data/tuning.js';
@@ -98,4 +100,21 @@ test('a follow-up cannot land before the first legal dodge after hit-stun', () =
   assert.equal(m.opp.dur, TUNING.hitstun - 1 + TUNING.dodge.invulnFrom);
   while (m.opp.state === 'telegraph') m.step({ right: m.player.f === TUNING.hitstun - 1 });
   assert.equal(m.stats.dodges, 1);
+});
+
+test('Godot roster matches the source and every assisted prompt describes a valid defense', () => {
+  const dir = new URL('../../godot/data/opponents/', import.meta.url);
+  assert.deepEqual(readdirSync(dir).filter(f => f.endsWith('.json')).sort(), roster.map(d => d.id + '.json').sort());
+  for (const d of roster) {
+    const json = JSON.parse(readFileSync(new URL(d.id + '.json', dir)));
+    assert.deepEqual(json, JSON.parse(JSON.stringify(d)));
+    const m = fight(json, DIFFICULTY.facile);
+    for (const move of Object.values(json.moves)) {
+      m.opp.startMove(move.id, []);
+      const hints = { GARDE: !!move.blockable, GAUCHE: move.avoid.includes('dodgeL'),
+        DROITE: move.avoid.includes('dodgeR'), 'BAISSE-TOI': move.avoid.includes('duck'),
+        'GAUCHE OU DROITE': ['dodgeL', 'dodgeR'].every(a => move.avoid.includes(a)) };
+      assert.ok(hints[attackHint(m)], d.id + '.' + move.id);
+    }
+  }
 });

@@ -13,7 +13,7 @@
  * angry and faster), mods (tuning mods, as in data/modes.js applyMods).
  */
 export const DIFFICULTY = {
-  facile: { tellOffset: 6, label: 'Facile', oppSpeed: 0.85, oppDamage: 0.7, playerDamage: 1.2, recoveryMult: 1.25, getupBonus: 1, specialEvery: 4,
+  facile: { coach: true, tellOffset: 6, label: 'Facile', oppSpeed: 0.85, oppDamage: 0.7, playerDamage: 1.2, recoveryMult: 1.25, getupBonus: 1, specialEvery: 4,
     mods: { dodgeInvuln: 3, perfectWithin: 2 } },
   normal: { tellOffset: 0, label: 'Normal', oppSpeed: 1, oppDamage: 1, playerDamage: 1, recoveryMult: 1, getupBonus: 0, specialEvery: 3 },
   difficile: { tellOffset: -1, label: 'Difficile', oppSpeed: 1.12, oppDamage: 1.3, playerDamage: 0.9, recoveryMult: 0.8, getupBonus: -1, specialEvery: 2,
