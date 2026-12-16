@@ -1,11 +1,11 @@
 name: Build iOS IPA
 
 # Exports the Godot version for iOS on a GitHub Mac, compiles it without signing,
-# and publishes the IPA as the "ipa-latest" release (sign it before installing, e.g. with Sideloadly).
+# Keep gameplay previews separate from the master release. Sign the IPA before installing.
 
 on:
   push:
-    branches: [master]
+    branches: [master, feature/gameplay-improvements]
     paths: ["godot/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
@@ -95,7 +95,20 @@ jobs:
           path: CoupDeGrace-unsigned.ipa
           if-no-files-found: error
 
+      - name: Publish the gameplay preview
+        if: github.ref == 'refs/heads/feature/gameplay-improvements'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ipa-gameplay-${GITHUB_SHA:0:8}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "Coup de grâce — Gameplay iOS (${GITHUB_SHA:0:8})" \
+              --notes "Version de test du gameplay. IPA non signé à signer avant installation sur iPhone."
+          gh release upload "$TAG" CoupDeGrace-unsigned.ipa --clobber
+
       - name: Publish the IPA as a direct download
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
