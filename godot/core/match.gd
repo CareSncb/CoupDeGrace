@@ -145,6 +145,7 @@ func fight_step() -> void:
 	if maybe_gag() and phase != "fight": return
 	var n0 := ev.size()
 	var punch = p.tick(ev)
+	p.pace(ev)
 	for i in range(n0, ev.size()):
 		if ev[i].type == "punch" or ev[i].type == "super": stats.thrown += 1
 		if ev[i].type == "super": stats.supers += 1
@@ -208,9 +209,9 @@ func resolve_punch(pu: Dictionary) -> void:
 	var armor_mult: float = float(T.armor.chipMult) if armor and not pu.super else 1.0  # an armoured wind-up only takes a scratch
 	var ws: Dictionary = def.get("weakSpot", {})
 	var weak: bool = not ws.is_empty() and HitResolve.is_weak_spot(ws, pu, o, counter, v)
-	var dmg: float = base * r.mult * counter_mult * (1.0 if weak else armor_mult) * (float(T.counter.riposteMult) if riposte else 1.0) * (float(el.mult) if fire else 1.0) * zone * (float(T.weakSpot.mult) if weak else 1.0) * float(diff.playerDamage)
+	var dmg: float = base * (float(T.stamina.tiredMult) if pu.get("tired", false) else 1.0) * r.mult * counter_mult * (1.0 if weak else armor_mult) * (float(T.counter.riposteMult) if riposte else 1.0) * (float(el.mult) if fire else 1.0) * zone * (float(T.weakSpot.mult) if weak else 1.0) * float(diff.playerDamage)
 	o.health -= dmg; p.landed = true
-	if not pu.super: p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
+	if not pu.super and not pu.get("tired", false): p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
 	if weak: p.add_meter(T.weakSpot.meter)
 	s.landed += 1; s.damageDealt += dmg; s.combo += 1; s.maxCombo = maxi(s.maxCombo, s.combo)
 	if counter: s.counters += 1
@@ -331,6 +332,7 @@ func knockdown(who: String, cause: Dictionary = {}) -> void:
 			"restore": float(g.restore[mini(n, g.restore.size()) - 1]), "tko": tko, "healed": 0.0,
 			"spin": spin, "finish": String(cause.get("finish", "")) if spin else "", "fall": int(T.match.fallFrames) + (int(T.match.spinFrames) if spin else 0)}
 		player.set_state("idle"); player.buffer = null
+		player.reset_pace()
 	else:
 		player.knockdowns += 1; stats.kdSuffered += 1
 		player.set_state("down"); player.buffer = null

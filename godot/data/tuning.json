@@ -1,6 +1,15 @@
 {
  "fps": 60,
  "bufferFrames": 12,
+ "stamina": {
+  "max": 100,
+  "punch": 16,
+  "repeat": 12,
+  "delay": 14,
+  "regen": 2,
+  "recoverAt": 36,
+  "tiredMult": 0.35
+ },
  "punch": {
   "startup": 4,
   "active": 2,

@@ -19,8 +19,14 @@ export class Player {
     this.resetState();
   }
 
-  /** Clears the action state, keeps health and meter. */
+  /** Refill between rounds and during the count. */
+  resetPace() {
+    this.stamina = this.t.stamina.max;
+    this.winded = false; this.rest = 0; this.lastHigh = null;
+  }
+
   resetState() {
+    this.resetPace();
     this.state = 'idle'; this.f = 0; this.dur = 0;
     this.buffer = null; this.bufAge = 0;
     this.punch = null; this.landed = false;
@@ -64,6 +70,27 @@ export class Player {
       if (a.type === 'punch' || a.type === 'super') a.high = this.upHeld;
       this.buffer = a; this.bufAge = 0;
     } else if (this.buffer && !frozen && ++this.bufAge > this.t.bufferFrames) this.buffer = null;
+  }
+
+  /** Called by solo matches once per active step, after accepting an action. */
+  pace(events) {
+    const S = this.t.stamina;
+    if (this.state === 'punch' && this.f === 0) {
+      const cost = S.punch + (this.lastHigh === this.punch.high ? S.repeat : 0);
+      this.lastHigh = this.punch.high;
+      this.rest = S.delay;
+      if (!this.winded && this.stamina < cost) {
+        this.winded = true;
+        events.push({ type: 'winded' });
+      }
+      this.punch.tired = this.winded;
+      this.stamina = Math.max(0, this.stamina - cost);
+    } else if (this.rest > 0) this.rest--;
+    else {
+      this.lastHigh = null;
+      this.stamina = Math.min(S.max, this.stamina + S.regen);
+      if (this.stamina >= S.recoverAt) this.winded = false;
+    }
   }
 
   /** @returns {boolean} whether the buffered action can start now */

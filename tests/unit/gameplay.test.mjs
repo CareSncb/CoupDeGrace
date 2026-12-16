@@ -41,3 +41,31 @@ test('sampling random guard at different display rates never changes the fight',
     assert.equal(a.rng.s, b.rng.s);
   }
 });
+
+test('pace rewards changing target, freezes on impact and recovers without locking defense', () => {
+  const m = fight(), p = m.player, S = TUNING.stamina;
+  m.step({ punchL: true });
+  assert.equal(p.stamina, S.max - S.punch);
+  m.freeze = 3;
+  while (m.freeze) m.step({});
+  assert.equal(p.rest, S.delay);
+  p.setState('idle');
+  m.step({ punchR: true, up: true });
+  assert.equal(p.stamina, S.max - 2 * S.punch);
+  p.stamina = S.punch;
+  p.setState('idle');
+  m.step({ punchL: true, up: true });
+  assert.ok(p.punch.tired);
+  const hp = m.opp.health;
+  m.opp.setState('recover', 100);
+  m.resolvePunch(p.punch);
+  assert.ok(Math.abs(hp - m.opp.health - TUNING.punch.dmgHead * S.tiredMult) < 1e-8);
+  assert.equal(p.meter, 0);
+  p.setState('idle');
+  m.step({ right: true });
+  while (m.freeze) m.step({});
+  if (p.state === 'idle') m.step({});
+  assert.equal(p.state, 'dodge');
+  for (let i = 0; i < 60; i++) m.step({});
+  assert.equal(p.winded, false);
+});

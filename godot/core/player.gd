@@ -5,6 +5,10 @@ extends RefCounted
 
 var t: Dictionary
 var health: float
+var stamina: float
+var winded := false
+var rest := 0
+var last_high = null
 var meter: float = 0.0
 ## The super punch equipped (1-based index in tuning.super.levels).
 var super_level := 1
@@ -41,12 +45,38 @@ func _init(tuning: Dictionary) -> void:
 
 ## Clears the action state, keeps health and meter.
 func reset_state() -> void:
+	reset_pace()
 	state = "idle"; f = 0; dur = 0
 	buffer = null; buf_age = 0
 	punch = null; landed = false
 	dodge_dir = "L"; riposte = 0; chill = 0
 	lock = 0; lock_hand = "L"
 	block_held = false; up_held = false
+
+
+func reset_pace() -> void:
+	stamina = float(t.stamina.max)
+	winded = false; rest = 0; last_high = null
+
+
+## Solo matches only. Use active steps, never display time or hit-stop.
+func pace(events: Array) -> void:
+	var S: Dictionary = t.stamina
+	if state == "punch" and f == 0:
+		var cost := float(S.punch) + (float(S.repeat) if last_high == punch.high else 0.0)
+		last_high = punch.high
+		rest = int(S.delay)
+		if not winded and stamina < cost:
+			winded = true
+			events.append({"type": "winded"})
+		punch["tired"] = winded
+		stamina = maxf(0.0, stamina - cost)
+	elif rest > 0:
+		rest -= 1
+	else:
+		last_high = null
+		stamina = minf(float(S.max), stamina + float(S.regen))
+		if stamina >= float(S.recoverAt): winded = false
 
 
 func set_state(s: String, d: int = 0) -> void:

@@ -399,6 +399,11 @@ func _draw() -> void:
 ## free it), his frost and his rage.
 func _statuses() -> void:
 	var p := m.player
+	if p.stamina < float(m.t.stamina.max):
+		var ratio := p.stamina / float(m.t.stamina.max)
+		draw_rect(Rect2(214, 166, 204, 12), Color.BLACK)
+		draw_rect(Rect2(216, 168, 200 * ratio, 8), Color("#ffe28a"))
+		_text("ESSOUFFLÉ" if p.winded else "ENDURANCE", Vector2(430, 180), 18, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	if p.lock > 0:
 		lock_max = maxi(lock_max, p.lock)
 		# under the health bar, or under the gauge when the touch layout moved it up there

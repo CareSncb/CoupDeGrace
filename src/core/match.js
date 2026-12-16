@@ -107,6 +107,7 @@ export class Match {
     if (this.maybeGag() && this.phase !== 'fight') return;
     const n0 = ev.length;
     const punch = p.tick(ev);
+    p.pace(ev);
     for (let i = n0; i < ev.length; i++) {
       if (ev[i].type === 'punch' || ev[i].type === 'super') this.stats.thrown++;
       if (ev[i].type === 'super') this.stats.supers++;
@@ -160,9 +161,9 @@ export class Match {
     const armorMult = v.armor && !pu.super ? T.armor.chipMult : 1; // an armoured wind-up only takes a scratch
     const ws = this.def.weakSpot;
     const weak = ws ? isWeakSpot(ws, pu, o, counter, v) : false;
-    const dmg = base * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * (fire ? el.mult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
+    const dmg = base * (pu.tired ? T.stamina.tiredMult : 1) * r.mult * counterMult * (weak ? 1 : armorMult) * (riposte ? T.counter.riposteMult : 1) * (fire ? el.mult : 1) * zone * (weak ? T.weakSpot.mult : 1) * this.diff.playerDamage;
     o.health -= dmg; p.landed = true;
-    if (!pu.super) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
+    if (!pu.super && !pu.tired) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
     if (weak) p.addMeter(T.weakSpot.meter);
     s.landed++; s.damageDealt += dmg; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
     if (counter) s.counters++;
@@ -263,6 +264,7 @@ export class Match {
       const spin = !!cause.finish;
       this.down = { who, count: 0, getupAt: tko ? 99 : at, restore: g.restore[Math.min(n, g.restore.length) - 1], tko, healed: 0, spin, finish: spin ? cause.finish : '', fall: T.match.fallFrames + (spin ? T.match.spinFrames : 0) };
       this.player.setState('idle'); this.player.buffer = null;
+      this.player.resetPace();
     } else {
       this.player.knockdowns++; this.stats.kdSuffered++;
       this.player.setState('down'); this.player.buffer = null;
