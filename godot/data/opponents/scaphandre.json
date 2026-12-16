@@ -452,5 +452,6 @@
   ],
   "win": "Bloub bloub ! (victoire)"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 16
 }

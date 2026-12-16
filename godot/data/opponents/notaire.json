@@ -480,5 +480,6 @@
   "intro": "Séance ouverte.",
   "win": "Affaire classée."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 17
 }

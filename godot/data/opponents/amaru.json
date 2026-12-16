@@ -533,5 +533,6 @@
   "intro": "Lève les yeux.",
   "win": "Le ciel est à moi."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 17
 }

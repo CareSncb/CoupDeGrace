@@ -891,5 +891,6 @@
   "win": "Fin du combat. Décision : MOI.",
   "parry": "Pas de coup bas."
  },
- "tough": 3
+ "tough": 3,
+ "readFrames": 15
 }

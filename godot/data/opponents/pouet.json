@@ -431,5 +431,6 @@
   ],
   "win": "Et c’est le clown qui gagne !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 18
 }

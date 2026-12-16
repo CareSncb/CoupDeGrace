@@ -437,5 +437,6 @@
   ],
   "win": "Je t’ai doublé, champion !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 20
 }

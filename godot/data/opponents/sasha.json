@@ -462,5 +462,6 @@
   "intro": "Mesdames et messieurs…",
   "win": "Merci, merci, vous êtes trop bons."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

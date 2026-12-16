@@ -448,5 +448,6 @@
   ],
   "win": "Glagla ! Victoire !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 16
 }

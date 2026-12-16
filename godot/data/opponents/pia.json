@@ -417,5 +417,6 @@
   "intro": "On fait vite.",
   "win": "Trop lent."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 22
 }

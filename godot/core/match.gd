@@ -158,6 +158,10 @@ func fight_step() -> void:
 	if punch != null: resolve_punch(punch)
 	if phase != "fight": return
 	var attack = o.tick(ev)
+	# Leave enough time after forced hit-stun for a buffered defense to activate.
+	if o.state == "telegraph" and o.f == 0 and p.state == "hit":
+		var startup := maxi(int(t.block.startup), maxi(int(t.dodge.invulnFrom), int(t.duck.invulnFrom)))
+		o.dur = maxi(o.dur, p.dur - p.f + startup)
 	if attack != null: resolve_attack(attack)
 
 

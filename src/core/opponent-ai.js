@@ -42,6 +42,8 @@ export class Opponent {
 
   get speed() { return this.def.phases[this.phase].speed * this.diff.oppSpeed * (this.raged ? this.diff.rageSpeed : 1); }
 
+  get minTell() { return (this.def.readFrames ?? 15) + (this.diff.tellOffset ?? 0); }
+
   /** Scales a duration by the current speed. */
   frames(n) { return Math.max(2, Math.round(n / this.speed)); }
 
@@ -145,7 +147,7 @@ export class Opponent {
     this.followUps++;
     const m = this.def.moves[ids[this.rng.int(0, ids.length - 1)]];
     this.startMove(m.id, events);
-    this.state = 'telegraph'; this.dur = Math.max(8, Math.round(this.dur * 0.7));
+    this.state = 'telegraph'; this.dur = Math.max(this.minTell, Math.round(this.dur * 0.7));
     events.push({ type: 'combo' });
     return true;
   }
@@ -239,7 +241,8 @@ export class Opponent {
     this.move = m; this.hitsInRow = 0; this.thrown.add(id);
     this.recoverFrames = Math.round(m.recovery * this.diff.recoveryMult);
     const j = this.diff.tellJitter ?? 0; // hard levels: no two wind-ups alike
-    this.setState('telegraph', this.frames(j ? m.telegraph * (1 + (this.rng.next() * 2 - 1) * j) : m.telegraph));
+    const tell = j ? m.telegraph * (1 + (this.rng.next() * 2 - 1) * j) : m.telegraph;
+    this.setState('telegraph', Math.max(this.minTell, this.frames(tell)));
     events.push({ type: 'telegraph', move: m.id, cue: m.cue });
   }
 

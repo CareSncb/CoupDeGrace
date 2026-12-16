@@ -481,5 +481,6 @@
   "intro": "Éteignez.",
   "win": "Dors bien."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 17
 }

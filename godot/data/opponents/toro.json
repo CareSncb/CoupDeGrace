@@ -401,5 +401,6 @@
   "intro": "Écarte-toi… ou pas.",
   "win": "Traversé."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 19
 }

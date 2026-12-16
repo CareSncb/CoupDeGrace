@@ -69,3 +69,32 @@ test('pace rewards changing target, freezes on impact and recovers without locki
   for (let i = 0; i < 60; i++) m.step({});
   assert.equal(p.winded, false);
 });
+
+test('every real move respects the reading floor even in the fastest phase', () => {
+  for (const d of roster) {
+    assert.ok(Number.isInteger(d.readFrames), d.id);
+    for (const level of Object.values(DIFFICULTY)) {
+      const { opp } = fight(d, level);
+      opp.phase = d.phases.length - 1;
+      opp.raged = !!level.rageSpeed;
+      for (const move of Object.values(d.moves)) {
+        opp.startMove(move.id, []);
+        assert.ok(opp.dur >= d.readFrames + level.tellOffset, d.id + '.' + move.id);
+        assert.ok(move.blockable || move.avoid.some(a => ['dodgeL', 'dodgeR', 'duck'].includes(a)));
+      }
+    }
+  }
+});
+
+test('a follow-up cannot land before the first legal dodge after hit-stun', () => {
+  const m = fight(roster.at(-1), DIFFICULTY.legende);
+  const move = { ...roster[0].moves.tac, telegraph: 3, id: 'rush' };
+  m.opp.def = { ...m.opp.def, moves: { rush: move } };
+  m.opp.move = { ...move, chain: 'rush' };
+  m.opp.setState('active', 1);
+  m.player.setState('hit', TUNING.hitstun);
+  m.step({});
+  assert.equal(m.opp.dur, TUNING.hitstun - 1 + TUNING.dodge.invulnFrom);
+  while (m.opp.state === 'telegraph') m.step({ right: m.player.f === TUNING.hitstun - 1 });
+  assert.equal(m.stats.dodges, 1);
+});

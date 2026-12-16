@@ -537,5 +537,6 @@
   ],
   "win": "Servi bien chaud !"
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 18
 }

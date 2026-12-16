@@ -443,5 +443,6 @@
   ],
   "win": "Écrasé comme une pomme de pin."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 20
 }

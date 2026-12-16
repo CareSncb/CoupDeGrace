@@ -608,5 +608,6 @@
   ],
   "win": "Tu jouais faux."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 23
 }

@@ -446,5 +446,6 @@
   ],
   "win": "C’est scientifique : j’ai gagné !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 16
 }

@@ -569,5 +569,6 @@
   ],
   "win": "Mission accomplie, Houston !"
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 16
 }

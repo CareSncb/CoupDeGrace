@@ -540,5 +540,6 @@
   ],
   "win": "Allez, au lit maintenant !"
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 16
 }

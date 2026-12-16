@@ -121,6 +121,11 @@ export class Match {
     if (punch) this.resolvePunch(punch);
     if (this.phase !== 'fight') return;
     const attack = o.tick(ev);
+    // A chain after a forced hit must leave time for a buffered defense to become active.
+    if (o.state === 'telegraph' && o.f === 0 && p.state === 'hit') {
+      const { dodge, duck, block } = this.t;
+      o.dur = Math.max(o.dur, p.dur - p.f + Math.max(dodge.invulnFrom, duck.invulnFrom, block.startup));
+    }
     if (attack) this.resolveAttack(attack);
   }
 

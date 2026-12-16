@@ -415,5 +415,6 @@
   "intro": "Montre-moi qui tu es.",
   "win": "Joli reflet."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 19
 }

@@ -468,5 +468,6 @@
   "intro": "Tiens-toi droit.",
   "win": "Va te coucher, maintenant."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

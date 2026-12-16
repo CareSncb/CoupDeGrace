@@ -355,5 +355,6 @@
   "intro": "On va s’amuser !",
   "win": "Revenu à l’envoyeur !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 18
 }

@@ -453,5 +453,6 @@
   ],
   "win": "Houuu ! Je t’ai fait peur !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 17
 }

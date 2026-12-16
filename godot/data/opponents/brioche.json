@@ -406,5 +406,6 @@
   "win": "Encore une part ?",
   "healBroken": "MON GOÛTER !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 21
 }

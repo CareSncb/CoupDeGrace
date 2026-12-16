@@ -477,5 +477,6 @@
   "intro": "Hm.",
   "win": "La neige retombe."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

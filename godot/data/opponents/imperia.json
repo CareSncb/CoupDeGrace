@@ -605,5 +605,6 @@
   "win": "Longue vie à moi.",
   "parry": "Insolent."
  },
- "tough": 2
+ "tough": 2,
+ "readFrames": 16
 }

@@ -269,9 +269,13 @@ func follow_up(events: Array) -> bool:
 	follow_ups += 1
 	var m: Dictionary = def.moves[ids[rng.range_int(0, ids.size() - 1)]]
 	start_move(String(m.id), events)
-	state = "telegraph"; dur = maxi(8, jround(dur * 0.7))
+	state = "telegraph"; dur = maxi(min_tell(), jround(dur * 0.7))
 	events.append({"type": "combo"})
 	return true
+
+
+func min_tell() -> int:
+	return int(def.get("readFrames", 15)) + int(diff.get("tellOffset", 0))
 
 
 func start_move(id: String, events: Array) -> void:
@@ -280,7 +284,8 @@ func start_move(id: String, events: Array) -> void:
 	move = m; hits_in_row = 0; thrown[id] = true
 	recover_frames = jround(float(m.recovery) * float(diff.recoveryMult))
 	var j: float = float(diff.get("tellJitter", 0.0))  # hard levels: no two wind-ups alike
-	set_state("telegraph", frames(float(m.telegraph) * (1.0 + (rng.next() * 2.0 - 1.0) * j) if j > 0.0 else float(m.telegraph)))
+	var tell := float(m.telegraph) * (1.0 + (rng.next() * 2.0 - 1.0) * j) if j > 0.0 else float(m.telegraph)
+	set_state("telegraph", maxi(min_tell(), frames(tell)))
 	events.append({"type": "telegraph", "move": m.id, "cue": m.cue})
 
 

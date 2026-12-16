@@ -544,5 +544,6 @@
   ],
   "win": "*grince* Victoire… du royaume."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 17
 }

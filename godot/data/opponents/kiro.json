@@ -489,5 +489,6 @@
   "intro": "Éteignez tout.",
   "win": "Rideau de fer."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

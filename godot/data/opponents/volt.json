@@ -497,5 +497,6 @@
   "intro": "Contact !",
   "win": "Court-circuité."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 19
 }

@@ -655,5 +655,6 @@
   "win": "Relève-toi. Toujours.",
   "parry": "Trop tôt."
  },
- "tough": 2
+ "tough": 2,
+ "readFrames": 15
 }

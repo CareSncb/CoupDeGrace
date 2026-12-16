@@ -545,5 +545,6 @@
   ],
   "win": "Gros câlin de la victoire !"
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

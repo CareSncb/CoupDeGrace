@@ -454,5 +454,6 @@
   ],
   "win": "Délicieux combat."
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 17
 }

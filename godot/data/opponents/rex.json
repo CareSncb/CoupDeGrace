@@ -546,5 +546,6 @@
   ],
   "win": "Le roi, c’est Rex !"
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 19
 }

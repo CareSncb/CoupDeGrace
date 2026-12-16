@@ -44,7 +44,17 @@ export const TOUGH = {
 };
 
 /** Every boxer also gets his thrown-object volley (data/throws.js) and his toughness. */
-export const CIRCUITS = RAW.map((c) => ({ ...c, opponents: c.opponents.map((o) => ({ ...addThrows(o), tough: TOUGH[o.id] ?? 0 })) }));
+// Minimum real wind-up in Normal, in story order within each circuit.
+// Exported on the fighter, so no combat rule depends on an opponent ID.
+const READ_FRAMES = {
+  bronze: [23, 22, 21, 20], sauvage: [20, 20, 20, 19], argent: [19, 19, 19, 18],
+  foraine: [18, 18, 18, 18], or: [18, 18, 17, 17], frisson: [17, 17, 17, 17],
+  platine: [17, 17, 17, 16], maison: [16, 16, 16, 16], aventure: [16, 16, 16, 16],
+  bizarre: [16, 16, 16, 15], legendes: [15, 15, 15, 15, 15, 15, 15, 15], secret: [15],
+};
+export const CIRCUITS = RAW.map(c => ({ ...c, opponents: c.opponents.map((o, i) => ({
+  ...addThrows(o), tough: TOUGH[o.id] ?? 0, readFrames: READ_FRAMES[c.id][i],
+})) }));
 
 /** @returns {object|undefined} the opponent with this id */
 export function findOpponent(id) {

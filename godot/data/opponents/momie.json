@@ -462,5 +462,6 @@
   ],
   "win": "Retourne dans ta pyramide !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 17
 }

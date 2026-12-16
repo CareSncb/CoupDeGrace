@@ -510,5 +510,6 @@
   "intro": "Début de l’expérience.",
   "win": "Comme prévu."
  },
- "tough": 1
+ "tough": 1,
+ "readFrames": 15
 }

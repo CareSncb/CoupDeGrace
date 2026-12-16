@@ -457,5 +457,6 @@
   ],
   "win": "Vive la reine ! Bzzz !"
  },
- "tough": 0
+ "tough": 0,
+ "readFrames": 16
 }
