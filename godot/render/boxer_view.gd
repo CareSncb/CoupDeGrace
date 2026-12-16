@@ -501,7 +501,12 @@ func _paint_arm(ci: CanvasItem, side: float) -> void:
 			col.a = (0.16 + 0.3 * glow.amount) * (1.0 - i / 4.0)
 			ci.draw_circle(gc, r * (1.3 + i * 0.35 + glow.amount * 0.3), col, true, -1.0, true)
 	var vel := Vector2(G.get("vx", 0.0), G.get("vy", 0.0))
-	if vel.length() > 2600:
+	if vel.length_squared() > 1800.0 * 1800.0:
+		var tail := vel.limit_length(4600.0) * 0.042
+		var edge := tail.orthogonal().normalized() * r * 0.62
+		for j in 3:
+			var start := gc + edge * (j - 1)
+			ci.draw_line(start, start - tail * (1.0 if j == 1 else 0.72), Color(1, 0.93, 0.67, 0.75), 5, true)
 		for i in range(3, 0, -1):
 			var sc: Color = _gloves.base
 			sc.a = 0.22 * (4 - i) / 3.0
