@@ -16,12 +16,11 @@ const ctx = canvas.getContext('2d');
 const input = new Input();
 const sfx = new Sfx();
 const save = loadSave();
-const STEP = 1 / 60;
 
 const game = {
   screen: 'title', t: 0, paused: false, debug: false,
   diffIndex: save.difficulty ?? 1, circuit: 0, pick: 0, opponent: CIRCUITS[0].opponents[0],
-  match: null, renderer: null, hud: null, acc: 0, seed: 1, newBest: false,
+  match: null, renderer: null, hud: null, seed: 1, newBest: false,
 };
 window.__cdg = game; // inspection hook for debugging and automated checks
 
@@ -30,7 +29,7 @@ function startFight() {
   game.seed = (Date.now() & 0xffff) || 1;
   game.match = new Match({ ...applyMods(TUNING, diff, diff.mods), opponent: game.opponent, seed: game.seed });
   game.renderer = new Renderer(ctx); game.hud = new Hud();
-  game.screen = 'fight'; game.paused = false; game.acc = 0; game.newBest = false;
+  game.screen = 'fight'; game.paused = false; game.newBest = false;
 }
 game.startFight = startFight;
 
@@ -87,20 +86,15 @@ function frameLogic(dt) {
       if (inp.pause) game.paused = !game.paused;
       if (game.paused) { if (inp.quit) game.screen = 'title'; return; }
       // fixed-step logic, slowed during slow motion; presses go to the first step only
-      game.acc += dt * m.timeScale;
-      let first = true;
-      while (game.acc >= STEP) {
-        m.step(first ? inp : { down: inp.down, up: inp.up });
-        first = false; game.acc -= STEP;
-        const ev = m.drainEvents();
+      const steps = m.advance(dt, inp, ev => {
         game.renderer.onEvents(ev, m); game.hud.onEvents(ev, m); sfx.onEvents(ev, m);
         for (const e of ev) if (e.type === 'matchEnd') {
           const wasBeaten = !!save.beaten[game.opponent.id];
           game.newBest = recordFight(save, game.opponent.id, m.result);
           game.unlocked = !wasBeaten && m.result.winner === 'player';
         }
-      }
-      if (first) input.deferFight(inp);
+      });
+      if (!steps) input.deferFight(inp);
       game.renderer.update(dt, m); game.hud.update(dt, m); sfx.setCrowd(game.renderer.arena.excite);
       if (m.phase === 'over' && m.pf > 150) game.screen = 'result';
       break;

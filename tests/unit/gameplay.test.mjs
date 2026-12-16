@@ -155,3 +155,23 @@ test('every circuit and fighter stays inside the web canvas when selected', () =
     }
   }
 });
+
+test('web display rates agree on step boundaries, including entry and exit from slow motion', () => {
+  function replay(hz, slow) {
+    const m = fight();
+    let last = 0, steps = 0;
+    for (let i = 1; i <= 3 * hz; i++) {
+      const now = 1000 * i / hz;
+      m.advance((now - last) / 1000, {}, () => {
+        if (++steps === 13 && slow) m.slow = 11;
+      });
+      last = now;
+    }
+    return [steps, m.timeLeft, m.player.health, m.opp.state, m.opp.f];
+  }
+  for (const slow of [false, true]) {
+    const ref = replay(30, slow);
+    if (!slow) assert.equal(ref[0], 180);
+    for (const hz of [60, 90, 120, 144]) assert.deepEqual(replay(hz, slow), ref);
+  }
+});

@@ -33,6 +33,7 @@ export class Match {
     this.events = [];
     this.roundKD = { player: 0, opp: 0 };
     this.down = null; this.result = null; this.frame = 0;
+    this.pendingSeconds = 0;
     this.stats = {
       thrown: 0, landed: 0, blocked: 0, counters: 0, supers: 0, dodges: 0, perfectDodges: 0,
       taken: 0, guarded: 0, ripostes: 0, combo: 0, maxCombo: 0, kdInflicted: 0, kdSuffered: 0, damageDealt: 0, frames: 0,
@@ -76,6 +77,21 @@ export class Match {
 
   /** @returns {number} speed the main loop should run logic at (slow motion) */
   get timeScale() { return this.slow > 0 ? this.t.slowmo.scale : 1; }
+
+  /** Web display clock. Charge each step at its own speed, including transitions into slow motion. */
+  advance(seconds, inp, onStep) {
+    this.pendingSeconds += seconds;
+    let steps = 0;
+    while (true) {
+      const interval = 1 / (this.t.fps * this.timeScale);
+      // One nanosecond absorbs rounding at exact refresh boundaries.
+      if (this.pendingSeconds + 1e-9 < interval) return steps;
+      this.pendingSeconds = Math.max(0, this.pendingSeconds - interval);
+      this.step(steps === 0 ? inp : { down: inp.down, up: inp.up });
+      steps++;
+      onStep(this.drainEvents());
+    }
+  }
 
   /** Advances one logic frame. */
   step(inp = {}) {
