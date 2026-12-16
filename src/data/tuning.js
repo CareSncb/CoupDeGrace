@@ -7,7 +7,7 @@ export const TUNING = {
   /** How long a pressed action waits for the player to be free (input buffer). */
   bufferFrames: 12,
   // Solo: alternate head/body or let the gloves rest. Defense is always free.
-  stamina: { max: 100, punch: 16, repeat: 12, delay: 14, regen: 2, recoverAt: 36, tiredMult: 0.35 },
+  stamina: { max: 100, punch: 16, repeat: 12, delay: 24, regen: 2, recoverAt: 36, tiredMult: 0.35 },
   /** A dodge or duck cancels a punch's recovery (landed or not) and, from recoilDodgeFrom, a
    *  blocked punch's recoil; chainFrom: a new dodge or duck can follow one already under way. */
   punch: { startup: 4, active: 2, recovery: 10, chainFrom: 3, blockedRecoil: 24, recoilDodgeFrom: 10, dmgBody: 3, dmgHead: 4, chillRecovery: 10 },

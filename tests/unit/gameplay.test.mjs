@@ -61,6 +61,7 @@ test('pace rewards changing target, freezes on impact and recovers without locki
   m.resolvePunch(p.punch);
   assert.ok(Math.abs(hp - m.opp.health - TUNING.punch.dmgHead * S.tiredMult) < 1e-8);
   assert.equal(p.meter, 0);
+  assert.equal(m.opp.state, 'recover', 'tired punch does not stun-lock the opponent');
   p.setState('idle');
   m.step({ right: true });
   while (m.freeze) m.step({});

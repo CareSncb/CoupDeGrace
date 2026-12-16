@@ -183,6 +183,8 @@ export class Match {
       return;
     }
     if (v.armor) { if (pu.super) o.armorBreak(ev); return; } // only a Coup de grâce stops him
+    // A tired jab still scores, but cannot pin the AI in hit-stun. Reward precise ripostes.
+    if (pu.tired && !riposte) return;
     o.onPunched(counter ? 'counter' : 'hit', ev);
     if (el?.frost) { o.frost = el.frost; ev.push({ type: 'frost' }); } // ice: he slows down
     if (el?.shock && this.elemRng.next() < el.shock) { // lightning: sometimes it jolts him

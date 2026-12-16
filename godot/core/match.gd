@@ -238,6 +238,7 @@ func resolve_punch(pu: Dictionary) -> void:
 	if armor:
 		if pu.super: o.armor_break(ev)  # only a Coup de grace stops him
 		return
+	if pu.get("tired", false) and not riposte: return
 	o.on_punched("counter" if counter else "hit", ev)
 	if el.has("frost"):  # ice: he slows down
 		o.frost = int(el.frost); ev.append({"type": "frost"})

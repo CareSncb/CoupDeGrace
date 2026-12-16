@@ -5,7 +5,7 @@
   "max": 100,
   "punch": 16,
   "repeat": 12,
-  "delay": 14,
+  "delay": 24,
   "regen": 2,
   "recoverAt": 36,
   "tiredMult": 0.35
