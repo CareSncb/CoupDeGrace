@@ -474,6 +474,11 @@ func _update_views(dt: float) -> void:
 	pl_view.pose = pp
 	pl_view.bitmap_frame = ArcadeSprite.player_frame(m.player, m.t, m.phase, memo)
 	pl_view.bitmap_state = m.player.state
+	pl_view.punch_visual = PunchMotion.sample(m.player,m.t)
+	if not pl_view.punch_visual.is_empty():
+		var hand_offset := -24.0 if pl_view.punch_visual.hand == "L" else 24.0
+		var high: bool = pl_view.punch_visual.high
+		pl_view.punch_target = (_opp_head_screen() + Vector2(hand_offset,12.0)) if high else (OPP_POS + Vector2(hand_offset,-100.0*OPP_SCALE))
 	if m.phase == "over" and m.result.winner == "player": pl_view.bitmap_frame = ArcadeSprite.frame(11)
 	_props_flight()
 	gags.head = _opp_head_screen()

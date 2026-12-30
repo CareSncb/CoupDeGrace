@@ -11,6 +11,8 @@ signal kicked
 
 const IN_X := 1390.0
 const OUT_X := 2250.0
+const STANDBY_X := 1660.0
+const ART_CELL := 400.0
 const Y := 700.0
 const SCALE := 1.08
 
@@ -27,6 +29,8 @@ var _vx := 0.0
 var _body: BoxerView.Part
 var _head: BoxerView.Part
 var _arms: BoxerView.Part
+var _art: Sprite2D
+var _art_frame := 0
 
 var _skin := Vec.pal(Color("#e2b48f"))
 var _shirt := Vec.pal(Color("#f4f2ec"))
@@ -41,7 +45,18 @@ func _ready() -> void:
 	_head.position = Vector2(0, -292)
 	position = Vector2(_x, Y)
 	scale = Vector2.ONE * SCALE
-	_font = ThemeDB.fallback_font
+	_font = ModernUI.display()
+	_art = Sprite2D.new()
+	if ResourceLoader.exists("res://assets/hd/referee.webp"):
+		_art.texture = load("res://assets/hd/referee.webp")
+		_art.region_enabled = true
+		_art.region_filter_clip_enabled = true
+		_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_art.region_rect = Rect2(0,0,ART_CELL,ART_CELL)
+		_art.scale = Vector2.ONE * (570.0/ART_CELL)
+		_art.position = Vector2(0,-50)
+		_art.visible = false
+	add_child(_art)
 
 
 func _part(f: Callable) -> BoxerView.Part:
@@ -94,7 +109,7 @@ func _process(dt: float) -> void:
 		if was < 0.35 and kick_t >= 0.35: kicked.emit(); talk = 1.0
 		if kick_t > 0.86: kick_t = -1.0
 	# walks in and out with a springy step
-	var goal := OUT_X if mode == "out" else IN_X
+	var goal := (OUT_X if chicken else STANDBY_X) if mode == "out" else IN_X
 	_vx += (900.0 * (goal - _x) - 2.0 * 0.8 * 30.0 * _vx) * dt
 	_x += _vx * dt
 	visible = _x < 2150.0
@@ -113,8 +128,29 @@ func _process(dt: float) -> void:
 	_head.want(roundi(talk * 3.0))
 	_head.rotation = sin(time * 1.1) * 0.04 + (-0.12 if mode != "out" else 0.0) - 0.1 * _chop()
 	_arms.queue_redraw()
-	for p in [_body, _head, _arms]: p.visible = not chicken
+	var has_art := _art != null and _art.texture != null and not chicken
+	for p in [_body, _head, _arms]: p.visible = not chicken and not has_art
+	if _art != null:
+		_art.visible = has_art
+		if has_art:
+			_art_frame = pose_frame(mode,walking,since,n,kick_t)
+			_art.region_rect = Rect2(_art_frame%4*ART_CELL,int(_art_frame/4)*ART_CELL,ART_CELL,ART_CELL)
+			_art.flip_h = mode == "out" and walking and _vx > 0
+			_art.scale = Vector2.ONE*(520.0/ART_CELL if mode == "out" else 600.0/ART_CELL)
+			_art.position = Vector2(0,250.0-_art.scale.y*ART_CELL*0.5)
 	queue_redraw()
+
+
+## Pose selection belongs to the referee's real state, not an idle looping animation.
+static func pose_frame(state: String, walking: bool, elapsed: float, count_n: int, kick_time: float) -> int:
+	if kick_time >= 0.0: return 5 if kick_time < 0.35 else (6 if kick_time < 0.67 else 0)
+	if state == "stop": return 7
+	if walking: return 1
+	if state == "count":
+		if count_n == 0: return 2
+		if elapsed < 0.30: return 3
+		return 4 if count_n > 5 else 2
+	return 0
 
 
 ## 0..1: how far the counting arm is chopped down (lands on the count, then rises again).
@@ -131,7 +167,7 @@ func _draw() -> void:
 	if mode != "count" or n <= 0 or since > 0.95: return
 	var k := Fx.pop_curve(minf(1.0, since * 3.0))
 	var a := 1.0 if since < 0.75 else 1.0 - (since - 0.75) / 0.2
-	var c := Vector2(-150, -420)
+	var c := Vector2(-210, -365)
 	draw_set_transform(c, -0.08, Vector2.ONE * k)
 	draw_colored_polygon(Fx.star(Vector2.ZERO, 92, 66, 12, 0.2), Color(Head.INK, a))
 	draw_colored_polygon(Fx.star(Vector2.ZERO, 82, 58, 12, 0.2), Color(1, 1, 1, a))

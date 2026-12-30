@@ -39,7 +39,13 @@ var _veil: BoxerView.Part
 
 ## Chooses the hall. Call before adding the node to the tree.
 func set_circuit(id: String, color: Color) -> void:
-	theme = THEMES.get(id, THEMES.bronze)
+	theme = (THEMES.get(id, THEMES.bronze) as Dictionary).duplicate(true)
+	if not THEMES.has(id):
+		# Preserve each bonus circuit’s distinct colour in the native-resolution venue.
+		theme.wall = [color.darkened(0.82).to_html(false), color.darkened(0.55).to_html(false)]
+		theme.ropes = ["#eee8df", color.to_html(false), "#c3d6e5"]
+		theme.mat = [color.darkened(0.30).lerp(Color("#b8c5cf"),0.62).to_html(false), color.lerp(Color("#e1e8ed"),0.78).to_html(false)]
+		theme.rim = color.lightened(0.55).to_html(false)
 	circuit_id = id
 	accent = color
 
@@ -49,7 +55,7 @@ func rim_color() -> Color:
 
 
 func _ready() -> void:
-	if RetroStyle.enabled:
+	if RetroStyle.pixelated:
 		retro_stage = RetroStage.new()
 		retro_stage.circuit = circuit_id
 		add_child(retro_stage)

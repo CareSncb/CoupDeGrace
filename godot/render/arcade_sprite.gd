@@ -45,7 +45,7 @@ static func portrait_texture(id: String, n := 0) -> Texture2D:
 static func draw_portrait(ci: CanvasItem, id: String, center: Vector2, extent: float, dark := false, n := 0) -> bool:
 	var tex := portrait_texture(id, n)
 	if tex == null: return false
-	ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if RetroStyle.pixelated else CanvasItem.TEXTURE_FILTER_LINEAR
 	var col := Color(0.02, 0.02, 0.035, 0.95) if dark else Color.WHITE
 	ci.draw_texture_rect(tex, Rect2(center - Vector2.ONE * extent / 2.0, Vector2.ONE * extent), false, col)
 	return true

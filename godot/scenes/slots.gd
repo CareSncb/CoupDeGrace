@@ -5,6 +5,7 @@ extends Node2D
 ## Touch: tap a card. Keyboard / gamepad: up/down, Enter / A.
 
 const INK := Color(0.05, 0.02, 0.06)
+const ART = preload("res://assets/hd/phare.webp")
 
 var sel := 0
 var time := 0.0
@@ -48,12 +49,12 @@ func _chapter(n: int) -> String:
 
 
 func _card(i: int) -> Rect2:
-	return Rect2(470, 300 + i * 220, 980, 190)
+	return Rect2(72 + i * 614, 316, 548, 510)
 
 
 func _erase_btn(i: int) -> Rect2:
 	var r := _card(i)
-	return Rect2(r.end.x - 210, r.end.y - 62, 180, 46)
+	return Rect2(r.position.x + 26, r.end.y - 76, r.size.x - 52, 50)
 
 
 func _pick(i: int) -> void:
@@ -78,14 +79,14 @@ func _unhandled_input(e: InputEvent) -> void:
 	var mv := 0
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
-			KEY_UP: mv = -1
-			KEY_DOWN: mv = 1
+			KEY_UP, KEY_LEFT: mv = -1
+			KEY_DOWN, KEY_RIGHT: mv = 1
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_X, KEY_C: _pick(sel)
 			KEY_DELETE, KEY_BACKSPACE: _erase(sel)
 	elif e is InputEventJoypadButton and e.pressed:
 		match e.button_index:
-			JOY_BUTTON_DPAD_UP: mv = -1
-			JOY_BUTTON_DPAD_DOWN: mv = 1
+			JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT: mv = -1
+			JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT: mv = 1
 			JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_START: _pick(sel)
 			JOY_BUTTON_Y: _erase(sel)
 	elif (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT)) and e.pressed:
@@ -106,53 +107,33 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 
-func _text(s: String, pos: Vector2, size_px: int, col: Color, outline := 0, align := HORIZONTAL_ALIGNMENT_CENTER, w := 1400.0, bold := true) -> void:
-	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else (_bold if bold else _font)
-	var x := pos.x - w / 2 if align == HORIZONTAL_ALIGNMENT_CENTER else pos.x
-	if outline > 0: draw_string_outline(f, Vector2(x, pos.y), s, align, w, size_px, outline, INK)
-	draw_string(f, Vector2(x, pos.y), s, align, w, size_px, col)
-
-
 func _draw() -> void:
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(1920, 0), Vector2(1920, 1080), Vector2(0, 1080)]),
-		PackedColorArray([Color("#2a0f1c"), Color("#1a1036"), Color("#06040a"), Color("#06040a")]))
-	for i in 3:
-		var x := 960.0 + sin(time * 0.3 + i * 2.1) * 700.0
-		draw_polygon(PackedVector2Array([Vector2(x - 40, -10), Vector2(x + 40, -10), Vector2(x + 380, 1100), Vector2(x - 380, 1100)]),
-			PackedColorArray([Color(1, 0.9, 0.6, 0.06), Color(1, 0.9, 0.6, 0.06), Color(1, 0.9, 0.6, 0.0), Color(1, 0.9, 0.6, 0.0)]))
-	_text("COUP DE GRÂCE", Vector2(960, 150), 96, Color("#ffd23a"), 14)
-	_text("CHOISIS TA SAUVEGARDE", Vector2(960, 230), 36, Color.WHITE, 8)
+	ModernUI.cover(self,ART,Rect2(0,0,1920,1080))
+	draw_rect(Rect2(0,0,1920,1080),Color(0.02,0.06,0.10,0.77))
+	ModernUI.text(self,"COUP DE GRÂCE",Rect2(72,45,1776,105),110,ModernUI.GOLD)
+	ModernUI.text(self,"CHOISIR SON PROFIL",Rect2(72,158,1776,90),74,Color.WHITE)
+	ModernUI.text(self,"Chaque profil conserve sa propre progression.",Rect2(72,245,1776,45),31,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_LEFT,false)
 	for i in GameData.SLOTS:
 		var d: Dictionary = info[i]
 		var r := _card(i)
 		var on := i == sel
-		var poly := PackedVector2Array([r.position + Vector2(22, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(22, 0), Vector2(r.position.x, r.end.y)])
-		draw_polygon(poly, PackedColorArray([Color(0.22, 0.12, 0.05, 0.95) if on else Color(0.12, 0.08, 0.16, 0.92),
-			Color(0.22, 0.12, 0.05, 0.95) if on else Color(0.12, 0.08, 0.16, 0.92), Color(0.05, 0.03, 0.07, 0.95), Color(0.05, 0.03, 0.07, 0.95)]))
-		if on:
-			var g := 0.5 + 0.5 * sin(time * 6.0)
-			var halo := PackedVector2Array()
-			for q in poly: halo.append(q + (q - r.get_center()).normalized() * (6 + g * 4))
-			Vec.outline(self, halo, Color(1, 0.85, 0.3, 0.6 + g * 0.4), 5)
-		Vec.outline(self, poly, Color("#ffd23a") if on else Color(1, 1, 1, 0.3), 3)
-		_text(str(i + 1), r.position + Vector2(90, 128), 110, Color("#ffd23a") if on else Color(1, 1, 1, 0.5), 10)
-		var x := r.position.x + 190
+		var x := r.position.x + 26
+		var w := r.size.x-52
+		ModernUI.panel(self,r,Color(0.08,0.14,0.21,0.94),ModernUI.GOLD if on else Color("#405363"),24,5 if on else 2)
+		ModernUI.text(self,"PROFIL %02d" % (i+1),Rect2(x,r.position.y+20,w,56),43,ModernUI.GOLD if on else ModernUI.MUTED)
+		draw_line(Vector2(x,r.position.y+89),Vector2(x+w,r.position.y+89),Color("#405363"),2,true)
 		if not d.used:
-			_text("NOUVELLE PARTIE", Vector2(x, r.position.y + 90), 50, Color.WHITE, 8, HORIZONTAL_ALIGNMENT_LEFT)
-			_text("Emplacement libre", Vector2(x, r.position.y + 140), 26, Color(1, 1, 1, 0.6), 0, HORIZONTAL_ALIGNMENT_LEFT, 1400.0, false)
+			ModernUI.text(self,"NOUVELLE PARTIE",Rect2(x,r.position.y+132,w,70),60,Color.WHITE)
+			ModernUI.text(self,"Un nouveau départ.",Rect2(x,r.position.y+215,w,48),31,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_LEFT,false)
+			ModernUI.panel(self,Rect2(x,r.end.y-76,w,50),ModernUI.GOLD if on else ModernUI.PANEL,Color.TRANSPARENT,10)
+			ModernUI.text(self,"COMMENCER",Rect2(x,r.end.y-76,w,50),29,ModernUI.INK if on else Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
 			continue
-		var done: bool = d.story >= d.total
-		var head := "HISTOIRE TERMINÉE" if done else "COMBAT %d / %d" % [d.story + 1, d.total]
-		_text(head, Vector2(x, r.position.y + 72), 46, Color.WHITE, 8, HORIZONTAL_ALIGNMENT_LEFT)
-		_text(String(d.chapter) if not done else "Le Phare est une légende", Vector2(x, r.position.y + 112), 26, Color("#ffcf8a"), 0, HORIZONTAL_ALIGNMENT_LEFT, 1400.0, false)
-		_text("Trophées %d / %d     Victoires %d" % [d.trophies, d.of, d.wins], Vector2(x, r.position.y + 156), 24, Color(1, 1, 1, 0.7), 0, HORIZONTAL_ALIGNMENT_LEFT, 1400.0, false)
-		# progress bar along the top edge
-		var w := (r.size.x - 260) * clampf(float(d.story) / float(d.total), 0.0, 1.0)
-		draw_rect(Rect2(x, r.position.y + 18, r.size.x - 260, 8), Color(1, 1, 1, 0.12))
-		draw_rect(Rect2(x, r.position.y + 18, w, 8), Color("#ffd23a"))
-		var eb := _erase_btn(i)
-		var ask := confirm == i
-		draw_rect(eb, Color("#c0392b") if ask else Color(1, 1, 1, 0.08))
-		draw_rect(eb, Color("#ff6a5a") if ask else Color(1, 1, 1, 0.3), false, 2.0)
-		_text("CONFIRMER ?" if ask else "✕ EFFACER", eb.get_center() + Vector2(0, 8), 20, Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER, eb.size.x)
-	_text("Touche une sauvegarde pour jouer" if GameData.touch_ui() else "Flèches et A pour jouer — Suppr : effacer", Vector2(960, 1050), 24, Color(1, 1, 1, 0.55), 0, HORIZONTAL_ALIGNMENT_CENTER, 1400.0, false)
+		ModernUI.text(self,"CAMPAGNE TERMINÉE" if d.story >= d.total else "COMBAT %d / %d" % [d.story+1,d.total],Rect2(x,r.position.y+111,w,65),55,Color.WHITE)
+		ModernUI.text(self,String(d.chapter),Rect2(x,r.position.y+180,w,54),33,ModernUI.GOLD)
+		ModernUI.panel(self,Rect2(x,r.position.y+252,w,12),Color("#344757"),Color.TRANSPARENT,6)
+		if d.story > 0: ModernUI.panel(self,Rect2(x,r.position.y+252,w*clampf(float(d.story)/d.total,0,1),12),ModernUI.BLUE,Color.TRANSPARENT,6)
+		ModernUI.text(self,"%d victoires   •   %d trophées" % [d.wins,d.trophies],Rect2(x,r.position.y+292,w,54),31,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_LEFT,false)
+		var er := _erase_btn(i)
+		ModernUI.panel(self,er,Color("#a83d35") if confirm == i else Color("#27394a"),Color.TRANSPARENT,10)
+		ModernUI.text(self,"CONFIRMER LA SUPPRESSION" if confirm == i else "EFFACER LE PROFIL",er,28,Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
+	ModernUI.text(self,"A  Jouer     •     Y  Effacer" if not GameData.touch_ui() else "Touchez un profil pour jouer",Rect2(72,938,1776,65),28,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_CENTER,false)

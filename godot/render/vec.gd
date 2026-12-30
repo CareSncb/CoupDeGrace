@@ -201,7 +201,7 @@ static func cel(ci: CanvasItem, poly: PackedVector2Array, p: Dictionary, line_w:
 	var bb := bounds(poly)
 	var size := maxf(bb.size.x, bb.size.y)
 	ci.draw_colored_polygon(poly, p.base)
-	if RetroStyle.enabled:
+	if RetroStyle.pixelated:
 		# Broad stepped highlight, mid shadow and a narrow deep band survive downsampling.
 		var mid := Geometry2D.clip_polygons(poly, translated(poly, KEY * size * 0.24 * depth))
 		fill_all(ci, mid, p.shade)

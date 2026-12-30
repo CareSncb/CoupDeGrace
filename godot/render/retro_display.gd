@@ -3,7 +3,8 @@ extends Node
 ## This preserves the existing 1920×1080 coordinate system and input/hit timing.
 func _ready() -> void:
 	RetroStyle.enabled = not OS.get_cmdline_user_args().has("--vector")
-	if not RetroStyle.enabled: return
+	RetroStyle.pixelated = OS.get_cmdline_user_args().has("--pixel")
+	if not RetroStyle.pixelated: return
 	var layer := CanvasLayer.new()
 	layer.layer = 1
 	add_child(layer)
