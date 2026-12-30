@@ -76,11 +76,11 @@ function glove(ctx, G, look, glow, back) {
   }
   // smear: ghost gloves trailing behind a fast glove
   const sp = Math.hypot(G.vx, G.vy);
-  if (sp > 900) {
+  if (sp > 1500) {
     ctx.save();
-    for (let i = 3; i >= 1; i--) {
-      ctx.globalAlpha *= 0.55;
-      glovePath(ctx, x - G.vx * 0.012 * i, y - G.vy * 0.012 * i, r * (1 - 0.06 * i));
+    for (let i = 2; i >= 1; i--) {
+      ctx.globalAlpha = 0.16 / i;
+      glovePath(ctx, x - G.vx * 0.008 * i, y - G.vy * 0.008 * i, r * (1 - 0.08 * i));
       ctx.fillStyle = look.gloves; ctx.fill();
     }
     ctx.restore();
@@ -411,7 +411,23 @@ export function drawBoxer(ctx, P, look, o) {
     cel(ctx, () => { ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); }, look.trim, darken(look.trim, 0.3), 1, 1, 4);
   }
   head(ctx, P, look, back);
-  if (!back) { arm(ctx, P, -1, look, o.glow, false); arm(ctx, P, 1, look, o.glow, false); }
+  if (!back) {
+    const gloveCue = o.glow?.foot ? null : o.glow;
+    arm(ctx, P, -1, look, gloveCue, false); arm(ctx, P, 1, look, gloveCue, false);
+    // Bonus circuit kicks: bent knee and advancing boot, with an original foreshortened silhouette.
+    const k = Math.abs(P.kick ?? 0), side = Math.sign(P.kick ?? 0);
+    if (k > 0.02) {
+      const kneeX = side * (44 + 36 * k), kneeY = 54 - 95 * k;
+      const footX = side * (62 - 28 * k), footY = 125 - (165 + 210 * (P.kickH ?? 0)) * k;
+      limb(ctx, side * 32, 30, kneeX, kneeY, 29, 24, look);
+      limb(ctx, kneeX, kneeY, footX, footY, 24, 21, look);
+      const boot = look.boots ?? look.shorts;
+      const r = 28 + 26 * k;
+      if (o.glow?.foot) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = o.glow.color; ctx.beginPath(); ctx.arc(footX, footY, r*1.6, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+      cel(ctx, () => { ctx.beginPath(); ctx.ellipse(footX, footY, r, r*1.22, -side*0.14, 0, Math.PI*2); }, boot, darken(boot, 0.4), 8, 8);
+      ctx.strokeStyle = look.trim; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(footX-r*0.5,footY-r*0.12); ctx.lineTo(footX+r*0.5,footY-r*0.12); ctx.stroke();
+    }
+  }
   ctx.restore();
   ctx.restore();
 }

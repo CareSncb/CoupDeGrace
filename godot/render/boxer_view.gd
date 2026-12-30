@@ -502,10 +502,10 @@ func _paint_arm(ci: CanvasItem, side: float) -> void:
 			ci.draw_circle(gc, r * (1.3 + i * 0.35 + glow.amount * 0.3), col, true, -1.0, true)
 	var vel := Vector2(G.get("vx", 0.0), G.get("vy", 0.0))
 	if vel.length() > 2600:
-		for i in range(3, 0, -1):
+		for i in range(2, 0, -1):
 			var sc: Color = _gloves.base
-			sc.a = 0.22 * (4 - i) / 3.0
-			ci.draw_circle(gc - vel * 0.012 * i, r * (1.0 - 0.05 * i), sc, true, -1.0, true)
+			sc.a = 0.16 / i
+			ci.draw_circle(gc - vel * 0.008 * i, r * (1.0 - 0.08 * i), sc, true, -1.0, true)
 
 
 ## Two-bone IK: of the two elbow solutions, keeps the one that hangs lower and outward (a boxer

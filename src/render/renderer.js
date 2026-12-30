@@ -22,13 +22,13 @@ export class Renderer {
   constructor(ctx, retro = true) {
     this.ctx = ctx; this.time = 0; this.retro = retro;
     this.arena = new Arena(); this.fx = new Fx();
-    this.oppAnim = new Animator('front', true); this.playerAnim = new Animator('back');
+    this.oppAnim = new Animator('front', false); this.playerAnim = new Animator('back');
     // the player is drawn opaque off-screen, then laid on the scene as a see-through silhouette
     this.layer = document.createElement('canvas'); this.layer.width = 1280; this.layer.height = 720;
     this.lctx = this.layer.getContext('2d');
     this.zoom = 1; this.zoomTarget = 1; this.glow = null; this.alpha = 1; this.darkness = 0;
     /** Last blow taken by the opponent: drives a held reaction pose. */
-    this.react = null;
+    this.react = null; this.hitSerial = 0; this.playerHit = null;
   }
 
   /** Feeds combat events to effects and body reactions. */
@@ -42,7 +42,7 @@ export class Renderer {
         const power = e.super ? 1 : e.counter ? 0.8 : 0.35;
         fx.impact(pt.x + oa.s.x.v + dir * -18 + oa.s.headX.v * (e.high ? 1 : 0), pt.y, power, e.super ? '#ff5fd2' : e.counter ? '#7ef9ff' : '#ffe27a');
         const k = 0.7 + power;
-        this.react = { dir, high: e.high, power, t: 0 };
+        this.react = { dir, high: e.high, power, t: 0, serial: ++this.hitSerial };
         if (e.high) {
           oa.impulse('headX', dir * 520 * k); oa.impulse('headRot', dir * 8 * k); oa.impulse('headY', -90 * k);
           oa.impulse('squish', 7 * k);
@@ -57,6 +57,7 @@ export class Renderer {
       } else if (e.type === 'hit' && e.by === 'opp') {
         fx.impact(STAGE.playerHead.x + px, STAGE.playerHead.y, Math.min(1, e.dmg / 18), '#ff7a5a');
         fx.vignette = 0.5 + Math.min(0.5, e.dmg / 30);
+        this.playerHit = { dir: e.hand === 'L' ? -1 : 1, kind: ['body','kick'].includes(match.def.moves[e.move]?.anim) ? 'body' : match.def.moves[e.move]?.anim === 'uppercut' ? 'jaw' : 'head', serial: ++this.hitSerial };
         pa.flash = 1; pa.impulse('y', 900); pa.impulse('headY', 400); pa.impulse('lean', (e.hand === 'L' ? -1 : 1) * 2.5);
         this.arena.cheer(0.12);
         if (match.def.moves[e.move]?.quake) fx.shake(0.9);
@@ -83,7 +84,7 @@ export class Renderer {
   /** @param {number} dt seconds of real time @param {import('../core/match.js').Match} m */
   update(dt, m) {
     this.time += dt;
-    const scaled = dt * m.timeScale * (m.freeze > 0 ? 0.15 : 1);
+    const scaled = m.freeze > 0 ? 0 : dt * m.timeScale;
     this.arena.update(dt); this.fx.update(dt);
     this.zoom += (1 - this.zoom) * Math.min(1, dt * 4);
     const ot = opponentTarget(m.opp, this.time, this.playerAnim.s.x.v);
@@ -95,14 +96,15 @@ export class Renderer {
       const r = this.react; r.t += scaled;
       const w = r.t < 0.12 ? 1 : Math.max(0, 1 - (r.t - 0.12) / 0.18);
       const P = ot.target, a = w * (0.6 + r.power * 0.6);
-      if (r.high) { P.headX += r.dir * 48 * a; P.headRot += r.dir * 0.42 * a; P.headY -= 10 * a; P.squish += 0.22 * a; P.lean += r.dir * 0.1 * a; P.x += r.dir * 22 * a; }
-      else { P.crouch += 40 * a; P.squash -= 0.1 * a; P.headY += 22 * a; P.squish -= 0.12 * a; P.y += 14 * a; }
+      if (r.high) { P.gLx += 66*a; P.gRx -= 66*a; P.gLy -= 40*a; P.gRy -= 30*a; P.headX += r.dir * 48 * a; P.headRot += r.dir * 0.42 * a; P.headY -= 10 * a; P.squish += 0.22 * a; P.lean += r.dir * 0.1 * a; P.x += r.dir * 22 * a; }
+      else { P.gLx -= 28*a; P.gRx += 28*a; P.gLy += 105*a; P.gRy += 105*a; P.crouch += 40 * a; P.squash -= 0.1 * a; P.headY += 22 * a; P.squish -= 0.12 * a; P.y += 14 * a; }
+      if (ot.arcade && m.opp.state === 'hit') ot.arcade.id += ':' + r.serial;
       if (w === 0) this.react = null;
     }
-    this.oppAnim.update(scaled, ot.target);
-    const pt = playerTarget(m.player, m.t, this.time, m.phase);
+    this.oppAnim.update(scaled, ot.target, this.retro ? ot.arcade : null);
+    const pt = playerTarget(m.player, m.t, this.time, m.phase, this.playerHit);
     this.playerAnim.face = pt.face;
-    this.playerAnim.update(scaled, pt.target);
+    this.playerAnim.update(scaled, pt.target, this.retro ? pt.arcade : null);
   }
 
   /** Draws the scene (not the HUD). */
