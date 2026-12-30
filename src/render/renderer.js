@@ -4,6 +4,7 @@ import { Arena } from './arena.js';
 import { Fx } from './fx.js';
 import { drawRetroArena } from './retro.js';
 import { PLAYER_LOOK } from '../data/player-look.js';
+import { preloadBoxerAtlases, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame } from './sprite-boxer.js';
 
 const CHILLED_LOOK = { ...PLAYER_LOOK, gloves: '#bfefff', gloveTrim: '#ffffff' };
 
@@ -21,6 +22,7 @@ export class Renderer {
   /** @param {CanvasRenderingContext2D} ctx */
   constructor(ctx, retro = true) {
     this.ctx = ctx; this.time = 0; this.retro = retro;
+    if (retro) preloadBoxerAtlases();
     this.arena = new Arena(); this.fx = new Fx();
     this.oppAnim = new Animator('front', false); this.playerAnim = new Animator('back');
     // the player is drawn opaque off-screen, then laid on the scene as a see-through silhouette
@@ -119,7 +121,8 @@ export class Renderer {
     const op = this.oppAnim.pose();
     this.arena.shadow(ctx, STAGE.opp.x + op.x, STAGE.opp.y + 160, 150);
     const oo = { view: 'front', sx: STAGE.opp.x, sy: STAGE.opp.y, scale: STAGE.opp.scale, glow: this.glow, alpha: this.alpha };
-    drawBoxer(ctx, op, m.def.look, oo);
+    const spr = this.retro && drawSpriteBoxer(ctx,m.def.id,opponentSpriteFrame(m.opp,this.react),op,{...oo,state:m.opp.state});
+    if(!spr)drawBoxer(ctx, op, m.def.look, oo);
     if (this.darkness > 0.01) {
       // the hall goes dark; only the glowing gloves remain
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(3,2,10,${0.93 * this.darkness})`; ctx.fillRect(0, 0, 1280, 720); ctx.restore();
@@ -130,9 +133,10 @@ export class Renderer {
     l.setTransform(1, 0, 0, 1, 0, 0); l.clearRect(0, 0, 1280, 720);
     l.setTransform(ctx.getTransform());
     const look = m.player.chill > 0 ? CHILLED_LOOK : PLAYER_LOOK; // frosted gloves while chilled
-    drawBoxer(l, pp, look, { view: 'back', sx: STAGE.player.x, sy: STAGE.player.y, scale: STAGE.player.scale });
+    const po={view:'back',sx:STAGE.player.x,sy:STAGE.player.y,scale:STAGE.player.scale,state:m.player.state};
+    if(!this.retro||!drawSpriteBoxer(l,'player',playerSpriteFrame(m.player,m.t,m.phase,this.playerHit),pp,po))drawBoxer(l,pp,look,po);
     ctx.restore();
-    ctx.save(); ctx.globalAlpha = this.retro ? 0.88 : 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalAlpha = this.retro ? 0.96 : 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
     ctx.save(); ctx.translate(shake.x, shake.y);
     this.fx.draw(ctx);
     ctx.restore();

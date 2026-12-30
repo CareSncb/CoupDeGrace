@@ -62,6 +62,17 @@ var _arm_p := {}    # side -> Part (redrawn every frame)
 var _glove_p := {}  # side -> Part (unit glove, placed and scaled by depth)
 var _flame_p := {}  # side -> [behind, front] Parts under the glove, redrawn while burning
 var _kick_p: Part   # the kicking leg, in front of everything
+var bitmap_id := ""
+var bitmap_texture: Texture2D
+var bitmap_frame := {"frame": 0, "flip": false}
+var bitmap_state := "guard"
+var _bitmap: Sprite2D
+var _bitmap_fx: Part
+
+func enable_bitmap(id: String) -> void:
+	bitmap_id = id
+	bitmap_texture = ArcadeSprite.texture_for(id)
+	if _bitmap != null: _bitmap.texture = bitmap_texture
 
 
 func _ready() -> void:
@@ -80,6 +91,15 @@ func _ready() -> void:
 		_flame_p[sd] = [back_f, _part(_glove_p[sd], _paint_flame.bind(sd, true))]
 	_kick_p = _part(self, _paint_kick)
 	_fx_p = _part(self, _paint_status)
+	_bitmap = Sprite2D.new()
+	_bitmap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bitmap.texture = bitmap_texture
+	_bitmap.region_enabled = true
+	_bitmap.visible = false
+	add_child(_bitmap)
+	_bitmap_fx = _part(self, _paint_bitmap_fx)
+	_bitmap_fx.visible = false
+	move_child(_fx_p, get_child_count() - 1)
 	_order(false)
 
 
@@ -146,6 +166,7 @@ func _process(_dt: float) -> void:
 	var s := P("scale", 1.0)
 	# flipX: spinning on himself; sqX / sqY: the KO finishes squash and stretch the whole body
 	scale = Vector2(s * P("flipX", 1.0) * P("sqX", 1.0), s * L("height", 1.0) * P("sqY", 1.0))
+	if _update_bitmap(): return
 	_body.scale = Vector2(1.0, P("squash", 1.0))
 	_legs_p.want(Vector3i(roundi(P("crouch")), roundi(P("hip")), roundi(P("kick") * 8.0)))
 	_kick_p.visible = absf(P("kick")) > 0.06
@@ -169,6 +190,58 @@ func _process(_dt: float) -> void:
 	_fx_p.scale = _body.scale
 	_fx_p.visible = frost > 0.01 or shock > 0.01 or cuff > 0.01
 	if _fx_p.visible: _fx_p.queue_redraw()
+
+
+func _bitmap_size() -> float:
+	return 550.0 if view == "back" else (560.0 if bitmap_id == "toro" else 525.0)
+
+func _bitmap_bottom() -> float:
+	return 105.0 if view == "back" else 130.0
+
+func _update_bitmap() -> bool:
+	var use_bitmap := bitmap_texture != null and RetroStyle.enabled
+	_bitmap.visible = use_bitmap
+	_bitmap_fx.visible = use_bitmap
+	_body.visible = not use_bitmap
+	_legs_p.visible = not use_bitmap
+	if not use_bitmap: return false
+	_kick_p.visible = false
+	var n: int = int(bitmap_frame.get("frame", 0))
+	_bitmap.region_rect = Rect2((n % 4) * ArcadeSprite.CELL, int(n / 4) * ArcadeSprite.CELL, ArcadeSprite.CELL, ArcadeSprite.CELL)
+	_bitmap.flip_h = bool(bitmap_frame.get("flip", false))
+	var size := _bitmap_size()
+	_bitmap.scale = Vector2.ONE * (size / ArcadeSprite.CELL)
+	_bitmap.position = Vector2(0, _bitmap_bottom() - size / 2.0)
+	# Body art already contains anticipation and lean. Avoid applying the procedural deformation twice.
+	var terminal := bitmap_state in ["down", "ko", "getup"] or absf(P("rot")) > 0.01
+	position = Vector2(P("sx") + P("x") * (0.98 if view == "back" else 0.72), P("sy") + P("y") * (1.0 if terminal else 0.62))
+	rotation = P("lean") * (1.5 if terminal else 0.34) + P("rot")
+	if terminal: scale.y *= clampf(P("squash", 1.0), 0.52, 1.05)
+	_bitmap_fx.queue_redraw()
+	_fx_p.visible = frost > 0.01 or shock > 0.01 or cuff > 0.01
+	if _fx_p.visible: _fx_p.queue_redraw()
+	return true
+
+func _paint_bitmap_fx(ci: CanvasItem) -> void:
+	if bitmap_texture == null: return
+	var size := _bitmap_size()
+	var tl := Vector2(-size / 2.0, _bitmap_bottom() - size)
+	var n: int = int(bitmap_frame.get("frame", 0))
+	if glow != null and not glow.get("foot", false):
+		for sd in [-1.0, 1.0]:
+			if glow.side != 0 and glow.side != sd: continue
+			var at := tl + ArcadeSprite.glove_pos(n, sd) * size
+			var col: Color = glow.color
+			var r := 35.0 + 14.0 * float(glow.amount)
+			ci.draw_circle(at, r * 1.3, Color(col.r, col.g, col.b, 0.20 * float(glow.amount)))
+			ci.draw_arc(at, r, 0, TAU, 28, Color(col.r, col.g, col.b, 0.72 * float(glow.amount)), 4.0, false)
+	if fire > 0.01:
+		for sd in [-1.0, 1.0]:
+			var at := tl + ArcadeSprite.glove_pos(n, sd) * size
+			match element:
+				"glace": ElementFx.ice_glove(ci, at, 36.0, _fire_t, fire, sd, true)
+				"foudre": ElementFx.zap_glove(ci, at, 36.0, _fire_t, fire, sd, true)
+				_: Flame.sparks(ci, at, 36.0, _fire_t, fire, sd)
 
 
 func _face_key() -> String:

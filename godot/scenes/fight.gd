@@ -131,6 +131,7 @@ func _ready() -> void:
 	opp_view.view = "front"
 	opp_view.rim = ring.rim_color()
 	opp_view.set_look(look)
+	if not rule_fx.has("bighead") and not rule_fx.has("biggloves"): opp_view.enable_bitmap(opp_id)
 	finish_under = FinishFx.new()
 	finish_under.layer = "under"
 	finish_under.ropes = ring.theme.ropes
@@ -146,6 +147,7 @@ func _ready() -> void:
 	if rule_fx.has("bighead"): pl_look["headScale"] = 1.7
 	if rule_fx.has("biggloves"): pl_look["gloveScale"] = 1.7
 	pl_view.set_look(pl_look)
+	if ArcadeSprite.default_champion(save, glove, item, rule_fx): pl_view.enable_bitmap("player")
 	pl_view.element = m.player.element
 	add_child(pl_view)
 	fx = Fx.new()
@@ -454,6 +456,9 @@ func _update_views(dt: float) -> void:
 	_statuses(dt)
 	_finish(po)
 	opp_view.pose = po
+	opp_view.bitmap_frame = ArcadeSprite.opponent_frame(m.opp, memo)
+	opp_view.bitmap_state = m.opp.state
+	if m.phase == "over" and m.result.winner == "opp": opp_view.bitmap_frame = ArcadeSprite.frame(7)
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
 	var gauge := 0.0
@@ -467,6 +472,9 @@ func _update_views(dt: float) -> void:
 	pp["scale"] = PL_SCALE
 	_rule_pose(pp, 1.3)
 	pl_view.pose = pp
+	pl_view.bitmap_frame = ArcadeSprite.player_frame(m.player, m.t, m.phase, memo)
+	pl_view.bitmap_state = m.player.state
+	if m.phase == "over" and m.result.winner == "player": pl_view.bitmap_frame = ArcadeSprite.frame(11)
 	_props_flight()
 	gags.head = _opp_head_screen()
 	gags.waist = OPP_POS + Vector2(0, -40 * OPP_SCALE)

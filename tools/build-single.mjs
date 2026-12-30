@@ -11,7 +11,7 @@ const ORDER = [
   'data/opponents/legendes.js', 'data/opponents/sauvage.js', 'data/opponents/foraine.js',
   'data/opponents/frisson.js', 'data/opponents/maison.js', 'data/opponents/aventure.js',
   'data/opponents/bizarre.js', 'data/opponents/secret.js', 'data/throws.js', 'data/roster.js', 'data/player-look.js',
-  'render/retro.js', 'render/rig.js', 'render/animator.js', 'render/arena.js', 'render/fx.js', 'render/renderer.js',
+  'render/retro.js', 'render/rig.js', 'render/sprite-boxer.js', 'render/animator.js', 'render/arena.js', 'render/fx.js', 'render/renderer.js',
   'ui/hud.js', 'ui/screens.js', 'input/input.js', 'audio/sfx.js', 'save/save.js', 'main.js',
 ];
 
@@ -25,6 +25,11 @@ for (const f of ORDER) {
     names.set(m[1], f);
   }
   js += `\n// ---- ${f} ----\n${src}`;
+}
+// The single-file build embeds the actual sprite atlas binaries for offline play.
+for (const id of ['player','metronome','toro','imperia']) {
+  const path = 'godot/assets/sprites/' + id + '.png';
+  js = js.replace(path, 'data:image/png;base64,' + (await readFile(join(root,path))).toString('base64'));
 }
 const retroFont = (await readFile(join(root, 'godot/assets/grace_arcade.ttf'))).toString('base64');
 const html = (await readFile(join(root, 'index.html'), 'utf8'))
