@@ -4,6 +4,7 @@ extends RefCounted
 ## States: idle, block, punch, super, dodge, duck, recoil (punch blocked), hit, down, ko, victory.
 
 var t: Dictionary
+var rhythm_mode := false
 var health: float
 var stamina: float
 var winded := false
@@ -125,6 +126,15 @@ func read_input(inp: Dictionary, frozen: bool = false) -> void:
 			buffer = null
 
 
+## Earliest attack cancel after a confirmed evade; soap still lengthens the slide.
+func attack_cancel_frame() -> int:
+	if state == "dodge":
+		return (mini(int(t.dodge.punchCancelFrom), int(t.counter.quickDodge)) if rhythm_mode and riposte > 0 else int(t.dodge.punchCancelFrom)) + (int(t.soap.slide) if t.get("soapOn", false) else 0)
+	if state == "duck":
+		return mini(int(t.duck.invulnTo), int(t.counter.quickDuck)) if rhythm_mode and riposte > 0 else int(t.duck.invulnTo)
+	return dur if state == "slip" else 0
+
+
 ## Whether the buffered action can start now.
 func can_start(a: Dictionary) -> bool:
 	var attack: bool = a.type == "punch" or a.type == "super"
@@ -135,8 +145,8 @@ func can_start(a: Dictionary) -> bool:
 		if f < rec: return false
 		if not attack: return true  # a dodge always cancels the recovery, landed or not
 		return landed and f >= rec + t.punch.chainFrom
-	if state == "dodge": return f >= int(t.dodge.punchCancelFrom if attack else t.dodge.chainFrom) + (int(t.soap.slide) if t.get("soapOn", false) else 0)
-	if state == "duck": return f >= int(t.duck.invulnTo if attack else t.duck.chainFrom)
+	if state == "dodge": return f >= (attack_cancel_frame() if attack else int(t.dodge.chainFrom) + (int(t.soap.slide) if t.get("soapOn", false) else 0))
+	if state == "duck": return f >= (attack_cancel_frame() if attack else int(t.duck.chainFrom))
 	if state == "recoil": return not attack and f >= int(t.punch.recoilDodgeFrom)
 	return false
 
@@ -152,17 +162,20 @@ func start(a: Dictionary, events: Array) -> void:
 		var level: int = clampi(super_level, 1, levels.size())
 		var L: Dictionary = levels[level - 1]
 		meter -= t.meter.perCharge
+		if rhythm_mode: riposte = 0
 		var hits: int = int(L.hits)
 		set_state("super", int(super_startup(L) + (hits - 1) * super_spacing(L) + t.super.active + t.super.recovery))
 		punch = {"hand": "R", "high": a.high, "super": true, "level": level}
 		landed = false
 		events.append({"type": "super", "high": a.high, "level": level, "id": L.id, "name": L.name})
 	elif a.type == "dodge":
+		if rhythm_mode: riposte = 0
 		set_state("dodge", int(t.dodge.total) + (int(t.soap.slide) if t.get("soapOn", false) else 0))
 		dodge_dir = a.dir
 		events.append({"type": "move", "kind": "dodge" + a.dir})
 		if t.get("soapOn", false): soap_dodge(a.dir, events)
 	elif a.type == "duck":
+		if rhythm_mode: riposte = 0
 		set_state("duck", int(t.duck.total))
 		events.append({"type": "move", "kind": "duck"})
 

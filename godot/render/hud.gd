@@ -399,6 +399,7 @@ func _draw() -> void:
 ## free it), his frost and his rage.
 func _attack_hint() -> String:
 	var o := m.opp
+	if m.phase == "fight" and o.state == "recover" and m.player.riposte > 0: return "RIPOSTE !"
 	if m.phase != "fight" or o.move == null or o.state not in ["telegraph", "feint"]: return ""
 	if o.state == "feint" and m.def.get("feintsSilent", false): return ""
 	if o.move.get("blockable", false): return "GARDE"
@@ -413,7 +414,7 @@ func _attack_hint() -> String:
 func _statuses() -> void:
 	var signal_text := _attack_hint()
 	if not signal_text.is_empty():
-		_text(signal_text, Vector2(1290, 260), 32, Color.WHITE)
+		_text(signal_text, Vector2(1290, 260), 32, Color("#9dffe0") if signal_text == "RIPOSTE !" else Color.WHITE)
 	var p := m.player
 	if p.stamina < float(m.t.stamina.max):
 		var ratio := p.stamina / float(m.t.stamina.max)

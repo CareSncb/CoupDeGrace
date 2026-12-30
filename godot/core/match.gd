@@ -22,6 +22,7 @@ var down = null  # Dictionary or null
 var result = null  # Dictionary or null
 var score = null
 var frame := 0
+var combo_clock := 0
 var gag_rng: Rng          # its own stream: incidents never change the opponent's choices
 var ko_rng: Rng           # whether a knockdown is the last one
 var elem_rng: Rng         # the lightning's shocks
@@ -44,7 +45,7 @@ func _init(tuning: Dictionary, opponent: Dictionary, difficulty: Dictionary, see
 		opponent.health = OpponentAI.jround(float(opponent.health) * float(difficulty.oppHealth))
 	t = tuning; diff = difficulty; def = opponent
 	rng = Rng.new(seed_value)
-	player = Player.new(t)
+	player = Player.new(t); player.rhythm_mode = true
 	player.super_level = super_level
 	player.element = element
 	opp = OpponentAI.new(def, rng, diff)
@@ -137,6 +138,9 @@ func fight_step() -> void:
 	var o := opp
 	var ev := events
 	stats.frames += 1
+	if combo_clock > 0:
+		combo_clock -= 1
+		if combo_clock == 0: stats.combo = 0
 	time_left -= 1
 	if time_left <= 0:
 		end_round()
@@ -183,18 +187,19 @@ func resolve_punch(pu: Dictionary) -> void:
 		# thrown into a parry stance: turned aside, and the answer comes at once
 		p.set_state("recoil", int(T.punch.blockedRecoil))
 		if p.buffer != null and p.buffer.type not in ["duck", "dodge"]: p.buffer = null
-		s.combo = 0
+		s.combo = 0; p.riposte = 0
 		o.parried(ev)
 		freeze = int(T.hitstop.counter)
 		return
 	var r := HitResolve.punch_on_opponent(pu, v)
 	if r.result == "whiff":
+		s.combo = 0; p.riposte = 0
 		ev.append({"type": "whiff"})
 		return
 	if r.result == "blocked":
 		p.set_state("recoil", int(T.punch.blockedRecoil))
 		if p.buffer != null and p.buffer.type not in ["duck", "dodge"]: p.buffer = null
-		s.blocked += 1; s.combo = 0
+		s.blocked += 1; s.combo = 0; p.riposte = 0
 		o.on_punched("blocked", ev)
 		ev.append({"type": "blocked", "by": "opp", "hand": pu.hand, "high": pu.high, "super": pu.super})
 		freeze = int(T.hitstop.blocked)
@@ -218,7 +223,7 @@ func resolve_punch(pu: Dictionary) -> void:
 	o.health -= dmg; p.landed = true
 	if not pu.super and not pu.get("tired", false): p.add_meter(T.meter.onCounter if counter else T.meter.onHit)
 	if weak: p.add_meter(T.weakSpot.meter)
-	s.landed += 1; s.damageDealt += dmg; s.combo += 1; s.maxCombo = maxi(s.maxCombo, s.combo)
+	s.landed += 1; s.damageDealt += dmg; combo_clock = int(T.counter.comboGap); s.combo += 1; s.maxCombo = maxi(s.maxCombo, s.combo)
 	if counter: s.counters += 1
 	if riposte: s.ripostes += 1
 	ev.append({"type": "hit", "by": "player", "dmg": dmg, "counter": counter, "riposte": riposte,
@@ -265,14 +270,24 @@ func resolve_attack(m: Dictionary) -> void:
 	var from_f: int = int(T.duck.invulnFrom if defense == "duck" else T.dodge.invulnFrom)
 	if r.result == "avoided" and dw < INF and (defense != "duck" or diff.get("dodgeWindow", 0)) and p.f - from_f > dw:
 		r.result = "hit"; r.mult = 1.0; ev.append({"type": "early"})  # dodged too soon: he followed
+	# A previous opening cannot be carried across another incoming attack.
+	p.riposte = 0
+	s.combo = 0
 	if r.result == "avoided":
-		var perfect: bool = defense != "duck" and p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin
-		if perfect: p.riposte = int(T.counter.riposteFrames)
+		var perfect: bool = p.state != "slip" and p.f - from_f <= T.dodge.perfectWithin
+		# Preserve authored multi-hit strings: only the last blow grants the fast punish.
+		o.clean_evade = perfect and not m.get("chain")
+		if o.clean_evade: p.riposte = int(T.counter.riposteFrames)
 		if m.get("whiffOpen", 0):
 			o.recover_frames = int(m.whiffOpen); o.crashed = true; ev.append({"type": "crash", "say": m.get("whiffSay")})
 		p.add_meter(T.meter.onPerfectDodge if perfect else T.meter.onDodge)
 		if perfect:
 			o.recover_frames += int(T.counter.perfectDodgeOpening); s.perfectDodges += 1
+		# Leave enough time for a legal counter from the actual defensive animation.
+		if not m.get("chain"):
+			var to_punch := maxi(0, p.attack_cancel_frame() - p.f)
+			var guaranteed := maxi(0, to_punch + int(T.punch.startup) + int(diff.get("punishWindow", 13)) - int(m.active))
+			o.recover_frames = maxi(o.recover_frames, guaranteed)
 		if T.get("soapOn", false):
 			# the soap ring: his whiff slides him past you, sometimes onto his backside
 			var fall: bool = soap_rng.next() < float(T.soap.oppFall)
@@ -316,7 +331,7 @@ func resolve_attack(m: Dictionary) -> void:
 ## cause: {super, counter}, the blow that floored him.
 func knockdown(who: String, cause: Dictionary = {}) -> void:
 	var T := t
-	phase = "count"; pf = 0
+	phase = "count"; pf = 0; stats.combo = 0; combo_clock = 0; player.riposte = 0
 	freeze = int(T.hitstop.knockdown); slow = int(T.slowmo.knockdownFrames)
 	round_kd[who] += 1
 	var tko: bool = round_kd[who] >= T.match.tkoKnockdowns
@@ -399,6 +414,7 @@ func end_round() -> void:
 
 
 func start_round(n: int) -> void:
+	stats.combo = 0; combo_clock = 0
 	round = n; time_left = int(t.match.roundSeconds) * 60
 	round_kd = {"player": 0, "opp": 0}
 	player.reset_state()

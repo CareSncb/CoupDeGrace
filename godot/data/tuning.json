@@ -274,7 +274,10 @@
   "stunFrames": 80,
   "perfectDodgeOpening": 14,
   "riposteFrames": 45,
-  "riposteMult": 1.6
+  "riposteMult": 1.6,
+  "quickDodge": 7,
+  "quickDuck": 9,
+  "comboGap": 36
  },
  "armor": {
   "chipMult": 0.3

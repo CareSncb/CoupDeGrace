@@ -31,6 +31,7 @@ function bar(ctx, x, y, w, h, ratio, ghost, color, flip) {
 // The same information as the sound cue, including deliberately silent feints.
 export function attackHint(m) {
   const { state, move } = m.opp;
+  if (m.phase === 'fight' && state === 'recover' && m.player.riposte > 0) return 'RIPOSTE !';
   if (m.phase !== 'fight' || !move || !['telegraph', 'feint'].includes(state)) return '';
   if (state === 'feint' && m.def.feintsSilent) return '';
   if (move.blockable) return 'GARDE';
@@ -124,7 +125,7 @@ export class Hud {
     }
     text(ctx, p.charges > 0 ? `${T.super.levels[Math.min(p.charges, 3) - 1].name} — V` : 'JAUGE DE GRÂCE', 40, 652, 16, p.charges > 0 ? '#ff9bf0' : '#bfb4d6', 'left', 800, 4);
     const signal = attackHint(m);
-    if (signal) text(ctx, signal, 795, 118, 24, '#ffffff', 'left');
+    if (signal) text(ctx, signal, 795, 118, 24, signal === 'RIPOSTE !' ? '#9dffe0' : '#ffffff', 'left');
     // speech
     if (m.opp.say) {
       ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = '#0b0712'; ctx.lineWidth = 4;

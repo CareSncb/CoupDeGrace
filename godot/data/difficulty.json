@@ -8,6 +8,8 @@
  "levels": {
   "facile": {
    "coach": true,
+   "learnable": true,
+   "punishWindow": 18,
    "tellOffset": 6,
    "label": "Facile",
    "oppSpeed": 0.85,
@@ -22,6 +24,8 @@
    }
   },
   "normal": {
+   "learnable": true,
+   "punishWindow": 13,
    "tellOffset": 0,
    "label": "Normal",
    "oppSpeed": 1,
@@ -32,6 +36,7 @@
    "specialEvery": 3
   },
   "difficile": {
+   "punishWindow": 9,
    "tellOffset": -1,
    "label": "Difficile",
    "oppSpeed": 1.12,
@@ -55,6 +60,7 @@
    }
   },
   "legende": {
+   "punishWindow": 6,
    "tellOffset": -2,
    "label": "Expert",
    "oppSpeed": 1.22,

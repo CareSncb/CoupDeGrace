@@ -34,6 +34,7 @@ export class Opponent {
   resetForRound() {
     this.queue = []; this.move = null; this.hitsInRow = 0;
     this.pendingRiposte = false; this.recoverFrames = 0; this.say = null;
+    this.patternCursor = 0; this.sinceSpecial = 0; this.cleanEvade = false;
     this.dark = 0; this.darkTotal = 0; this.parryOpen = 0;
     this.setState('guard', 40);
   }
@@ -141,7 +142,7 @@ export class Opponent {
    */
   followUp(events) {
     const F = this.diff.followUp ?? 0;
-    if (!F || this.followUps >= 1 || this.queue.length || this.rng.next() >= F) return false;
+    if (!F || this.cleanEvade || this.followUps >= 1 || this.queue.length || this.rng.next() >= F) return false;
     const ids = this.phaseMoves().filter((id) => id !== this.move.id && !this.def.moves[id].chain);
     if (!ids.length) return false;
     this.followUps++;
@@ -171,26 +172,42 @@ export class Opponent {
    * one, preferring a special the player has not seen yet this fight.
    */
   next(events) {
+    const previousPhase = this.phase;
     this.updatePhase();
+    if (this.diff.learnable && previousPhase !== this.phase) {
+      this.patternCursor = 0; this.sinceSpecial = 0; this.queue = [];
+    }
     if (!this.raged && this.diff.rageAt && this.health < this.def.health * this.diff.rageAt) {
       this.raged = true; events.push({ type: 'rage' });
     }
     if (this.queue.length === 0) {
-      const usable = this.def.phases[this.phase].patterns.filter((p) => this.condition(p.if));
-      let pool = usable;
-      if (this.sinceSpecial >= (this.diff.specialEvery ?? 3) - 1) {
-        const special = usable.filter((p) => this.isSpecial(p));
-        const fresh = special.filter((p) => p.steps.some((s) => s.move && !this.thrown.has(s.move)));
-        if (fresh.length) pool = fresh; else if (special.length) pool = special;
+      const patterns = this.def.phases[this.phase].patterns;
+      // In rehearsal difficulties, walk the authored patterns in order, wrapping around.
+      // Conditional patterns remain conditional; special injection remains a hard-mode mechanic.
+      if (this.diff.learnable) {
+        let pick = null;
+        for (let n = 0; n < patterns.length; n++) {
+          const i = (this.patternCursor + n) % patterns.length;
+          if (this.condition(patterns[i].if)) { pick = patterns[i]; this.patternCursor = (i + 1) % patterns.length; break; }
+        }
+        this.queue = (pick ?? patterns[0]).steps.slice();
+      } else {
+        const usable = patterns.filter((p) => this.condition(p.if));
+        let pool = usable;
+        if (this.sinceSpecial >= (this.diff.specialEvery ?? 3) - 1) {
+          const special = usable.filter((p) => this.isSpecial(p));
+          const fresh = special.filter((p) => p.steps.some((s) => s.move && !this.thrown.has(s.move)));
+          if (fresh.length) pool = fresh; else if (special.length) pool = special;
+        }
+        const pick = this.rng.weighted(pool);
+        this.sinceSpecial = this.isSpecial(pick) ? 0 : this.sinceSpecial + 1;
+        this.queue = pick.steps.slice();
       }
-      const pick = this.rng.weighted(pool);
-      this.sinceSpecial = this.isSpecial(pick) ? 0 : this.sinceSpecial + 1;
-      this.queue = pick.steps.slice();
     }
     const step = this.queue.shift();
     this.say = null; this.healing = 0; this.followUps = 0;
     if (step.wait !== undefined) {
-      const j = this.def.phases[this.phase].jitter ?? 0;
+      const j = this.diff.learnable ? 0 : (this.def.phases[this.phase].jitter ?? 0);
       this.setState('guard', this.frames(step.wait + (j ? this.rng.int(-j, j) : 0)));
     } else if (step.move) {
       let fm = this.def.moves[step.move], mid = step.move;
@@ -215,7 +232,7 @@ export class Opponent {
       // punishes the player's habit: the side they dodged to most in their last three dodges
       const d = this.memory.lastDodges.slice(-3);
       const l = d.filter((x) => x === 'L').length;
-      const fav = d.length === 0 ? (this.rng.next() < 0.5 ? 'L' : 'R') : l * 2 >= d.length ? 'L' : 'R';
+      const fav = d.length === 0 ? (this.diff.learnable || this.rng.next() < 0.5 ? 'L' : 'R') : l * 2 >= d.length ? 'L' : 'R';
       this.startMove(step.predict[fav], events);
       this.say = step.say?.[fav] ?? null;
     } else if (step.parry) {
@@ -238,7 +255,7 @@ export class Opponent {
   startMove(id, events) {
     const m = this.def.moves[id];
     if (!m) throw new Error(`Unknown move "${id}" for ${this.def.id}`);
-    this.move = m; this.hitsInRow = 0; this.thrown.add(id);
+    this.move = m; this.hitsInRow = 0; this.cleanEvade = false; this.thrown.add(id);
     this.recoverFrames = Math.round(m.recovery * this.diff.recoveryMult);
     const j = this.diff.tellJitter ?? 0; // hard levels: no two wind-ups alike
     const tell = j ? m.telegraph * (1 + (this.rng.next() * 2 - 1) * j) : m.telegraph;
@@ -364,7 +381,7 @@ export class Opponent {
     events.push({ type: 'armorBroken' });
   }
 
-  knockDown() { this.crashed = false; this.dark = 0; this.knockdowns++; this.queue = []; this.move = null; this.say = null; this.setState('down'); }
+  knockDown() { this.patternCursor = 0; this.sinceSpecial = 0; this.crashed = false; this.dark = 0; this.knockdowns++; this.queue = []; this.move = null; this.say = null; this.setState('down'); }
 
   getUp(healthRatio) {
     this.health = this.def.health * healthRatio; this.hitsInRow = 0;
