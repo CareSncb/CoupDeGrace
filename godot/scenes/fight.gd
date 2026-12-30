@@ -458,7 +458,7 @@ func _update_views(dt: float) -> void:
 	opp_view.pose = po
 	opp_view.bitmap_frame = ArcadeSprite.opponent_frame(m.opp, memo)
 	opp_view.bitmap_state = m.opp.state
-	if m.phase == "over" and m.result.winner == "opp": opp_view.bitmap_frame = ArcadeSprite.frame(7)
+	if m.phase == "over" and m.result.winner == "opp": opp_view.bitmap_frame = ArcadeSprite.victory_frame(opp_id)
 	opp_view.glow = to.get("glow")
 	opp_view.opacity = to.get("alpha", 1.0)
 	var gauge := 0.0

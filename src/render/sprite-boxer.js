@@ -1,29 +1,42 @@
 /** Original individually posed bitmap atlas. Combat state selects frames; no game rules change. */
+import { ATLAS_CONFIG } from './boxer-atlas-data.js';
 export const BOXER_ATLAS_CELL = 144;
-export const BOXER_ATLAS_IDS = ['player', 'metronome', 'toro', 'imperia'];
-const ATLAS_URLS = {
-  player: 'godot/assets/sprites/player.png',
-  metronome: 'godot/assets/sprites/metronome.png',
-  toro: 'godot/assets/sprites/toro.png',
-  imperia: 'godot/assets/sprites/imperia.png',
-};
+export const BOXER_ATLAS_IDS = Object.keys(ATLAS_CONFIG);
 const atlasCache = new Map();
 /** The loader is deliberately optional in headless gameplay tests. */
 export function registerBoxerAtlas(id, image) { atlasCache.set(id, image); }
-export function preloadBoxerAtlases() {
+export function preloadBoxerAtlases(...ids) {
   if (typeof Image === 'undefined') return;
-  for (const id of BOXER_ATLAS_IDS) if (!atlasCache.has(id)) {
-    const img = new Image(); img.src=ATLAS_URLS[id]; atlasCache.set(id,img);
+  for (const id of ids.length?ids:['player']) if (ATLAS_CONFIG[id]&&!atlasCache.has(id)) {
+    const img = new Image(); img.src=ATLAS_CONFIG[id].url; atlasCache.set(id,img);
+    // Keep the rear-facing champion and at most three recent opponents decoded.
+    while(atlasCache.size>4){
+      const stale=[...atlasCache.keys()].find(key=>key!=='player'&&key!==id);
+      if(!stale)break;atlasCache.delete(stale);
+    }
   }
 }
 function spriteFrame(frame, flip=false) { return {frame,flip}; }
+export function boxerAtlasInfo(id) { return ATLAS_CONFIG[id]??null; }
+export function attackSpriteFrames(id,move) {
+  const c=ATLAS_CONFIG[id], anim=move?.anim??'jab', extended=c?.rows===4;
+  const special=extended&&(move?.id===c.signature ||
+    (['kick','highkick'].includes(anim)&&['kick','highkick'].includes(c.anim)) ||
+    (['overhead','charge','dive','grab'].includes(anim)&&anim===c.anim));
+  if(special)return [12,13];
+  if(extended&&anim==='throw')return [2,14];
+  if(extended&&anim==='overhead')return [14,3];
+  return [
+    anim==='hook'?4:['uppercut','body','charge','dive','overhead','grab'].includes(anim)?6:2,
+    anim==='hook'||anim==='body'?5:['uppercut','dive','overhead'].includes(anim)?7:3
+  ];
+}
+export function opponentVictoryFrame(id){return spriteFrame(ATLAS_CONFIG[id]?.rows===4?15:7);}
 export function opponentSpriteFrame(o, hit = null) {
   const m=o.move, f=o.f, t=o.dur?f/o.dur:0;
-  const wind = ['hook'].includes(m?.anim)?4:['uppercut','body','charge','dive','overhead'].includes(m?.anim)?6:2;
-  const strike = m?.anim==='hook'||m?.anim==='body'?5:['uppercut','dive','overhead'].includes(m?.anim)?7:3;
+  const id=o.def.id, cfg=ATLAS_CONFIG[id], [wind,strike]=attackSpriteFrames(id,m);
   const flipFor = frame => {
-    // Different original artists' poses are authored on different sides.
-    const native = o.def.id==='toro' || (o.def.id==='metronome' && frame===7) ? 'L' : 'R';
+    const native = cfg?.nativeLeft.includes(frame)?'L':'R';
     return (m?.hand??native)!==native;
   };
   if (['telegraph','feint'].includes(o.state)) {
@@ -36,8 +49,8 @@ export function opponentSpriteFrame(o, hit = null) {
   if(o.state==='hit')return spriteFrame(t>0.72?10:hit?.high===false?9:8, (hit?.dir??1)<0);
   if(['stunned','down','ko'].includes(o.state))return spriteFrame(11);
   if(o.state==='getup')return spriteFrame(t<0.4?9:t<0.75?1:0);
-  if(o.state==='victory')return spriteFrame(7);
-  if(o.state==='taunt')return spriteFrame(f%24<12?2:10);
+  if(o.state==='victory')return opponentVictoryFrame(id);
+  if(o.state==='taunt')return spriteFrame(cfg?.rows===4?(f%30<22?15:10):(f%24<12?2:10));
   if(['parry','block','cover'].includes(o.state))return spriteFrame(0);
   const zone=o.guardZone();
   return spriteFrame(zone==='low'?1:zone==='none'?10:0);
@@ -68,17 +81,18 @@ export function playerSpriteFrame(p,T,phase,hit=null) {
 }
 function spriteGlovePoint(id,frame,side) {
   // local normalized glove centre relative to atlas cell; keep a solid cue even on full sprites.
-  const positions={0:[.22,.33],1:[.16,.64],2:[.29,.34],3:[.21,.48],4:[.35,.42],5:[.16,.45],6:[.19,.76],7:[.29,.18]};
+  const positions={0:[.22,.33],1:[.16,.64],2:[.29,.34],3:[.21,.48],4:[.35,.42],5:[.16,.45],6:[.19,.76],7:[.29,.18],12:[.26,.40],13:[.20,.50],14:[.26,.18],15:[.26,.26]};
   let [x,y]=positions[frame.frame]??[.22,.5];
   if(frame.frame===5)x=-x;
   return {x:.5+side*x,y};
 }
 export function drawSpriteBoxer(ctx,id,frame,pose,options) {
+  preloadBoxerAtlases(id);
   const im=atlasCache.get(id);
   if(!im||!(im.naturalWidth||im.width)||im.complete===false)return false;
   const C=BOXER_ATLAS_CELL,back=id==='player';
   // fixed scale and waist anchoring: changes of pose do not resize the fighter.
-  const size=back?535:id==='toro'?555:id==='imperia'?530:525;
+  const size=ATLAS_CONFIG[id]?.size??525;
   const terminal=options.state==='down'||options.state==='ko'||options.state==='getup';
   const x=options.sx+pose.x*(back?0.98:0.72);
   const y=options.sy+pose.y*(terminal ? 1 : (back ? 0.65 : 0.52));
@@ -95,7 +109,7 @@ export function drawSpriteBoxer(ctx,id,frame,pose,options) {
     const g=options.glow;
     for(const side of g.side===0?[-1,1]:[g.side]){
       const pos=spriteGlovePoint(id,frame,side);
-      const gx=-size/2+size*pos.x,gy=top+size*pos.y,r=29+g.amount*12;
+      const gx=-size/2+size*pos.x,gy=top+size*(g.foot ? 0.73 : pos.y),r=29+g.amount*12;
       ctx.save();ctx.globalAlpha=.22*g.amount;ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(gx,gy,r*1.35,0,Math.PI*2);ctx.fill();
       ctx.globalAlpha=.7*g.amount;ctx.strokeStyle=g.color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(gx,gy,r,0,Math.PI*2);ctx.stroke();ctx.restore();
     }

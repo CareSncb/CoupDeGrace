@@ -301,6 +301,10 @@ func _paint_medallion_back(holder: Node2D, side: String) -> void:
 func _paint_portrait(ci: CanvasItem, side: String) -> void:
 	var v: BoxerView = pl_view if side == "p" else opp_view
 	if v == null or v.pose.is_empty() or v.look.is_empty(): return
+	if side == "o" and v.bitmap_texture != null and RetroStyle.enabled:
+		ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ci.draw_texture_rect_region(v.bitmap_texture, Rect2(-MED_R,-MED_R,MED_R*2,MED_R*2), Rect2(35,0,74,74))
+		return
 	var pose := {"face": v.pose.get("face", {}), "time": v.pose.get("time", 0.0), "flash": v.pose.get("flash", 0.0), "jaw": v.pose.get("jaw", 0.0)}
 	Head.draw(ci, pose, v.look, v._skin, v._hair, false)
 

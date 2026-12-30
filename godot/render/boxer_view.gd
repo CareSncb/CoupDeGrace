@@ -193,7 +193,7 @@ func _process(_dt: float) -> void:
 
 
 func _bitmap_size() -> float:
-	return 550.0 if view == "back" else (560.0 if bitmap_id == "toro" else 525.0)
+	return 550.0 if view == "back" else ArcadeSprite.size_for(bitmap_id)
 
 func _bitmap_bottom() -> float:
 	return 105.0 if view == "back" else 130.0
@@ -227,10 +227,11 @@ func _paint_bitmap_fx(ci: CanvasItem) -> void:
 	var size := _bitmap_size()
 	var tl := Vector2(-size / 2.0, _bitmap_bottom() - size)
 	var n: int = int(bitmap_frame.get("frame", 0))
-	if glow != null and not glow.get("foot", false):
+	if glow != null:
 		for sd in [-1.0, 1.0]:
 			if glow.side != 0 and glow.side != sd: continue
 			var at := tl + ArcadeSprite.glove_pos(n, sd) * size
+			if glow.get("foot", false): at.y = tl.y + size * 0.73
 			var col: Color = glow.color
 			var r := 35.0 + 14.0 * float(glow.amount)
 			ci.draw_circle(at, r * 1.3, Color(col.r, col.g, col.b, 0.20 * float(glow.amount)))

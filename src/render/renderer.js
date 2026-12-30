@@ -4,7 +4,7 @@ import { Arena } from './arena.js';
 import { Fx } from './fx.js';
 import { drawRetroArena } from './retro.js';
 import { PLAYER_LOOK } from '../data/player-look.js';
-import { preloadBoxerAtlases, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame } from './sprite-boxer.js';
+import { preloadBoxerAtlases, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame, opponentVictoryFrame } from './sprite-boxer.js';
 
 const CHILLED_LOOK = { ...PLAYER_LOOK, gloves: '#bfefff', gloveTrim: '#ffffff' };
 
@@ -121,7 +121,8 @@ export class Renderer {
     const op = this.oppAnim.pose();
     this.arena.shadow(ctx, STAGE.opp.x + op.x, STAGE.opp.y + 160, 150);
     const oo = { view: 'front', sx: STAGE.opp.x, sy: STAGE.opp.y, scale: STAGE.opp.scale, glow: this.glow, alpha: this.alpha };
-    const spr = this.retro && drawSpriteBoxer(ctx,m.def.id,opponentSpriteFrame(m.opp,this.react),op,{...oo,state:m.opp.state});
+    const of=m.phase==='over'&&m.result?.winner==='opp'?opponentVictoryFrame(m.def.id):opponentSpriteFrame(m.opp,this.react);
+    const spr = this.retro && drawSpriteBoxer(ctx,m.def.id,of,op,{...oo,state:m.opp.state});
     if(!spr)drawBoxer(ctx, op, m.def.look, oo);
     if (this.darkness > 0.01) {
       // the hall goes dark; only the glowing gloves remain

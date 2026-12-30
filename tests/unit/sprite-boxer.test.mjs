@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {BOXER_ATLAS_CELL, BOXER_ATLAS_IDS, registerBoxerAtlas, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame} from '../../src/render/sprite-boxer.js';
+import {BOXER_ATLAS_CELL, BOXER_ATLAS_IDS, registerBoxerAtlas, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame, boxerAtlasInfo, attackSpriteFrames, opponentVictoryFrame} from '../../src/render/sprite-boxer.js';
 import {CIRCUITS} from '../../src/data/roster.js';
 import {TUNING} from '../../src/data/tuning.js';
 import {DIFFICULTY} from '../../src/data/difficulty.js';
@@ -9,12 +9,26 @@ import {Opponent} from '../../src/core/opponent-ai.js';
 import {Player} from '../../src/core/player.js';
 import {Rng} from '../../src/core/rng.js';
 
-test('each original atlas contains a transparent 4 by 3 grid',()=>{
+test('all 49 adversaries plus the champion are covered, with 46 extended signature atlases',()=>{
+  const defs=CIRCUITS.flatMap(c=>c.opponents);
+  assert.equal(defs.length,49);
+  assert.equal(BOXER_ATLAS_IDS.length,50);
+  assert.equal(BOXER_ATLAS_IDS.filter(id=>boxerAtlasInfo(id).rows===4).length,46);
+  for(const d of defs)assert.ok(boxerAtlasInfo(d.id),d.id+' missing');
+  const manifest=JSON.parse(fs.readFileSync(new URL('../../godot/data/boxer_atlases.json',import.meta.url)));
+  assert.deepEqual(manifest,Object.fromEntries(BOXER_ATLAS_IDS.map(id=>[id,boxerAtlasInfo(id)])));
+});
+
+test('each original atlas contains its own transparent 4-column grid',()=>{
+  const hashes=new Set();
   for(const id of BOXER_ATLAS_IDS){
     const b=fs.readFileSync(new URL('../../godot/assets/sprites/'+id+'.png',import.meta.url));
+    const cfg=boxerAtlasInfo(id);
     assert.equal(b.readUInt32BE(16),4*BOXER_ATLAS_CELL);
-    assert.equal(b.readUInt32BE(20),3*BOXER_ATLAS_CELL);
+    assert.equal(b.readUInt32BE(20),cfg.rows*BOXER_ATLAS_CELL);
     assert.equal(b[25],6);
+    const hash=b.toString('base64');
+    assert.ok(!hashes.has(hash),id+' must not reuse another fighter atlas');hashes.add(hash);
   }
 });
 test('all supported opponents use a valid contact, windup and recovery frame',()=>{
@@ -27,12 +41,29 @@ test('all supported opponents use a valid contact, windup and recovery frame',()
         for(let f=0;f<o.dur;f++){
           o.f=f;
           const frame=opponentSpriteFrame(o);
-          assert.ok(frame.frame>=0&&frame.frame<12);
+          assert.ok(frame.frame>=0&&frame.frame<boxerAtlasInfo(def.id).rows*4);
           assert.equal(typeof frame.flip,'boolean');
-          if(state==='active') assert.ok([3,5,7].includes(frame.frame));
+          if(state==='active') assert.equal(frame.frame,attackSpriteFrames(def.id,move)[1]);
         }
       }
     }
+  }
+});
+test('all extended fighters have a distinct signature animation linked to a real move',()=>{
+  for(const def of CIRCUITS.flatMap(c=>c.opponents)){
+    const c=boxerAtlasInfo(def.id);
+    if(c?.rows!==4)continue;
+    const signature=def.moves[c.signature]??Object.values(def.moves).find(m=>m.id===c.signature);
+    assert.ok(signature,def.id+' signature missing in combat rules');
+    assert.deepEqual(attackSpriteFrames(def.id,signature),[12,13]);
+    assert.equal(opponentVictoryFrame(def.id).frame,15);
+    const o=new Opponent(def,new Rng(11),DIFFICULTY.normal);
+    o.move=signature;
+    o.setState('telegraph',signature.telegraph);o.f=Math.floor(o.dur*0.7);
+    assert.equal(opponentSpriteFrame(o).frame,12);
+    o.setState('active',signature.active);o.f=0;
+    assert.equal(opponentSpriteFrame(o).frame,13);
+    for(const move of Object.values(def.moves).filter(m=>m.anim==='throw'))assert.deepEqual(attackSpriteFrames(def.id,move),[2,14]);
   }
 });
 test('player switches to high or body contact on the exact rules frame',()=>{

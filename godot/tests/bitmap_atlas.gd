@@ -10,9 +10,30 @@ func _init() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	RetroStyle.enabled = true
-	for id in ArcadeSprite.IDS:
+	check(ArcadeSprite.ids().size() == 50, "49 opponents and champion registered")
+	var extended := 0
+	for id in GameData.all_opponent_ids():
+		check(not ArcadeSprite.atlas_info(id).is_empty(), String(id) + " registered")
+	for id in ArcadeSprite.ids():
 		var texture := ArcadeSprite.texture_for(id)
-		check(texture != null and texture.get_size() == Vector2(576, 432), id + " atlas")
+		var rows := int(ArcadeSprite.atlas_info(id).rows)
+		check(texture != null and texture.get_size() == Vector2(576, rows * 144), id + " atlas")
+		if rows == 4:
+			extended += 1
+			var def := GameData.opponent(id)
+			var signature: String = ArcadeSprite.atlas_info(id).signature
+			var mv: Dictionary = def.moves.get(signature, {})
+			check(not mv.is_empty(), id + " signature exists")
+			check(ArcadeSprite.attack_frames(id, mv) == Vector2i(12, 13), id + " signature frames")
+			var o := OpponentAI.new(def, Rng.new(11), GameData.difficulty("normal"))
+			o.move = mv
+			o.set_state("telegraph", int(mv.telegraph))
+			o.f = int(o.dur * 0.7)
+			check(ArcadeSprite.opponent_frame(o, {}).frame == 12, id + " windup")
+			o.set_state("active", int(mv.active))
+			check(ArcadeSprite.opponent_frame(o, {}).frame == 13, id + " exact contact")
+			check(ArcadeSprite.victory_frame(id).frame == 15, id + " victory")
+	check(extended == 46, "46 signature atlases")
 	check(ArcadeSprite.texture_for("missing") == null, "fallback")
 	var v := BoxerView.new()
 	v.enable_bitmap("toro")

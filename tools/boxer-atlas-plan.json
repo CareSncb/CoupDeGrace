@@ -1,0 +1,587 @@
+{
+  "abraca": {
+    "name": "Le Grand Abracadabra",
+    "description": "a flamboyant stage magician, pointed curled black moustache, tall black top hat, athletic narrow frame, ivory boxing gloves",
+    "signature": "scie",
+    "anim": "charge",
+    "action": "a theatrical sideways lean with both arms extended before a sweeping rushing two-glove shove",
+    "nativeLeft": [
+      7
+    ],
+    "size": 509
+  },
+  "ada": {
+    "name": "Ada Lin",
+    "description": "a wiry East Asian woman, black hair bun, blue science goggles, dark navy athletic boxing kit, bright cyan gloves, analytical expression",
+    "signature": "calcul",
+    "anim": "uppercut",
+    "action": "a precise compressed mathematical-looking stance then a sharply rising uppercut",
+    "nativeLeft": [],
+    "size": 486
+  },
+  "amaru": {
+    "name": "Amaru Quispe",
+    "description": "a wiry Andean athlete, long black hair, emerald headband and single golden feather, green trunks and golden gloves",
+    "signature": "picado",
+    "anim": "dive",
+    "action": "crouch low like a bird about to spring, then an airborne diving punch toward the camera with dramatic foreshortening",
+    "nativeLeft": [
+      4,
+      5,
+      7
+    ],
+    "size": 523
+  },
+  "arbitre": {
+    "name": "L’Arbitre",
+    "description": "a veteran balding referee, graying moustache, white shirt, black bow tie and whistle, black trunks, black gloves with red cuffs",
+    "signature": "cle",
+    "anim": "grab",
+    "action": "open both arms wide then double-handed referee-style lunging grab",
+    "nativeLeft": [
+      4,
+      7
+    ],
+    "size": 529
+  },
+  "bebe": {
+    "name": "Bébé Costaud",
+    "description": "a comical adult heavyweight mascot in oversized white baby-style boxing costume, pale blue bonnet, pink gloves, gigantic round belly, golden curl and comically stern pacifier face",
+    "signature": "roulade",
+    "anim": "charge",
+    "action": "tuck tightly into a round ball then roll forward with both giant gloves thrust ahead",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 549
+  },
+  "bjorn": {
+    "name": "Björn Halvorsen",
+    "description": "an enormous Scandinavian lumberjack boxer, long copper hair, full red beard, massive arms and brown gloves, green shorts, ivory trim",
+    "signature": "avalanche",
+    "anim": "overhead",
+    "action": "raise both huge fists like a splitting axe then hammer a double-fisted downward blow",
+    "nativeLeft": [
+      4,
+      5,
+      7
+    ],
+    "size": 574
+  },
+  "boo": {
+    "name": "Boo",
+    "description": "a friendly yet frightening white sheet ghost with rounded hood and dark expressive eyes, lilac trim and white boxing mitts, spectral floating silhouette",
+    "signature": "traversee",
+    "anim": "charge",
+    "action": "compress and spiral sideways then shoot straight toward camera like a floating ghost",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 501
+  },
+  "brioche": {
+    "name": "Gaëtan Brioche",
+    "description": "a very rotund jovial baker with large chest and round belly, brunette beard, chef toque, ivory shorts red trim and caramel boxing gloves",
+    "signature": "rouleau",
+    "anim": "overhead",
+    "action": "slowly lift a mitt high like a rolling pin and bring it down in a heavy overhead smash",
+    "nativeLeft": [
+      2,
+      4,
+      7
+    ],
+    "size": 509
+  },
+  "bzzz": {
+    "name": "Reine Bzzz",
+    "description": "an athletic queen bee-themed woman in black and yellow boxing sportswear, long black hair, golden crown and short antennae, yellow gloves",
+    "signature": "essaim",
+    "anim": "charge",
+    "action": "lean low with both hands coiled like a buzzing insect, then snap forward in a rapid two-glove charge",
+    "nativeLeft": [],
+    "size": 502
+  },
+  "capitaine": {
+    "name": "Capitaine Moussaillon",
+    "description": "a stocky elderly sea captain with white beard moustache, dark blue bicorne, little green parrot on shoulder, navy gold boxing trunks and gloves",
+    "signature": "ancre",
+    "anim": "overhead",
+    "action": "rock back like a ship at sea with a fist overhead then drop a heavy anchor-like hammer blow",
+    "nativeLeft": [
+      4,
+      5,
+      7
+    ],
+    "size": 515
+  },
+  "constance": {
+    "name": "Constance Ferrand",
+    "description": "a tall slender woman former fencer with silver-white tight bun, white headband, white sports top and trunks, navy boxing gloves, elegant disciplined stance",
+    "signature": "estocade",
+    "anim": "uppercut",
+    "action": "fencing-like narrow lunge preparation then an unusually precise straight rising thrust",
+    "nativeLeft": [],
+    "size": 513
+  },
+  "cosmo": {
+    "name": "Cosmo",
+    "description": "an athletic brown-skinned woman space boxer in fitted white astronaut boxing suit and open clear space helmet, orange and blue stripes, white padded boxing gloves",
+    "signature": "comete",
+    "anim": "overhead",
+    "action": "float upward arms back in zero gravity then plunge forward into a downward meteor punch",
+    "nativeLeft": [],
+    "size": 513
+  },
+  "dracoule": {
+    "name": "Comte Dracoule",
+    "description": "a tall aristocratic violet-pale vampire man with slick black hair high black collar and crimson lining, tiny pointed fangs, wine-red gloves and black shorts",
+    "signature": "morsure",
+    "anim": "charge",
+    "action": "sweep cape back while crouching then fly forward in a two-glove bat-like charge, no biting or gore",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 527
+  },
+  "electron": {
+    "name": "Prof Électron",
+    "description": "an eccentric elderly scientist with white hair and moustache, goggles, white shorts with acid-green trim and cyan oversized padded gloves, playful expression",
+    "signature": "bobine",
+    "anim": "overhead",
+    "action": "brace like a charged coil with both gloves overhead then swing a spectacular downward electric-style punch, keep effects minimal",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "size": 502
+  },
+  "flambe": {
+    "name": "Chef Flambé",
+    "description": "a stout stern silver-haired chef with moustache tall white toque, red gloves and white shorts blue trim",
+    "signature": "flambe",
+    "anim": "overhead",
+    "action": "present an exaggerated raised glove like a chef about to flambé then deliver a roaring overhead smash",
+    "nativeLeft": [
+      4,
+      6,
+      7
+    ],
+    "size": 514
+  },
+  "gaspard": {
+    "name": "Gaspard Galoche",
+    "description": "a bulky muscular lumberjack with dark ginger beard, red bandana, green shorts, red gloves and giant brown work boots",
+    "signature": "botte",
+    "anim": "highkick",
+    "action": "draw a huge boot back and raise knee, then a clearly visible giant foreshortened high front kick toward viewer, both gloves still visible",
+    "nativeLeft": [],
+    "size": 562
+  },
+  "gus": {
+    "name": "Gus Krank",
+    "description": "a huge bulldoggish quarry fighter, buzz cut and distinctive cheek scar, dark charcoal trunks with golden trim and rust-red gloves",
+    "signature": "demolition",
+    "anim": "charge",
+    "action": "hunch with shoulders and both fists coiled, then a charging bulldozer shoulder-first two-glove punch",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 541
+  },
+  "hana": {
+    "name": "Hana Shiden",
+    "description": "an athletic Japanese woman with long black-violet ponytail, gold headband, violet sports top and trunks, purple boxing gloves, energetic determined face",
+    "signature": "tonnerre",
+    "anim": "uppercut",
+    "action": "deep sideways crouch then explosive lightning-fast rising uppercut, ponytail whipped sideways",
+    "nativeLeft": [
+      4,
+      5,
+      7
+    ],
+    "size": 496
+  },
+  "ixchel": {
+    "name": "Ixchel Rayo",
+    "description": "a toned woman dancer with golden earrings, black hair bun and bright red flower, red and gold boxing top shorts gloves, warm medium-brown complexion",
+    "signature": "remate",
+    "anim": "uppercut",
+    "action": "twist gracefully into a dancer's winding pose then spring into an elegant diagonal rising uppercut",
+    "nativeLeft": [],
+    "size": 494
+  },
+  "kazimir": {
+    "name": "Kazimir Gel",
+    "description": "a pale muscular icy-themed man with short snow-white hair and beard, ice-blue gloves, pale icy shorts blue trim, cold stern expression",
+    "signature": "stalactite",
+    "anim": "uppercut",
+    "action": "lean far back then a freezing sharply rising uppercut with crisp silhouette",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 539
+  },
+  "kiki": {
+    "name": "Kiki Rebond",
+    "description": "a springy athletic woman in orange brown boxing kit, copper ponytail, freckles and small kangaroo ears headband, brown boxing gloves",
+    "signature": "boing",
+    "anim": "highkick",
+    "action": "crouch, one knee raised and both gloves guarded, then spring upward in a huge high kick with visible boot",
+    "nativeLeft": [
+      12,
+      13
+    ],
+    "size": 492
+  },
+  "kiro": {
+    "name": "Kiro Tanabe",
+    "description": "a muscular youthful Japanese male boxer, spiky scarlet hair, small scar, black sleeveless top and trunks with hot pink accents and gloves",
+    "signature": "aube",
+    "anim": "uppercut",
+    "action": "low coiled ninja-like posture then snap upward with a lightning-fast rising uppercut",
+    "nativeLeft": [
+      4,
+      5,
+      7
+    ],
+    "size": 501
+  },
+  "lulu": {
+    "name": "Lulu Wattle",
+    "description": "a freckled athletic Australian woman with huge orange curly afro, orange boxing sportswear and orange gloves with chocolate trim, wide mischievous grin",
+    "signature": "boomerang",
+    "anim": "hook",
+    "action": "wind far to the side then swing a very wide boomerang arc hook with twisted shoulders",
+    "nativeLeft": [],
+    "size": 493
+  },
+  "mime": {
+    "name": "Mime Silence",
+    "description": "a lean French mime, white face paint, black beret, black and white striped sleeveless boxing top, white boxing gloves, black shorts",
+    "signature": "vitre",
+    "anim": "overhead",
+    "action": "mime pressing against invisible wall, both hands above, then exaggerated dropping double-fist overhead punch",
+    "nativeLeft": [
+      2,
+      7
+    ],
+    "size": 502
+  },
+  "mirela": {
+    "name": "Mirela Saphir",
+    "description": "a tall elegant dark-skinned woman with very long dark violet hair, turquoise boxing kit, light cyan boxing gloves and silver earrings, serene mirror-like stance",
+    "signature": "echo",
+    "anim": "jab",
+    "action": "copy opposing guard then a perfectly symmetric precise counter jab with hair trailing",
+    "nativeLeft": [],
+    "size": 501
+  },
+  "momie": {
+    "name": "Bandelette",
+    "description": "an ancient comic Egyptian mummy fighter fully wrapped in beige bandages, gold boxing gloves and trunks, royal blue trim, expressive glowing eyes",
+    "signature": "sarcophage",
+    "anim": "overhead",
+    "action": "cross wrapped arms over face like a sarcophagus lid then open into huge downward double-hand attack",
+    "nativeLeft": [
+      2,
+      4,
+      6,
+      7
+    ],
+    "size": 517
+  },
+  "notaire": {
+    "name": "Hilaire Cachet",
+    "description": "a slim balding elderly notary with monocle and bow tie, charcoal shorts gold trim and brown gloves, prim disapproving face",
+    "signature": "tampon",
+    "anim": "overhead",
+    "action": "lift one huge brown glove like a rubber stamp then stamp it decisively downward",
+    "nativeLeft": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "size": 515
+  },
+  "nounours": {
+    "name": "Gros Nounours",
+    "description": "a giant round plush teddy bear mascot fighter, soft golden brown fur, stitches, round ears, huge padded paws and pink shorts",
+    "signature": "calin",
+    "anim": "charge",
+    "action": "spread both enormous paws for a hug then lunge forward in a two-paw squeeze",
+    "nativeLeft": [
+      2,
+      7
+    ],
+    "size": 583
+  },
+  "pantoufle": {
+    "name": "Mamie Pantoufle",
+    "description": "an elderly woman with silver hair bun and curlers, oversized spectacles, lilac sports top and purple shorts, bubblegum pink boxing gloves",
+    "signature": "savate",
+    "anim": "kick",
+    "action": "draw one leg up under guard then snap an oversized slipper toward the viewer in a funny front kick",
+    "nativeLeft": [
+      12,
+      13
+    ],
+    "size": 478
+  },
+  "pia": {
+    "name": "Pia Lunde",
+    "description": "a slim athletic Nordic woman with blonde ponytail and earrings, blue sports top shorts white trim, navy boxing gloves, calm focused face",
+    "signature": "maree",
+    "anim": "body",
+    "action": "rock low in a wave-like wind-up then a flowing muscular low body punch",
+    "nativeLeft": [],
+    "size": 484
+  },
+  "pouet": {
+    "name": "Clown Pouet",
+    "description": "a broad circus clown boxer with green curly hair, big red nose, bow tie, yellow trunks, red boxing gloves and huge red shoes",
+    "signature": "godasse",
+    "anim": "kick",
+    "action": "balance and lift a massive clown shoe with knees bent then kick that giant shoe forward toward the viewer",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      12,
+      13
+    ],
+    "size": 503
+  },
+  "rafael": {
+    "name": "Rafael Mendez",
+    "description": "a proud athletic Latino man with black afro and red feather headband, crimson trunks gold trim, cream-white boxing gloves, broad muscular shoulders",
+    "signature": "heritage",
+    "anim": "overhead",
+    "action": "lift a white glove above his head in heroic ancestral salute then deliver a crashing overhand punch",
+    "nativeLeft": [
+      6,
+      7
+    ],
+    "size": 510
+  },
+  "rex": {
+    "name": "Rex Rugissant",
+    "description": "a muscular comical adult in bright green dinosaur hood costume with yellow belly and small tail, green boxing gloves and shorts",
+    "signature": "meteorite",
+    "anim": "highkick",
+    "action": "coil one leg and tail backward then throw an exaggerated green dinosaur boot high towards viewer",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      13
+    ],
+    "size": 546
+  },
+  "robot": {
+    "name": "Robot Ménager 3000",
+    "description": "a retro rounded domestic robot with brushed silver metal face and glowing cyan eyes, blue metal shorts, yellow padded boxing mitts, articulated arms, expressive mechanical stance",
+    "signature": "aspiration",
+    "anim": "charge",
+    "action": "retract segmented arms and lean forward like a vacuum then a high-speed telescopic two-fist charge",
+    "nativeLeft": [
+      2,
+      6,
+      7
+    ],
+    "size": 527
+  },
+  "rouille": {
+    "name": "Sire Rouillé",
+    "description": "a hulking medieval suit of rusty plate armor with amber eye slits, weathered gray padded armored mitts, orange rust trim",
+    "signature": "masse",
+    "anim": "overhead",
+    "action": "raise a massive armored gauntlet as a medieval hammer, then an enormous downward strike",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 567
+  },
+  "sam": {
+    "name": "Sam Dalton",
+    "description": "a grizzled veteran muscular boxer, gray hair and mustache, beard and scars, grey sports tank, dark earth trunks and burgundy gloves, dignified expression",
+    "signature": "criniere",
+    "anim": "charge",
+    "action": "coil like a roaring lion then barrel toward camera with both fists",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 527
+  },
+  "sasha": {
+    "name": "Sasha Moreau",
+    "description": "A handsome middle-aged male showman champion, short slick black hair, square jaw, gold earrings, sparkling gold sleeveless athletic tank top covering torso, gold boxing gloves, white shorts",
+    "signature": "projecteur",
+    "anim": "uppercut",
+    "action": "pose flamboyantly for a spotlight then spin into a showy powerful rising uppercut",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      14
+    ],
+    "size": 518
+  },
+  "scaphandre": {
+    "name": "Scaphandre",
+    "description": "a massive deep-sea diver boxer with brass round vintage diving helmet, amber padded suit, blue trunks, copper padded gloves, big boots",
+    "signature": "plomb",
+    "anim": "overhead",
+    "action": "heavy bronze glove slowly lifted overhead like a lead weight then crushing descending blow",
+    "nativeLeft": [
+      4,
+      6,
+      7
+    ],
+    "size": 557
+  },
+  "taco": {
+    "name": "El Taco",
+    "description": "a stocky Mexican food-stall mascot, thick moustache and comical taco-shell hood, red-green gold trim, green shorts and yellow boxing gloves",
+    "signature": "piment",
+    "anim": "charge",
+    "action": "wind up in an angry spicy stomp then rush forwards with both bright yellow mitts",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 521
+  },
+  "tess": {
+    "name": "Tess Okafor",
+    "description": "a dignified older Black woman with white hair bun, gold earrings and monocle, purple sports top and trunks, pink boxing gloves, strong athletic mature figure",
+    "signature": "rouleau",
+    "anim": "overhead",
+    "action": "raise one pink mitt like a rolling pin then strongly hammer down",
+    "nativeLeft": [],
+    "size": 486
+  },
+  "titan": {
+    "name": "Titan Oduya",
+    "description": "a huge dark-skinned bald muscular dockworker boxer with short beard and earrings, gray steel-colored gloves with orange cuffs and slate shorts",
+    "signature": "conteneur",
+    "anim": "charge",
+    "action": "hunch extremely broad shoulders and pull both gloves back as if shifting a shipping container, then drive both fists straight forwards",
+    "nativeLeft": [
+      4,
+      6,
+      7
+    ],
+    "size": 561
+  },
+  "vesper": {
+    "name": "Vesper",
+    "description": "a tall masked woman in deep violet black athletic kit, dark long hair, luminous mint padded boxing gloves and eye mask, stealthy confident stance",
+    "signature": "minuit",
+    "anim": "uppercut",
+    "action": "disappear into a low side crouch then snap into a luminous rising uppercut, sprite itself opaque",
+    "nativeLeft": [],
+    "size": 508
+  },
+  "volt": {
+    "name": "Octave Bobine",
+    "description": "a lean wiry cyborg-like inventor with cyan mohawk, industrial goggles, yellow boxing mitts, black indigo shorts and cyan trim",
+    "signature": "decharge",
+    "anim": "uppercut",
+    "action": "coil low with yellow gloves held near shoulders then an explosive rising uppercut",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 507
+  },
+  "wub": {
+    "name": "DJ Wub",
+    "description": "an athletic dark-skinned DJ with brilliant cyan mohawk, huge headphones, neon magenta boxing mitts, dark shorts pink trim, rhythmic grin",
+    "signature": "drop",
+    "anim": "overhead",
+    "action": "raise both fists like DJ preparing the beat drop then a rhythmic plunging overhead smash",
+    "nativeLeft": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 518
+  },
+  "yeti": {
+    "name": "Yéti Frisquet",
+    "description": "a huge muscular adorable frosty yeti with snow-white shaggy fur, blue face, white mitts and blue shorts, broad shoulders",
+    "signature": "avalanche",
+    "anim": "overhead",
+    "action": "rear up with two huge furry fists overhead before massive double-fisted avalanche downward punch",
+    "nativeLeft": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "size": 578
+  },
+  "zaza": {
+    "name": "Zaza Vrille",
+    "description": "an athletic dark-skinned roller-derby woman with pink afro, helmet and earrings, deep purple kit pink trim and golden boxing gloves, roller skate boots",
+    "signature": "patin",
+    "anim": "highkick",
+    "action": "lean with one skate lifted to chamber, then deliver a visible huge high roller-skate kick toward camera",
+    "nativeLeft": [],
+    "size": 508
+  }
+}

@@ -1,19 +1,20 @@
-// Normalize generated original 4x3 sprite sheets into uniform runtime atlases.
+// Normalize generated original 4x3 or 4x4 sprite sheets into uniform runtime atlases.
 // Optional authoring tool: npm install --no-save @napi-rs/canvas
-// Usage: node tools/pack-boxer-atlas.mjs source.png godot/assets/sprites/id.png
+// Usage: node tools/pack-boxer-atlas.mjs source.png godot/assets/sprites/id.png [rows=3]
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const {createCanvas,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas');
-const [src,dest]=process.argv.slice(2);
+const [src,dest,rowArg="3"]=process.argv.slice(2);
+const rows=Number(rowArg);if(![3,4].includes(rows))throw Error("rows must be 3 or 4");
 if(!src||!dest) throw new Error('source and destination required');
 const image=await loadImage(src);
-const cw=Math.floor(image.width/4),ch=Math.floor(image.height/3),C=144;
+const cw=Math.floor(image.width/4),ch=Math.floor(image.height/rows),C=144;
 const canvas=createCanvas(image.width,image.height),ctx=canvas.getContext('2d');
 ctx.drawImage(image,0,0);
 const {data}=ctx.getImageData(0,0,image.width,image.height);
-const out=createCanvas(4*C,3*C),oc=out.getContext('2d');
-const pixels=oc.createImageData(4*C,3*C);
-for(let f=0;f<12;f++){
+const out=createCanvas(4*C,rows*C),oc=out.getContext('2d');
+const pixels=oc.createImageData(4*C,rows*C);
+for(let f=0;f<4*rows;f++){
  const sx=(f%4)*cw,sy=Math.floor(f/4)*ch,n=cw*ch;
  const solid=new Uint8Array(n),visited=new Uint8Array(n),queue=new Int32Array(n);
  const source=(i)=>((sy+Math.floor(i/cw))*image.width+sx+i%cw)*4;
