@@ -85,6 +85,7 @@ func _max_scroll() -> float:
 
 
 func _paint_face(ci: CanvasItem, id: String) -> void:
+	if ArcadeSprite.draw_portrait(ci, id, Vector2.ZERO, 154.0): return
 	var def := GameData.opponent(id)
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(id).get("jaw", "square")

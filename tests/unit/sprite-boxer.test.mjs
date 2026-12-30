@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {BOXER_ATLAS_CELL, BOXER_ATLAS_IDS, registerBoxerAtlas, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame, boxerAtlasInfo, attackSpriteFrames, opponentVictoryFrame} from '../../src/render/sprite-boxer.js';
+import {BOXER_ATLAS_CELL, BOXER_ATLAS_IDS, registerBoxerAtlas, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame, boxerAtlasInfo, attackSpriteFrames, opponentVictoryFrame, drawAtlasPreview} from '../../src/render/sprite-boxer.js';
 import {CIRCUITS} from '../../src/data/roster.js';
 import {TUNING} from '../../src/data/tuning.js';
 import {DIFFICULTY} from '../../src/data/difficulty.js';
@@ -83,4 +83,12 @@ test('bitmap renderer selects the correct atlas cell and falls back when missing
   registerBoxerAtlas('toro',atlas);
   assert.equal(drawSpriteBoxer(ctx,'toro',{frame:6,flip:true},pose,{sx:0,sy:0}),true);
   assert.deepEqual(calls[0].slice(0,5),[atlas,288,144,144,144]);
+});
+test('menu portrait shares the exact combat atlas, clips pose bounds and keeps locked fighter silhouettes',()=>{
+  const atlas={width:576,height:576},calls=[];
+  registerBoxerAtlas('gaspard',atlas);
+  const ctx={save(){},restore(){},drawImage(...a){calls.push([this.filter,...a]);}};
+  assert.equal(drawAtlasPreview(ctx,'gaspard',10,20,272,999,true),true);
+  assert.deepEqual(calls[0],['brightness(0)',atlas,432,432,144,144,10,20,272,272]);
+  assert.equal(drawAtlasPreview(ctx,'missing',0,0,200),false);
 });

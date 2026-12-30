@@ -56,6 +56,7 @@ func _portrait(pos: Vector2, facing: float) -> BoxerView.Part:
 		var side := "left" if facing > 0 else "right"
 		var who: String = left_who if facing > 0 else right_who
 		if who == "": return
+		if ArcadeSprite.draw_portrait(ci, who, Vector2(0, -170), 420.0, false, ArcadeSprite.portrait_mood(who, _mood[side])): return
 		Portrait.draw(ci, _left_look if facing > 0 else _right_look, _mood[side], 0.3)
 	add_child(p)
 	return p

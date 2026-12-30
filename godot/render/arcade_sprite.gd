@@ -3,6 +3,7 @@ extends RefCounted
 ## Original bitmap frames: the 60 Hz simulation chooses the action, never vice versa.
 const CELL := 144
 const MANIFEST := "res://data/boxer_atlases.json"
+static var _portraits := {}
 
 static func atlas_info(id: String) -> Dictionary:
 	return GameData.load_json(MANIFEST).get(id, {})
@@ -22,6 +23,39 @@ static func texture_for(id: String) -> Texture2D:
 	var p := "res://assets/sprites/%s.png" % id
 	if not ResourceLoader.exists(p): return null
 	return load(p) as Texture2D
+
+## Extract a single 144×144 cell for menus: keeping every full combat atlas
+## alive just to show a selection card would waste mobile graphics memory.
+static func portrait_texture(id: String, n := 0) -> Texture2D:
+	var info := atlas_info(id)
+	if id == "player" or info.is_empty() or not RetroStyle.enabled: return null
+	var frame_n := clampi(n, 0, int(info.rows) * 4 - 1)
+	var key := "%s:%d" % [id, frame_n]
+	if _portraits.has(key): return _portraits[key] as Texture2D
+	var atlas := texture_for(id)
+	if atlas == null: return null
+	var img := atlas.get_image()
+	if img == null or img.is_empty(): return null
+	if img.is_compressed() and img.decompress() != OK: return null
+	var cell := img.get_region(Rect2i(frame_n % 4 * CELL, int(frame_n / 4) * CELL, CELL, CELL))
+	var tex := ImageTexture.create_from_image(cell)
+	if tex != null: _portraits[key] = tex
+	return tex
+
+static func draw_portrait(ci: CanvasItem, id: String, center: Vector2, extent: float, dark := false, n := 0) -> bool:
+	var tex := portrait_texture(id, n)
+	if tex == null: return false
+	ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var col := Color(0.02, 0.02, 0.035, 0.95) if dark else Color.WHITE
+	ci.draw_texture_rect(tex, Rect2(center - Vector2.ONE * extent / 2.0, Vector2.ONE * extent), false, col)
+	return true
+
+static func portrait_mood(id: String, mood: String) -> int:
+	if mood in ["victory", "jolly", "smile", "triumph"]: return int(victory_frame(id).frame)
+	if mood in ["dazed", "stunned", "sad", "lose"]: return 11
+	if mood in ["hurt", "pain", "shock"]: return 8
+	if mood in ["tired", "exhausted"]: return 10
+	return 0
 
 static func _mirror(id: String, n: int, hand: String) -> bool:
 	var native := "L" if n in atlas_info(id).get("nativeLeft", []) else "R"

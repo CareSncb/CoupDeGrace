@@ -34,10 +34,15 @@ Pour les nouvelles planches :
 
 Les règles du combat, les attaques et leurs timings à 60 Hz sont inchangés. Les poses sont choisies par le moteur au moment du télégraphe, du contact et de la récupération, avec miroir selon le côté. Les mouvements de caméra, effets, hitstop, étourdissements et KO existants restent actifs. Plusieurs variantes d'un même mouvement peuvent réutiliser une paire de poses, notamment les coups de pied bas et hauts, et la chute utilise la pose d'étourdissement et la transformation existante. Il ne s'agit pas de séquences dessinées image par image à 60 FPS.
 
-- Le moteur web charge les textures du combat à la demande et conserve un petit cache.
-- Godot charge les atlases importés en nearest et utilise les sprites sur le portrait adverse dans le HUD.
+- Le moteur web charge les textures du combat à la demande et conserve un cache de cinq textures (le joueur et jusqu’à quatre cartes visibles).
+- Godot charge les atlases importés en nearest et utilise les sprites sur le portrait adverse dans le HUD, la sélection, l'album, les modes et les dialogues des boxeurs. Les portraits de personnages hors roster conservent le dessin existant.
+- La sélection et le versus web affichent les mêmes sprites que le combat ; les adversaires verrouillés restent des silhouettes et le texte reste net.
 - L'ancien rig reste disponible pour les avatars/équipements personnalisés et les règles qui modifient artificiellement les proportions ; le versus personnalisable utilise encore ce rig.
 - Le HTML autonome embarque les 50 PNG.
+
+![Sélection des adversaires](boxers-menu-preview.png)
+
+![Présentation avant combat](boxers-versus-preview.png)
 
 ## Outils et validation
 

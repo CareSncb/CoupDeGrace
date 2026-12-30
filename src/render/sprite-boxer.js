@@ -9,8 +9,8 @@ export function preloadBoxerAtlases(...ids) {
   if (typeof Image === 'undefined') return;
   for (const id of ids.length?ids:['player']) if (ATLAS_CONFIG[id]&&!atlasCache.has(id)) {
     const img = new Image(); img.src=ATLAS_CONFIG[id].url; atlasCache.set(id,img);
-    // Keep the rear-facing champion and at most three recent opponents decoded.
-    while(atlasCache.size>4){
+    // Keep the champion and the four visible opponent cards decoded.
+    while(atlasCache.size>5){
       const stale=[...atlasCache.keys()].find(key=>key!=='player'&&key!==id);
       if(!stale)break;atlasCache.delete(stale);
     }
@@ -18,6 +18,17 @@ export function preloadBoxerAtlases(...ids) {
 }
 function spriteFrame(frame, flip=false) { return {frame,flip}; }
 export function boxerAtlasInfo(id) { return ATLAS_CONFIG[id]??null; }
+/** Use the original atlas cells in the menu without combat position/scale offsets. */
+export function drawAtlasPreview(ctx,id,x,y,size,frame=0,dark=false){
+  preloadBoxerAtlases(id);
+  const c=ATLAS_CONFIG[id],im=atlasCache.get(id);
+  if(!c||!im||!(im.naturalWidth||im.width)||im.complete===false)return false;
+  const n=Math.max(0,Math.min(c.rows*4-1,Math.floor(frame))),C=BOXER_ATLAS_CELL;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  if(dark)ctx.filter='brightness(0)';
+  ctx.drawImage(im,n%4*C,Math.floor(n/4)*C,C,C,x,y,size,size);
+  ctx.restore();return true;
+}
 export function attackSpriteFrames(id,move) {
   const c=ATLAS_CONFIG[id], anim=move?.anim??'jab', extended=c?.rows===4;
   const special=extended&&(move?.id===c.signature ||

@@ -18,6 +18,10 @@ func _run() -> void:
 		var texture := ArcadeSprite.texture_for(id)
 		var rows := int(ArcadeSprite.atlas_info(id).rows)
 		check(texture != null and texture.get_size() == Vector2(576, rows * 144), id + " atlas")
+		if id != "player":
+			var portrait := ArcadeSprite.portrait_texture(id)
+			check(portrait != null and portrait.get_size() == Vector2(144,144), id + " menu portrait")
+			check(portrait == ArcadeSprite.portrait_texture(id), id + " cached cell")
 		if rows == 4:
 			extended += 1
 			var def := GameData.opponent(id)
@@ -35,6 +39,8 @@ func _run() -> void:
 			check(ArcadeSprite.victory_frame(id).frame == 15, id + " victory")
 	check(extended == 46, "46 signature atlases")
 	check(ArcadeSprite.texture_for("missing") == null, "fallback")
+	check(ArcadeSprite.portrait_texture("missing") == null, "portrait fallback")
+	check(ArcadeSprite.portrait_texture("player") == null, "rear view not used as face")
 	var v := BoxerView.new()
 	v.enable_bitmap("toro")
 	root.add_child(v)

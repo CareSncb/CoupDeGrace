@@ -1,8 +1,16 @@
 import { circuitUnlocked, requiredCircuit, opponentUnlocked } from '../data/roster.js';
-import { text, hint } from './hud.js';
+import { text, hint, arcadeText, FONT } from './hud.js';
 import { drawBoxer } from '../render/rig.js';
+import { drawAtlasPreview, boxerAtlasInfo } from '../render/sprite-boxer.js';
 
 /** Title, opponent card, result and pause screens (canvas-drawn, keyboard/gamepad driven). */
+
+// Keep long French names inside their original card or column.
+function fitText(ctx, s, x, y, maxSize, width, color, weight=900, outline=4) {
+  ctx.font = arcadeText() ? `${maxSize}px "Grace Arcade", monospace` : `italic ${weight} ${maxSize}px ${FONT}`;
+  const size = Math.min(maxSize, Math.floor(maxSize * (width - outline) / Math.max(1, ctx.measureText(s).width)));
+  text(ctx, s, x, y, Math.max(8, size), color, 'center', weight, outline);
+}
 
 function backdrop(ctx, t, hue = 260) {
   const g = ctx.createLinearGradient(0, 0, 1280, 720);
@@ -72,7 +80,7 @@ export function drawCircuits(ctx, t, circuits, sel, beaten) {
 }
 
 /** Opponent choice inside a circuit; a boxer not yet reached is a dark silhouette. */
-export function drawSelect(ctx, t, circuits, ci, sel, save) {
+export function drawSelect(ctx, t, circuits, ci, sel, save, retro=true) {
   const c = circuits[ci];
   backdrop(ctx, t, 300);
   text(ctx, c.name.toUpperCase() + (c.opponents.length > 4 ? ' · ' + (sel + 1) + '/' + c.opponents.length : ''), 640, 70, 50, c.color, 'center', 900, 10);
@@ -84,35 +92,42 @@ export function drawSelect(ctx, t, circuits, ci, sel, save) {
     ctx.fillStyle = on ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)'; ctx.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,0.15)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(-140, 110, 280, 480, 20); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.beginPath(); ctx.roundRect(-140, 110, 280, 480, 20); ctx.clip();
-    ctx.translate(0, 500 + (on ? Math.sin(t * 4) * 4 : 0)); ctx.scale(0.62, 0.62);
-    if (!open) ctx.filter = 'brightness(0)';
-    drawBoxer(ctx, idlePose(t + i, { eyes: 'narrow', mouth: 'smirk', brow: 0.5, look: 0 }), o.look, { view: 'front', sx: 0, sy: 0, scale: 1 });
+    const bob=on?Math.sin(t*4)*4:0;
+    if(!retro||!drawAtlasPreview(ctx,o.id,-136,164+bob,272,0,!open)){
+      ctx.translate(0,500+bob);ctx.scale(0.62,0.62);
+      if (!open) ctx.filter = 'brightness(0)';
+      drawBoxer(ctx, idlePose(t + i, { eyes: 'narrow', mouth: 'smirk', brow: 0.5, look: 0 }), o.look, { view: 'front', sx: 0, sy: 0, scale: 1 });
+    }
     ctx.restore();
     if (open) {
-      text(ctx, `« ${o.nickname} »`, 0, 470, 30, '#ffe27a', 'center', 900, 6);
-      text(ctx, o.name, 0, 506, 20, '#ffffff', 'center', 700, 4);
-      if (save.beaten[o.id]) text(ctx, save.best[o.id] ? `✔ ${save.best[o.id].seconds} s` : '✔ battu', 0, 548, 22, '#9dffe0', 'center', 800, 4);
+      fitText(ctx, `« ${o.nickname} »`, 0, 470, 30, 252, '#ffe27a', 900, 4);
+      fitText(ctx, o.name, 0, 506, 22, 252, '#ffffff', 700, 3);
+      if (save.beaten[o.id]) text(ctx, save.best[o.id] ? `BATTU · ${save.best[o.id].seconds} s` : 'BATTU', 0, 548, 22, '#9dffe0', 'center', 800, 4);
       if (o.champion) text(ctx, 'CHAMPION', 0, 140, 22, '#ffe27a', 'center', 900, 4);
     } else text(ctx, '?', 0, 480, 60, '#8a7fa6');
     ctx.restore();
   });
   const o = c.opponents[sel], open = opponentUnlocked(ci, sel, save.beaten);
-  if (open) text(ctx, `Point faible : ${o.weaknessText.split(':')[0].split('.')[0]}…`, 640, 630, 20, '#e8e0f5', 'center', 600, 3);
+  if (open) fitText(ctx, `Point faible : ${o.weaknessText.split(':')[0].split('.')[0]}…`, 640, 630, 20, 1200, '#e8e0f5', 600, 3);
   text(ctx, open ? hint('← → choisir · ENTRÉE combattre · ÉCHAP retour', '◀ ▶ choisir · A combattre · B retour') : 'Bats d’abord l’adversaire précédent', 640, 680, 22, '#bfb4d6', 'center', 600, 3);
 }
 
-export function drawVersus(ctx, t, def, best, circuit, index) {
+export function drawVersus(ctx, t, def, best, circuit, index, retro=true) {
   backdrop(ctx, t, 340);
-  ctx.save(); ctx.translate(360, 520); ctx.scale(1.25, 1.25);
-  drawBoxer(ctx, idlePose(t, { eyes: 'narrow', mouth: 'smirk', brow: 0.5, look: 0.5 }), def.look, { view: 'front', sx: 0, sy: 0, scale: 1 });
-  ctx.restore();
-  text(ctx, `${circuit.name.toUpperCase()} · ADVERSAIRE ${index + 1}${def.champion ? ' · CHAMPION' : ''}`, 980, 110, 24, '#ffb2a8');
-  text(ctx, `« ${def.nickname.toUpperCase()} »`, 980, 180, 72, '#ffe27a', 'center', 900, 12);
-  text(ctx, def.name, 980, 250, 40, '#ffffff');
-  text(ctx, `${def.origin} · ${def.record}`, 980, 298, 24, '#bfb4d6', 'center', 700, 4);
+  // Give each opponent its own little entrance, alternating the guard and signature/taunt art.
+  const entrance=boxerAtlasInfo(def.id)?.rows===4 && t%3>2.15 ? 15 : 0;
+  if(!retro||!drawAtlasPreview(ctx,def.id,80,95+Math.sin(t*3)*4,560,entrance)){
+    ctx.save(); ctx.translate(360, 520); ctx.scale(1.25, 1.25);
+    drawBoxer(ctx, idlePose(t, { eyes: 'narrow', mouth: 'smirk', brow: 0.5, look: 0.5 }), def.look, { view: 'front', sx: 0, sy: 0, scale: 1 });
+    ctx.restore();
+  }
+  fitText(ctx, `${circuit.name.toUpperCase()} · ADVERSAIRE ${index + 1}${def.champion ? ' · CHAMPION' : ''}`, 960, 110, 24, 570, '#ffb2a8');
+  fitText(ctx, `« ${def.nickname.toUpperCase()} »`, 960, 180, 72, 570, '#ffe27a', 900, 8);
+  fitText(ctx, def.name, 960, 250, 40, 570, '#ffffff');
+  fitText(ctx, `${def.origin} · ${def.record}`, 960, 298, 24, 570, '#bfb4d6', 700, 4);
   ctx.font = `italic 600 22px 'Trebuchet MS', sans-serif`; ctx.fillStyle = '#e8e0f5'; ctx.textAlign = 'center';
   wrap(ctx, def.bio, 980, 360, 520, 30);
-  text(ctx, `“${def.quote}”`, 980, 470, 26, '#9dffe0', 'center', 700, 4);
+  fitText(ctx, `“${def.quote}”`, 960, 470, 26, 570, '#9dffe0', 700, 4);
   ctx.font = `600 19px 'Trebuchet MS', sans-serif`; ctx.fillStyle = '#ffd0a0'; wrap(ctx, '💡 ' + def.weaknessText, 980, 515, 540, 26);
   if (best) text(ctx, `Ton record : ${best.seconds} s (${best.method})`, 980, 590, 22, '#ffe27a', 'center', 700, 4);
   if (Math.floor(t * 2) % 2 === 0) text(ctx, hint('ENTRÉE : au combat !', 'A : au combat !'), 980, 660, 34, '#ffffff');

@@ -119,8 +119,8 @@ function draw() {
   switch (game.screen) {
     case 'title': drawTitle(ctx, game.t, { diffs: DIFFICULTY_ORDER.map((k) => DIFFICULTY[k]), diffIndex: game.diffIndex }); break;
     case 'circuits': drawCircuits(ctx, game.t, CIRCUITS, game.circuit, save.beaten); break;
-    case 'select': drawSelect(ctx, game.t, CIRCUITS, game.circuit, game.pick, save); break;
-    case 'versus': drawVersus(ctx, game.t, game.opponent, save.best[game.opponent.id], CIRCUITS.find((c) => c.id === game.opponent.circuit), CIRCUITS.find((c) => c.id === game.opponent.circuit).opponents.indexOf(game.opponent)); break;
+    case 'select': drawSelect(ctx, game.t, CIRCUITS, game.circuit, game.pick, save, retroEnabled); break;
+    case 'versus': drawVersus(ctx, game.t, game.opponent, save.best[game.opponent.id], CIRCUITS.find((c) => c.id === game.opponent.circuit), CIRCUITS.find((c) => c.id === game.opponent.circuit).opponents.indexOf(game.opponent), retroEnabled); break;
     case 'fight': case 'result':
       game.renderer.draw(m);
       if (raster) raster.present(ctx);
@@ -134,7 +134,7 @@ function draw() {
       if (game.debug) debugOverlay(m);
       break;
   }
-  if (raster && !['fight', 'result'].includes(game.screen)) raster.present(ctx);
+  // Portraits are already pixel-art; keep menu lettering at native resolution.
 }
 
 function debugOverlay(m) {
