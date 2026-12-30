@@ -25,7 +25,7 @@ jobs:
       - name: Install Android SDK and Godot export template
         run: |
           set -euxo pipefail
-          sdkmanager "platform-tools" "build-tools;36.0.0" "platforms;android-36"
+          sdkmanager "platform-tools" "build-tools;36.1.0" "platforms;android-36"
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
           curl -fL --retry 3 "$BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
@@ -36,7 +36,7 @@ jobs:
           unzip -q -j /tmp/templates.tpz templates/android_debug.apk templates/android_release.apk -d godot/.export_templates
           rm /tmp/templates.tpz
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
-          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000; fi
           cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -56,8 +56,8 @@ jobs:
           "$GODOT" --headless --path godot --script res://tests/bitmap_atlas.gd
           mkdir -p build
           "$GODOT" --headless --path godot --export-debug Android "$PWD/build/CoupDeGrace-49-boxeurs-arm64.apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/CoupDeGrace-49-boxeurs-arm64.apk
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/CoupDeGrace-49-boxeurs-arm64.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs build/CoupDeGrace-49-boxeurs-arm64.apk
+          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging build/CoupDeGrace-49-boxeurs-arm64.apk
           unzip -tq build/CoupDeGrace-49-boxeurs-arm64.apk
           ls -lh build/CoupDeGrace-49-boxeurs-arm64.apk
       - uses: actions/upload-artifact@v4
