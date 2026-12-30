@@ -143,7 +143,7 @@ func _shake_of(b: Dictionary) -> Vector2:
 func _text(s: String, pos: Vector2, size_px: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER, outline := 8, bold := true, ci: CanvasItem = self) -> void:
 	var w := 1200.0
 	var x := pos.x - w / 2 if align == HORIZONTAL_ALIGNMENT_CENTER else (pos.x - w if align == HORIZONTAL_ALIGNMENT_RIGHT else pos.x)
-	var f: Font = _bold if bold else _font
+	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else (_bold if bold else _font)
 	if outline > 0: ci.draw_string_outline(f, Vector2(x, pos.y), s, align, w, size_px, outline, Color(0.06, 0.03, 0.09, col.a))
 	ci.draw_string(f, Vector2(x, pos.y), s, align, w, size_px, col)
 
@@ -179,6 +179,23 @@ func _vgrad(poly: PackedVector2Array, top: Color, bottom: Color, ci: CanvasItem 
 func _health_bar(side: String, base: Rect2, v: float, hi: Color, lo: Color, flip: bool) -> void:
 	var b: Dictionary = bars[side]
 	var r := Rect2(base.position + _shake_of(b), base.size)
+	if RetroStyle.enabled:
+		draw_rect(r.grow(6), Color("#172234"))
+		draw_rect(r.grow(3), accent.lightened(0.35))
+		draw_rect(r, Color("#242d3e"))
+		var inner := r.grow(-4)
+		var trail := inner.size.x * clampf(float(b.trail), 0.0, 1.0)
+		var width := inner.size.x * clampf(v, 0.0, 1.0)
+		var start := inner.end.x - width if flip else inner.position.x
+		var trail_start := inner.end.x - trail if flip else inner.position.x
+		draw_rect(Rect2(trail_start, inner.position.y, trail, inner.size.y), Color("#efd0a0"))
+		var color := hi if v >= 0.3 else Color("#ff795c")
+		draw_rect(Rect2(start, inner.position.y, width, inner.size.y), color)
+		draw_rect(Rect2(start, inner.position.y, width, 8), color.lightened(0.35))
+		draw_rect(Rect2(start, inner.end.y - 7, width, 7), color.darkened(0.37))
+		for k in range(1,10):
+			draw_rect(Rect2(inner.position.x + inner.size.x*k/10.0,inner.position.y,3,inner.size.y),Color(0,0,0,0.35))
+		return
 	var low := v < 0.3 and v > 0.0
 	var beat := pow(maxf(0.0, sin(time * (7.0 if v < 0.15 else 5.0))), 6.0) if low else 0.0
 	# bevelled metal frame in the circuit colour, a dark well inside
@@ -221,6 +238,12 @@ func _health_bar(side: String, base: Rect2, v: float, hi: Color, lo: Color, flip
 func _name_plate(text: String, x: float, right: bool) -> void:
 	var w := 300.0
 	var r := Rect2(x - w if right else x, 116, w, 40)
+	if RetroStyle.enabled:
+		draw_rect(r, Color("#172234"))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), accent)
+		var xx := r.end.x - 12 if right else r.position.x + 12
+		_text(text, Vector2(xx, 146), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT, 0)
+		return
 	var poly := _slant(r, 14)
 	_vgrad(poly, Color(0.12, 0.07, 0.16, 0.92), Color(0.05, 0.02, 0.08, 0.92))
 	draw_line(poly[3], poly[2], accent, 3)
@@ -260,6 +283,12 @@ func _weak_stars(n: int, of: int, right: float) -> void:
 func _paint_medallion_back(holder: Node2D, side: String) -> void:
 	var b: Dictionary = bars[side]
 	var col := Color("#16b59a") if side == "p" else accent
+	if RetroStyle.enabled:
+		holder.draw_rect(Rect2(-MED_R,-MED_R,MED_R*2,MED_R*2), col.darkened(0.65))
+		holder.draw_rect(Rect2(-MED_R+6,-MED_R+6,MED_R*2-12,MED_R*2-12), col.darkened(0.22))
+		for y in range(-60,61,12): holder.draw_rect(Rect2(-60,y,120,3),Color(0,0,0,0.12))
+		if b.flash > 0.0: holder.draw_rect(Rect2(-MED_R,-MED_R,MED_R*2,MED_R*2),Color(1,0.2,0.15,b.flash*0.45))
+		return
 	var pts := Vec.ellipse(Vector2.ZERO, Vector2(MED_R, MED_R), 0.0, 48)
 	_vgrad(pts, col.lightened(0.25), col.darkened(0.6), holder)
 	# radial lines behind the face
@@ -280,6 +309,11 @@ func _paint_over(ci: CanvasItem) -> void:
 	if m == null: return
 	for side in ["p", "o"]:
 		var c: Vector2 = (P_MED if side == "p" else O_MED) + _shake_of(bars[side])
+		if RetroStyle.enabled:
+			var r := Rect2(c-Vector2.ONE*(MED_R+4),Vector2.ONE*(MED_R+4)*2)
+			ci.draw_rect(r, Color("#172234"), false, 8)
+			ci.draw_rect(r.grow(-4), accent, false, 4)
+			continue
 		ci.draw_arc(c, MED_R + 3, 0, TAU, 64, accent.darkened(0.3), 8, true)
 		ci.draw_arc(c, MED_R + 3, PI * 1.1, PI * 1.9, 32, accent.lightened(0.5), 3, true)
 		ci.draw_arc(c, MED_R + 7.5, 0, TAU, 64, Color(0.06, 0.03, 0.09), 3, true)
@@ -525,6 +559,16 @@ func _clock() -> void:
 	var total: float = float(m.t.match.roundSeconds) * 60.0
 	var left := clampf(m.time_left / total, 0.0, 1.0)
 	var last := m.time_left < 600 and m.phase == "fight"
+	if RetroStyle.enabled:
+		var r := Rect2(c-Vector2(82,53),Vector2(164,104))
+		draw_rect(r.grow(4),Color("#172234")); draw_rect(r,accent.darkened(0.5))
+		draw_rect(r.grow(-4),Color("#162237"))
+		var secs := maxi(0,int(ceil(m.time_left/60.0)))
+		_text("%d:%02d" % [secs/60,secs%60],c+Vector2(0,5),40,Color("#ff795c") if last else Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER,0)
+		_text("ROUND %d" % m.round,c+Vector2(0,29),20,accent.lightened(0.35),HORIZONTAL_ALIGNMENT_CENTER,0)
+		draw_rect(Rect2(c.x-68,c.y+36,136,6),Color("#34455c"))
+		draw_rect(Rect2(c.x-68,c.y+36,136*left,6),Color("#ff795c") if last else accent)
+		return
 	draw_circle(c, 70, Color(0.06, 0.03, 0.09, 0.92), true, -1.0, true)
 	draw_arc(c, 62, -PI / 2, -PI / 2 + TAU * left, 64, Color("#ff5a4a") if last else accent, 7, true)
 	draw_arc(c, 62, -PI / 2 + TAU * left, -PI / 2 + TAU, 64, Color(1, 1, 1, 0.12), 7, true)

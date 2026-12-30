@@ -2,6 +2,7 @@ import { drawBoxer, drawGloveLights } from './rig.js';
 import { Animator, opponentTarget, playerTarget } from './animator.js';
 import { Arena } from './arena.js';
 import { Fx } from './fx.js';
+import { drawRetroArena } from './retro.js';
 import { PLAYER_LOOK } from '../data/player-look.js';
 
 const CHILLED_LOOK = { ...PLAYER_LOOK, gloves: '#bfefff', gloveTrim: '#ffffff' };
@@ -18,8 +19,8 @@ export const STAGE = {
  */
 export class Renderer {
   /** @param {CanvasRenderingContext2D} ctx */
-  constructor(ctx) {
-    this.ctx = ctx; this.time = 0;
+  constructor(ctx, retro = true) {
+    this.ctx = ctx; this.time = 0; this.retro = retro;
     this.arena = new Arena(); this.fx = new Fx();
     this.oppAnim = new Animator('front', true); this.playerAnim = new Animator('back');
     // the player is drawn opaque off-screen, then laid on the scene as a see-through silhouette
@@ -110,7 +111,8 @@ export class Renderer {
     const camX = -this.playerAnim.s.x.v * 0.08;
     ctx.save();
     ctx.translate(640 + shake.x, 330 + shake.y); ctx.scale(this.zoom, this.zoom); ctx.translate(-640, -330);
-    this.arena.draw(ctx, this.time, camX);
+    if (this.retro) drawRetroArena(ctx, this.time, this.arena.excite, m.def.circuit, camX);
+    else this.arena.draw(ctx, this.time, camX);
     ctx.translate(camX, 0);
     const op = this.oppAnim.pose();
     this.arena.shadow(ctx, STAGE.opp.x + op.x, STAGE.opp.y + 160, 150);
@@ -128,7 +130,7 @@ export class Renderer {
     const look = m.player.chill > 0 ? CHILLED_LOOK : PLAYER_LOOK; // frosted gloves while chilled
     drawBoxer(l, pp, look, { view: 'back', sx: STAGE.player.x, sy: STAGE.player.y, scale: STAGE.player.scale });
     ctx.restore();
-    ctx.save(); ctx.globalAlpha = 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalAlpha = this.retro ? 0.88 : 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
     ctx.save(); ctx.translate(shake.x, shake.y);
     this.fx.draw(ctx);
     ctx.restore();

@@ -367,6 +367,7 @@ func _paint_flame(ci: CanvasItem, side: float, front: bool) -> void:
 
 ## Statuses over the whole body: ice crust and icicles, electric arcs, the arm-lock cuff.
 func _paint_status(ci: CanvasItem) -> void:
+	if pose.is_empty() or (frost <= 0.01 and shock <= 0.01 and cuff <= 0.01): return
 	var hp: Vector2 = Head.xform(pose, look).origin
 	var gl := {}
 	for sd in [-1.0, 1.0]:

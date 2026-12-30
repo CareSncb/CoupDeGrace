@@ -129,8 +129,9 @@ func _process(dt: float) -> void:
 
 
 func _text(s: String, pos: Vector2, size_px: int, col: Color, outline := 0, w := 1400.0) -> void:
-	if outline > 0: draw_string_outline(_bold, Vector2(pos.x - w / 2, pos.y), s, HORIZONTAL_ALIGNMENT_CENTER, w, size_px, outline, INK)
-	draw_string(_bold, Vector2(pos.x - w / 2, pos.y), s, HORIZONTAL_ALIGNMENT_CENTER, w, size_px, col)
+	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else _bold
+	if outline > 0: draw_string_outline(f, Vector2(pos.x - w / 2, pos.y), s, HORIZONTAL_ALIGNMENT_CENTER, w, size_px, outline, INK)
+	draw_string(f, Vector2(pos.x - w / 2, pos.y), s, HORIZONTAL_ALIGNMENT_CENTER, w, size_px, col)
 
 
 func _bg(ci: CanvasItem) -> void:
@@ -150,10 +151,11 @@ func _bg(ci: CanvasItem) -> void:
 
 func _draw() -> void:
 	var k := 1.0 + 0.03 * sin(time * 3.0)
-	draw_set_transform(Vector2(960, 230), -0.05, Vector2(k, k))
-	draw_string_outline(_bold, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, 30, INK)
-	draw_string_outline(_bold, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, 10, Color.WHITE)
-	draw_string(_bold, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, Color("#ffd23a"))
+	var logo_font: Font = RetroStyle.font() if RetroStyle.enabled else _bold
+	draw_set_transform(Vector2(960, 230), 0.0 if RetroStyle.enabled else -0.05, Vector2(k, k))
+	draw_string_outline(logo_font, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, 30, INK)
+	draw_string_outline(logo_font, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, 10, Color.WHITE)
+	draw_string(logo_font, Vector2(-700, 40), "COUP DE GRÂCE", HORIZONTAL_ALIGNMENT_CENTER, 1400, 150, Color("#ffd23a"))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_text("LE GAMIN DES DOCKS CONTRE L’IMPÉRATRICE", Vector2(960, 360), 34, Color(1, 1, 1, 0.75), 6)
 	for i in items.size():

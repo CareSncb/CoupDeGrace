@@ -107,7 +107,7 @@ func _process(dt: float) -> void:
 
 
 func _text(s: String, pos: Vector2, size_px: int, col: Color, outline := 0, align := HORIZONTAL_ALIGNMENT_CENTER, w := 1400.0, bold := true) -> void:
-	var f: Font = _bold if bold else _font
+	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else (_bold if bold else _font)
 	var x := pos.x - w / 2 if align == HORIZONTAL_ALIGNMENT_CENTER else pos.x
 	if outline > 0: draw_string_outline(f, Vector2(x, pos.y), s, align, w, size_px, outline, INK)
 	draw_string(f, Vector2(x, pos.y), s, align, w, size_px, col)

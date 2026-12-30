@@ -7,22 +7,26 @@ export const HINTS = { pad: false };
 export const hint = (keys, pad) => (HINTS.pad ? pad : keys);
 
 export const FONT = "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif";
+export const arcadeText = () => typeof location === 'undefined' || !new URLSearchParams(location.search).has('vector');
 
 export function text(ctx, s, x, y, size, color, align = 'center', weight = 800, outline = 6) {
-  ctx.font = `italic ${weight} ${size}px ${FONT}`;
+  ctx.font = arcadeText() ? `${size}px "Grace Arcade", monospace` : `italic ${weight} ${size}px ${FONT}`;
   ctx.textAlign = align; ctx.textBaseline = 'middle';
-  if (outline) { ctx.lineWidth = outline; ctx.strokeStyle = '#0b0712'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+  if (outline) { ctx.lineWidth = outline; ctx.strokeStyle = '#0b0712'; ctx.lineJoin = arcadeText() ? 'miter' : 'round'; ctx.strokeText(s, x, y); }
   ctx.fillStyle = color; ctx.fillText(s, x, y);
 }
 
 function bar(ctx, x, y, w, h, ratio, ghost, color, flip) {
   ctx.save();
-  ctx.fillStyle = '#0b0712'; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 6); ctx.fill();
+  ctx.fillStyle = '#0b0712';
+  if (arcadeText()) { ctx.fillRect(x-5,y-5,w+10,h+10); ctx.fillStyle='#b9c9bf'; ctx.fillRect(x-3,y-3,w+6,h+6); }
+  else { ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 6); ctx.fill(); }
   ctx.fillStyle = '#2b2236'; ctx.fillRect(x, y, w, h);
   const draw = (r, c) => { const ww = w * Math.max(0, Math.min(1, r)); ctx.fillStyle = c; ctx.fillRect(flip ? x + w - ww : x, y, ww, h); };
   draw(ghost, '#f3f0e8');
   draw(ratio, color);
-  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y, w, h * 0.35);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x, y, w, h * 0.28);
+  if (arcadeText()) { ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.fillRect(x,y+h-5,w,5); }
   ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
   for (let i = 1; i < 10; i++) { ctx.beginPath(); ctx.moveTo(x + (w * i) / 10, y); ctx.lineTo(x + (w * i) / 10, y + h); ctx.stroke(); }
   ctx.restore();
@@ -105,13 +109,13 @@ export class Hud {
     ctx.fillStyle = '#0b0712'; ctx.fillRect(58, 88 + 6, 244, 12);
     ctx.fillStyle = p.winded ? (Math.floor(m.frame / 6) % 2 ? '#ff6a3a' : '#7a2a1a') : st < 0.3 ? '#ffb347' : '#f2e6a0';
     ctx.fillRect(60, 96, 240 * st, 8);
-    text(ctx, 'ENDURANCE', 310, 100, 13, '#f2e6a0', 'left', 700, 3);
+    text(ctx, 'ENDURANCE', 310, 100, 16, '#f2e6a0', 'left', 700, 3);
     // clock
     const sec = Math.max(0, Math.ceil(m.timeLeft / 60));
     // compact and see-through: tall boxers and leaps stay readable behind it
     ctx.fillStyle = 'rgba(11,7,18,0.45)'; ctx.beginPath(); ctx.roundRect(588, 6, 104, 56, 10); ctx.fill();
     text(ctx, `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 640, 28, 30, sec <= 10 ? '#ff5a4a' : '#ffffff', 'center', 800, 4);
-    text(ctx, `ROUND ${m.round}/${T.match.rounds}`, 640, 52, 13, '#ffe27a', 'center', 700, 3);
+    text(ctx, `ROUND ${m.round}/${T.match.rounds}`, 640, 52, 15, '#ffe27a', 'center', 700, 3);
     // super meter
     const per = T.meter.perCharge;
     for (let i = 0; i < T.meter.charges; i++) {
@@ -123,7 +127,7 @@ export class Hud {
       ctx.fillStyle = full ? `hsl(${300 + Math.sin(m.frame * 0.2) * 20},100%,65%)` : '#a05cff';
       ctx.fillRect(x, y, 68 * fill, 16);
     }
-    text(ctx, p.charges > 0 ? `${T.super.levels[Math.min(p.charges, 3) - 1].name} — V` : 'JAUGE DE GRÂCE', 40, 652, 16, p.charges > 0 ? '#ff9bf0' : '#bfb4d6', 'left', 800, 4);
+    text(ctx, p.charges > 0 ? `${T.super.levels[Math.min(p.charges, 3) - 1].name} — V` : 'JAUGE DE GRÂCE', 40, 652, 19, p.charges > 0 ? '#ff9bf0' : '#bfb4d6', 'left', 800, 4);
     const signal = attackHint(m);
     if (signal) text(ctx, signal, 795, 118, 24, signal === 'RIPOSTE !' ? '#9dffe0' : '#ffffff', 'left');
     // speech

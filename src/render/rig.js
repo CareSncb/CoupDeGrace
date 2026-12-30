@@ -34,6 +34,13 @@ function cel(ctx, path, base, shade, sx = 9, sy = 7, outline = LINE) {
   ctx.save(); path(); ctx.clip();
   ctx.translate(-sx, -sy); path(); ctx.fillStyle = base; ctx.fill();
   ctx.restore();
+  // A clipped, stepped interior highlight makes limbs and gloves read as small raster volumes.
+  if (Math.abs(sx)+Math.abs(sy) > 3) {
+    ctx.save(); path(); ctx.clip();
+    ctx.translate(-sx*2.7,-sy*2.7); path();
+    ctx.fillStyle = 'rgba(255,244,218,0.14)'; ctx.fill();
+    ctx.restore();
+  }
   if (outline) { path(); ctx.lineWidth = outline; ctx.strokeStyle = INK; ctx.stroke(); }
 }
 

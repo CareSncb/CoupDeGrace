@@ -31,6 +31,8 @@ var hype := 0.0                  # crowd excitement 0..1 (big hits, knockdowns)
 var dark := 0.0                  # lights out 0..1
 var time := 0.0
 var crowd: Crowd
+var retro_stage: RetroStage
+var circuit_id := "bronze"
 var _dyn: BoxerView.Part
 var _veil: BoxerView.Part
 
@@ -38,6 +40,7 @@ var _veil: BoxerView.Part
 ## Chooses the hall. Call before adding the node to the tree.
 func set_circuit(id: String, color: Color) -> void:
 	theme = THEMES.get(id, THEMES.bronze)
+	circuit_id = id
 	accent = color
 
 
@@ -46,6 +49,12 @@ func rim_color() -> Color:
 
 
 func _ready() -> void:
+	if RetroStyle.enabled:
+		retro_stage = RetroStage.new()
+		retro_stage.circuit = circuit_id
+		add_child(retro_stage)
+		_veil = _layer(_paint_veil)
+		return
 	_layer(_paint_back)
 	crowd = Crowd.new()
 	crowd.setup(theme, accent)
@@ -65,8 +74,9 @@ func _layer(f: Callable) -> BoxerView.Part:
 func _process(dt: float) -> void:
 	time += dt
 	hype = maxf(0.0, hype - dt * 0.35)
-	crowd.hype = hype
-	if theme.deco == "neon": _dyn.queue_redraw()
+	if retro_stage != null: retro_stage.hype = hype
+	if crowd != null: crowd.hype = hype
+	if _dyn != null and theme.deco == "neon": _dyn.queue_redraw()
 	_veil.visible = dark > 0.0
 	_veil.modulate.a = dark
 

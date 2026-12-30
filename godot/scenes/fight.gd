@@ -155,6 +155,7 @@ func _ready() -> void:
 	anim_o = BoxAnimator.new("front")
 	anim_p = BoxAnimator.new("back")
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	add_child(layer)
 	flash_rect = ColorRect.new()
 	flash_rect.size = Vector2(1920, 1080)

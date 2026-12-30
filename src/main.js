@@ -4,6 +4,7 @@ import { TUNING } from './data/tuning.js';
 import { DIFFICULTY, DIFFICULTY_ORDER } from './data/difficulty.js';
 import { CIRCUITS, circuitUnlocked, opponentUnlocked } from './data/roster.js';
 import { Renderer } from './render/renderer.js';
+import { RetroRaster } from './render/retro.js';
 import { Hud, text, HINTS } from './ui/hud.js';
 import { drawTitle, drawVersus, drawResult, drawPause, drawCircuits, drawSelect } from './ui/screens.js';
 import { Input } from './input/input.js';
@@ -13,6 +14,9 @@ import { loadSave, recordFight, writeSave } from './save/save.js';
 /** Screen flow: title → circuits → select → versus → fight → result. Logic runs at a fixed 60 Hz. */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+const retroEnabled = !new URLSearchParams(location.search).has('vector');
+const raster = retroEnabled ? new RetroRaster() : null;
+canvas.style.imageRendering = retroEnabled ? 'pixelated' : 'auto';
 const input = new Input();
 const sfx = new Sfx();
 const save = loadSave();
@@ -28,7 +32,7 @@ function startFight() {
   const diff = DIFFICULTY[DIFFICULTY_ORDER[game.diffIndex]];
   game.seed = (Date.now() & 0xffff) || 1;
   game.match = new Match({ ...applyMods(TUNING, diff, diff.mods), opponent: game.opponent, seed: game.seed });
-  game.renderer = new Renderer(ctx); game.hud = new Hud();
+  game.renderer = new Renderer(ctx, retroEnabled); game.hud = new Hud();
   game.screen = 'fight'; game.paused = false; game.newBest = false;
 }
 game.startFight = startFight;
@@ -119,6 +123,7 @@ function draw() {
     case 'versus': drawVersus(ctx, game.t, game.opponent, save.best[game.opponent.id], CIRCUITS.find((c) => c.id === game.opponent.circuit), CIRCUITS.find((c) => c.id === game.opponent.circuit).opponents.indexOf(game.opponent)); break;
     case 'fight': case 'result':
       game.renderer.draw(m);
+      if (raster) raster.present(ctx);
       game.hud.draw(ctx, m, 'Toi');
       if (game.screen === 'result') {
         drawResult(ctx, game.t, m);
@@ -129,6 +134,7 @@ function draw() {
       if (game.debug) debugOverlay(m);
       break;
   }
+  if (raster && !['fight', 'result'].includes(game.screen)) raster.present(ctx);
 }
 
 function debugOverlay(m) {

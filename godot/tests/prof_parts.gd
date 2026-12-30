@@ -12,13 +12,19 @@ func _init() -> void:
 	root.add_child(fight)
 	for i in 20: await process_frame
 	print("all ", await _ms())
-	var crowd: Crowd = fight.ring.crowd
-	for l in crowd._live: l.visible = false
-	print("no crowd live ", await _ms())
-	for l in crowd._live: l.visible = true
-	crowd.visible = false
-	print("no crowd ", await _ms())
-	crowd.visible = true
+	var crowd: CanvasItem = fight.ring.crowd
+	if fight.ring.retro_stage != null:
+		crowd = fight.ring.retro_stage.audience
+		crowd.visible = false
+		print("no retro crowd ", await _ms())
+		crowd.visible = true
+	elif crowd != null:
+		for l in (crowd as Crowd)._live: l.visible = false
+		print("no crowd live ", await _ms())
+		for l in (crowd as Crowd)._live: l.visible = true
+		crowd.visible = false
+		print("no crowd ", await _ms())
+		crowd.visible = true
 	fight.hud.visible = false
 	print("no hud ", await _ms())
 	fight.hud.visible = true
