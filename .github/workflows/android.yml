@@ -57,7 +57,7 @@ jobs:
           mkdir -p build
           "$GODOT" --headless --path godot --export-debug Android "$PWD/build/CoupDeGrace-49-boxeurs-arm64.apk"
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs build/CoupDeGrace-49-boxeurs-arm64.apk
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging build/CoupDeGrace-49-boxeurs-arm64.apk
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging build/CoupDeGrace-49-boxeurs-arm64.apk
           unzip -tq build/CoupDeGrace-49-boxeurs-arm64.apk
           ls -lh build/CoupDeGrace-49-boxeurs-arm64.apk
       - uses: actions/upload-artifact@v4
