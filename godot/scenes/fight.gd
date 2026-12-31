@@ -769,7 +769,7 @@ func _events(evs: Array) -> void:
 								zoom_kick = 0.14; trauma = 1.0
 								flash_rect.color = Color(1, 0.45, 0.1, 0.26)
 								manga.impact(at, 0.25)
-								manga.word("ÉRUPTION !", Vector2(960, 880), 120, Color("#ff6a1a"), -0.08, 1.0)
+								manga.word("ÉRUPTION !", Vector2(1340, 832), 76, Color("#ff6a1a"), -0.08, 1.0)
 								fx.add("critical", at + Vector2(0, -60), 1.0)
 							"tonnerre":
 								flash_rect.color = Color(0.75, 0.9, 1.0, 0.18 if not last else 0.32)
@@ -991,7 +991,7 @@ func _hit_word(kind: String, at: Vector2, dir: float, fire := false) -> void:
 			manga.word("VLAAAN !!", at + off * 1.2, 124, Color("#ffd23a"), -dir * 0.2, 0.7)
 			manga.focus(at, 0.5)
 		"critical":
-			manga.word("BOOOUM !!!", Vector2(960, 470), 160, Color("#fff2b0"), -0.1, 0.9)
+			manga.word("IMPACT !", Vector2(1350 if dir<0.0 else 570, 504), 68, Color("#fff2b0"), -dir*.08, 0.45)
 			manga.impact(at, 0.09)
 			manga.focus(at, 0.8)
 		"blocked": manga.word("TOC", at + off * 0.6, 52, Color("#a8d8ff"), dir * 0.1, 0.35)
