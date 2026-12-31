@@ -50,7 +50,7 @@ func _arcade_update(dt: float, tgt: Dictionary) -> bool:
 		_arcade_key = ""
 		return false
 	var frame: int = a.frame
-	var bucket := frame if a.get("exact", false) else int(frame / 2) * 2
+	var bucket := frame if a.get("exact", false) or not RetroStyle.pixelated else int(frame / 2) * 2
 	var key := "%s:%s:%d" % [tgt.id, "exact" if a.get("exact", false) else "held", bucket]
 	if key == _arcade_key: return true
 	_arcade_key = key

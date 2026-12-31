@@ -24,6 +24,8 @@ static func fx_for(id: String, element: String) -> String:
 	return element
 
 static func sample(p: Player,t: Dictionary) -> Dictionary:
+	if p.state=="recoil" and p.punch!=null:
+		return {"hand":p.punch.hand,"high":p.punch.high,"reach":1.0-smoothstep(0.0,1.0,float(p.f)/maxf(1,p.dur*.65)),"blow":0,"style":"jab" if p.punch.high else "body","super":false,"dual":false,"charge":0.0,"rel":p.f}
 	if p.state not in ["punch","super"] or p.punch == null:return {}
 	var start := int(t.punch.startup)
 	var active := int(t.punch.active)

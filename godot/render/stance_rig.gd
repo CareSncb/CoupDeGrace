@@ -38,7 +38,7 @@ func configure(id: String, look: Dictionary) -> void:
 	boots = Color(look.get("boots",look.get("shorts","#29374a"))).darkened(0.10)
 	trim = Color(look.get("trim","#f0e2c4"))
 
-func update_stance(joins: Array, frame_size: float, bottom: float, flipped: bool, p: Dictionary, state: String, frame: int, duration: int, clock: float, body_position: Vector2, body_scale: Vector2) -> void:
+func update_stance(joins: Array, frame_size: float, bottom: float, flipped: bool, p: Dictionary, state: String, frame: int, duration: int, clock: float, body_position: Vector2, body_scale: Vector2, registration := Vector2.ZERO, reference: Array = []) -> void:
 	if joins.size() != 2: return
 	size = frame_size
 	terminal = state in ["down","ko","getup"] or absf(float(p.get("rot",0)))>0.08
@@ -60,18 +60,25 @@ func update_stance(joins: Array, frame_size: float, bottom: float, flipped: bool
 		var side := -1.0 if i==0 else 1.0
 		var j: Dictionary = joins[1-i if flipped else i]
 		var x := 144.0-float(j.x) if flipped else float(j.x)
-		var top := Vector2((x-72.0)*top_scale,bottom+(float(j.y)-144.0)*top_scale)
+		var top := Vector2((x-72.0)*top_scale,bottom+(float(j.y)-144.0)*top_scale)+registration
 		var rw := clampf(float(j.w)*top_scale*0.49,23.0,84.0)
 		var length := clampf(frame_size*0.37,150.0,212.0)
 		# A wider stance keeps the two boots separate instead of intersecting.
 		var foot := Vector2(top.x+side*(rw*0.55+12.0),top.y+length)
-		var floor_local := (actual_floor-body_position.y)/maxf(0.1,absf(body_scale.y))-15.0
 		if not terminal:
-			foot.y = clampf(floor_local,top.y+length*0.58,top.y+length*1.22)
-			foot.x += -float(p.get("x",0))*0.20 + side*push*(0.6+0.4*side*weight)
-			foot.y += breathing*side + push*side*0.15
-		if terminal: foot += Vector2(side*17,8)
-		var knee := top.lerp(foot,0.49) + Vector2(side*(7.0+rw*0.05)+weight*11.0, float(p.get("crouch",0))*0.11)
+			# Guard landmarks define the two permanent floor contacts. The upper
+			# body can turn, bob and swap art without dragging the boots along.
+			var ref: Dictionary = reference[i] if reference.size()==2 else j
+			var base_x := (float(ref.x)-72.0)*top_scale
+			var spread := side*(clampf(float(ref.w)*top_scale*.27,13.0,41.0)+12.0)
+			var foot_world := Vector2(float(p.get("sx",body_position.x))+(base_x+spread)*absf(body_scale.x),actual_floor-14.0*absf(body_scale.y))
+			# The lead foot pivots a limited amount; the rear foot is planted.
+			var lead := signf(float(p.get("hip",0)))==side
+			if lead:
+				foot_world.x+=side*push*.3
+			foot=to_local(foot_world)
+		else: foot += Vector2(side*17,8)
+		var knee := top.lerp(foot,0.53) + Vector2(side*(5.0+rw*0.035)+weight*9.0, float(p.get("crouch",0))*0.09)
 		var raised := absf(kick)>0.08 and signf(kick)==side and not terminal
 		if raised:
 			var amt := clampf(absf(kick),0,1)
@@ -130,11 +137,11 @@ func _illustrated_limb(d: Dictionary) -> void:
 	var material := skin.lerp(Color("#ce8d5f"),.18) if pants and not fabric else seam.lerp(skin,.16) if not fabric else seam
 	var calf_key := "metal" if style=="metal" else ("fur" if style=="fur" else ("cloth" if style in ["suit","wrap","ghost"] else "calf"))
 	var thigh_key := "metal" if style=="metal" else ("fur" if style=="fur" else ("cloth" if fabric else "thigh"))
-	_segment(calf_key,k,b,r*1.27,8.0,material,side)
-	_segment(thigh_key,a,k,r*1.96,9.0,material,side)
+	_segment(calf_key,k,b,r*1.18,2.0,material,side)
+	_segment(thigh_key,a,k,r*1.78,4.0,material,side)
 	if pants and not fabric:
 		var hem := a.lerp(k,.42)
-		_segment("cloth",a,hem,r*2.00,9.0,seam,side)
+		_segment("cloth",a,hem,r*1.83,5.0,seam,side)
 	# Remaining skin at the knee uses the sampled colour if the atlas already
 	# shows bare thighs. Shoes use the character's own declared costume palette.
 	var shoe_col := boots if style!="metal" else material.darkened(.16)

@@ -193,7 +193,7 @@ export class Match {
     if (counter) s.counters++;
     if (riposte) s.ripostes++;
     ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak, fire });
-    this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
+    this.freeze = pu.super ? Math.min(T.hitstop.super, (pu.blow ?? 0) < lvl.hits - 1 ? 4 : 8) : counter || weak ? T.hitstop.counter : T.hitstop.hit;
     if (o.health <= 0) { o.health = 0; this.knockdown('opp', { super: !!pu.super, counter, finish: lvl?.finish ?? (pu.super ? 'spin' : el?.finish ?? '') }); return; }
     if (weak) {
       // the third exploit floors him at once; he gets up with no more health than he had

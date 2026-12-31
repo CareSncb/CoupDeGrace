@@ -229,7 +229,7 @@ func resolve_punch(pu: Dictionary) -> void:
 	ev.append({"type": "hit", "by": "player", "dmg": dmg, "counter": counter, "riposte": riposte,
 		"armor": armor and not pu.super, "super": pu.super, "level": pu.get("level"), "blow": pu.get("blow"),
 		"high": pu.high, "hand": pu.hand, "combo": s.combo, "weak": weak, "fire": fire})
-	freeze = int(T.hitstop.super if pu.super else (T.hitstop.counter if counter or weak else T.hitstop.hit))
+	freeze = (mini(int(T.hitstop.super), 4 if int(pu.get("blow",0))<int(lvl.hits)-1 else 8) if pu.super else int(T.hitstop.counter if counter or weak else T.hitstop.hit))
 	if o.health <= 0:
 		o.health = 0.0
 		var fin: String = String(lvl.get("finish", "spin")) if lvl != null else ("spin" if pu.super else (String(el.get("finish", "")) if fire else ""))

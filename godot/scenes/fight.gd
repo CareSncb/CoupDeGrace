@@ -12,7 +12,7 @@ extends Node2D
 const STEP := 1.0 / 60.0
 const OPP_POS := Vector2(960, 535)
 const OPP_SCALE := 0.88
-const PL_POS := Vector2(960, 1175)
+const PL_POS := Vector2(960, 1170)
 const PL_SCALE := 1.02
 
 var m: Match
@@ -389,6 +389,13 @@ func _collect() -> Dictionary:
 	var inp := {"down": held.get("down", false), "up": held.get("up", false)}
 	for a in pressed: inp[a] = true
 	if cap.has("superAt") and frame_i == int(cap.superAt): inp["super"] = true
+	if cap.has("punchAt") and frame_i == int(cap.punchAt):
+		inp["punchL" if cap.get("punchHand","R")=="L" else "punchR"]=true
+		inp["up"]=cap.get("punchHigh","1")=="1"
+	if cap.has("dodgeAt") and frame_i == int(cap.dodgeAt):
+		inp["left" if cap.get("dodgeDir","L")=="L" else "right"]=true
+	if cap.has("duckAt") and frame_i == int(cap.duckAt): inp["duck"]=true
+
 	# captures: the referee counts 7, 8, 9 (the wake-up kick) without a real knockdown
 	if cap.has("kickAt"):
 		var kf := frame_i - int(cap.kickAt)
@@ -479,6 +486,7 @@ func _update_views(dt: float) -> void:
 	pl_view.pose = pp
 	pl_view.bitmap_frame = ArcadeSprite.player_frame(m.player, m.t, m.phase, memo)
 	pl_view.bitmap_state = m.player.state
+	pl_view.combat_time = anim_p.time
 	pl_view.punch_visual = PunchMotion.sample(m.player,m.t)
 	if not pl_view.punch_visual.is_empty():
 		var hand_offset := -24.0 if pl_view.punch_visual.hand == "L" else 24.0
@@ -741,7 +749,7 @@ func _events(evs: Array) -> void:
 					if e.super:
 						kind = "critical"
 						trauma = 0.9; zoom_kick = 0.08
-						flash_rect.color = Color(1, 1, 1, 0.20)
+						flash_rect.color = Color(1, 1, 1, 0.10)
 						ring.hype = 1.0
 						var SL: Dictionary = m.t.super.levels[int(e.level) - 1]
 						var blow := int(e.get("blow", 0))
@@ -752,8 +760,8 @@ func _events(evs: Array) -> void:
 								manga.word(["VRRR !", "FIOU !", "VLOUF !"][blow % 3], at + Vector2(-dir * 220, -60), 80, Color("#9fe8ff"), -dir * 0.2, 0.35)
 							"marteau":
 								trauma = 1.0; zoom_kick = 0.12
-								flash_rect.color = Color(1, 1, 1, 0.26)
-								manga.impact(at, 0.25)
+								flash_rect.color = Color(1, 1, 1, 0.12)
+								manga.impact(at, 0.10)
 							"comete":
 								if last:
 									zoom_kick = 0.12; trauma = 1.0
@@ -761,14 +769,14 @@ func _events(evs: Array) -> void:
 							"eternelle":
 								if last:
 									flash_rect.color = Color(1, 0.85, 0.3, 0.24)
-									manga.impact(at, 0.25)
+									manga.impact(at, 0.10)
 							"toupie":
 								manga.word(["ZIP !", "ZAP !", "ZOU !", "FIOU !"][blow % 4], at + Vector2(-dir * 200, -80 + blow * 6), 70, Color("#ffb0f0"), -dir * 0.25, 0.3)
 								if last: manga.focus(at, 0.5)
 							"volcan":
 								zoom_kick = 0.14; trauma = 1.0
 								flash_rect.color = Color(1, 0.45, 0.1, 0.26)
-								manga.impact(at, 0.25)
+								manga.impact(at, 0.10)
 								manga.word("ÉRUPTION !", Vector2(1340, 832), 76, Color("#ff6a1a"), -0.08, 1.0)
 								fx.add("critical", at + Vector2(0, -60), 1.0)
 							"tonnerre":
@@ -776,7 +784,7 @@ func _events(evs: Array) -> void:
 								manga.word("KRAK !" if not last else "BOUM !!", at + Vector2(-dir * 230, -90), 90 if not last else 130, Color("#bfe8ff"), -dir * 0.15, 0.5)
 								if last:
 									trauma = 1.0; zoom_kick = 0.12
-									manga.impact(at, 0.25)
+									manga.impact(at, 0.10)
 					elif e.counter:
 						kind = "counter"
 						trauma = 0.6; zoom_kick = 0.06; dilate_t = 0.3

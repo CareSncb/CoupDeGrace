@@ -95,8 +95,13 @@ static func opponent_frame(o: OpponentAI, memo: Dictionary) -> Dictionary:
 			return frame(wind, _mirror(id, wind, hand))
 		"active": return frame(strike, _mirror(id, strike, hand))
 		"recover":
-			if o.f < 2: return frame(strike, _mirror(id, strike, hand))
-			return frame(11 if o.crashed else 10)
+			if o.crashed: return frame(11)
+			if o.f < maxi(2,roundi(o.dur*.12)): return frame(strike, _mirror(id, strike, hand))
+			# Re-fold the striking arm through its wind-up pose; the final guard
+			# is reached only when vulnerability closes.
+			if t < .34: return frame(wind, _mirror(id, wind, hand))
+			if t < .72: return frame(10)
+			return frame(1 if o.guard_zone()=="low" else 0)
 		"hit":
 			return frame(10 if t > 0.72 else (8 if memo.get("hitHigh", true) else 9), float(memo.get("hitDir", 1.0)) < 0.0)
 		"stunned", "down", "ko": return frame(11)

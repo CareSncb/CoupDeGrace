@@ -53,14 +53,31 @@ func _run() -> void:
 	root.add_child(v)
 	check(v._dual_parts.size()==2 and v._super_atlas!=null,"two separate illustrated arms and eight poses")
 	v.pose=BoxAnimator.new("back").pose()
-	v.pose.merge({"sx":960.0,"sy":1175.0,"scale":1.02},true)
+	v.pose.merge({"sx":960.0,"sy":1170.0,"scale":1.02},true)
+	v.bitmap_state="super"
 	var p := Player.new(t)
 	p.state="super";p.punch={"hand":"R","high":true,"level":3,"super":true}
 	p.f=p.super_startup(t.super.levels[2])
 	v.punch_visual=PunchMotion.sample(p,t)
 	v.punch_target=Vector2(960,300)
 	v._process(0.016)
-	check(v._bitmap_arm.visible and v._bitmap_arm2.visible and v._live_fists.size()==2,"hammer draws both gloves")
+	check(v._player_arms.enabled and v._player_arms.visible and v._live_fists.size()==2,"hammer draws both articulated gloves")
+	for a in v._player_arms.arms.values():
+		check(absf(a.shoulder.distance_to(a.elbow)-PlayerArms.UPPER)<0.05,"impact upper arm length preserved")
+		check(absf(a.elbow.distance_to(a.wrist)-PlayerArms.LOWER)<0.05,"impact forearm length preserved")
+		check(absf(a.wrist.distance_to(a.fist)-PlayerArms.FIST)<0.05,"rigid glove")
+	for i in t.super.levels.size():
+		var lv:Dictionary=t.super.levels[i]
+		p.punch={"hand":"R","high":true,"level":i+1,"super":true}
+		for f in range(p.super_startup(lv)+(int(lv.hits)-1)*p.super_spacing(lv)+14):
+			p.f=f
+			v.punch_visual=PunchMotion.sample(p,t)
+			v._process(.016)
+			for a in v._player_arms.arms.values():
+				check(a.fist.is_finite() and a.wrist.is_finite(),"finite rig "+String(lv.id))
+				check(a.shoulder.distance_to(a.elbow)<=PlayerArms.UPPER+.05,"bounded upper "+String(lv.id))
+				check(absf(a.elbow.distance_to(a.wrist)-PlayerArms.LOWER)<.05,"fixed forearm "+String(lv.id))
+				check(absf(a.wrist.distance_to(a.fist)-PlayerArms.FIST)<.05,"fixed glove "+String(lv.id))
 	v.free()
 	print("Full-body and super checks: %d; failures: %d"%[checks,failures])
 	quit(1 if failures else 0)

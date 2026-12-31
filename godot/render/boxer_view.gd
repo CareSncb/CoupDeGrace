@@ -70,6 +70,7 @@ var _bitmap: Sprite2D
 var _bitmap_fx: Part
 var _bitmap_arm: Sprite2D
 var _bitmap_arm2: Sprite2D
+var _player_arms: PlayerArms
 var _stance: StanceRig
 var _stance_frames: Array = []
 var _super_atlas: Texture2D
@@ -149,6 +150,10 @@ func _ready() -> void:
 	_bitmap_arm2.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_bitmap_arm2.visible = false
 	add_child(_bitmap_arm2)
+	_player_arms = PlayerArms.new()
+	_player_arms.is_player = view=="back"
+	_player_arms.visible = false
+	add_child(_player_arms)
 	_bitmap_fx = _part(self, _paint_bitmap_fx)
 	_bitmap_fx.visible = false
 	move_child(_fx_p, get_child_count() - 1)
@@ -271,6 +276,7 @@ func _update_bitmap() -> bool:
 	var use_bitmap := bitmap_texture != null and RetroStyle.enabled
 	_stance.visible = use_bitmap and view=="front" and not _stance_frames.is_empty() and not RetroStyle.pixelated
 	_live_fists.clear()
+	_player_arms.visible = false
 	_bitmap_arm2.visible = false
 	_bitmap.visible = use_bitmap
 	_bitmap_fx.visible = use_bitmap
@@ -299,58 +305,54 @@ func _update_bitmap() -> bool:
 		position += Vector2(_motion.shift)
 		rotation += float(_motion.turn)
 		scale *= Vector2(_motion.stretch)
-		_stance.update_stance(_stance_frames[clampi(n,0,_stance_frames.size()-1)],size,_bitmap_bottom(),_bitmap.flip_h,pose,bitmap_state,combat_frame,combat_duration,combat_time,position,scale)
-	if hd and not punch_visual.is_empty():
-		var reach: float = punch_visual.reach
-		var kind := "high" if punch_visual.high else "body"
-		if punch_visual.get("super",false):
-			_set_super_pose(size,reach)
-		if punch_visual.get("dual",false) and _dual_parts.size()==2 and reach>0.04:
-			_draw_dual_arms(reach,size)
-		elif reach > 0.035 and _punch_parts.has(kind): _draw_live_arm(kind,reach,size)
+		var joins: Array = _stance_frames[clampi(n,0,_stance_frames.size()-1)]
+		var guard: Array = _stance_frames[0]
+		var mid := Vector2((float(joins[0].x)+float(joins[1].x))*.5,(float(joins[0].y)+float(joins[1].y))*.5)
+		var base := Vector2((float(guard[0].x)+float(guard[1].x))*.5,(float(guard[0].y)+float(guard[1].y))*.5)
+		if _bitmap.flip_h: mid.x=144.0-mid.x
+		var reg := (base-mid)*(size/144.0)
+		if not terminal:
+			reg.x=clampf(reg.x,-65,65)
+			reg.y=clampf(reg.y,-32,32)
+			_bitmap.position+=reg
+		else:reg=Vector2.ZERO
+		_stance.update_stance(joins,size,_bitmap_bottom(),_bitmap.flip_h,pose,bitmap_state,combat_frame,combat_duration,combat_time,position,scale,reg,guard)
+	if hd and _player_arms.enabled and bitmap_state in ["idle","guard","block","punch","super","recoil","dodge","duck","slip","hit"]:
+		_update_player_rig()
+	elif hd and not punch_visual.is_empty() and punch_visual.get("super",false):
+		_set_super_pose(size,float(punch_visual.reach))
 	_bitmap_fx.queue_redraw()
 	_fx_p.visible = frost > 0.01 or shock > 0.01 or cuff > 0.01
 	if _fx_p.visible: _fx_p.queue_redraw()
 	return true
 
-## The detached arm is the original high-resolution painted arm, not a second glove.
-## It is attached at the shoulder and rotated/extended along the actual target trajectory.
-func _draw_live_arm(kind: String, reach: float, size: float) -> void:
-	var part: Dictionary = _punch_parts[kind]
-	var left: bool = punch_visual.hand == "L"
-	_bitmap.region_enabled = false
-	_bitmap.texture = part.body
-	_bitmap.flip_h = left
-	var factor := size / HD_CELL
-	var tl := Vector2(-size * 0.5,_bitmap_bottom()-size)
-	var pv: Vector2 = part.pivot
-	var fist: Vector2 = part.fist
-	var axis := (fist-pv).normalized()
-	var ortho := axis.orthogonal()
-	var side := -1.0 if left else 1.0
-	var shoulder := tl + Vector2(HD_CELL-pv.x if left else pv.x,pv.y) * factor
-	# A compact forward shoulder lunge, visual only; keep hit logic untouched.
-	var style: String = punch_visual.get("style","jab")
-	var power: bool = punch_visual.get("super",false)
-	position.y -= (132.0 if kind=="high" else 95.0)*reach + (55.0*reach if power else 0.0)
-	if power:
-		position.x += sin(reach*PI)*side*(35.0 if style=="hook" else 12.0)
-		rotation += side*sin(reach*PI)*(-0.15 if style=="hook" else 0.025)
-	var start := Vector2(axis.x*side,axis.y) * (fist-pv).length() * factor
-	var desired := PunchMotion.path(start,to_local(punch_target)-shoulder,reach,style,side)
-	var aim := desired.normalized()
-	if aim.length_squared() < 0.01: aim = Vector2.UP
-	var perpendicular := aim.orthogonal()*side
-	var stretch := clampf(desired.length() / (fist-pv).length(),factor*0.65,factor*4.4)
-	var width := factor*(1.0-0.18*reach)
-	var bx := aim*(axis.x*stretch)+perpendicular*(ortho.x*width)
-	var by := aim*(axis.y*stretch)+perpendicular*(ortho.y*width)
-	_bitmap_arm.texture = part.arm
-	_bitmap_arm.transform = Transform2D(bx,by,shoulder-bx*pv.x-by*pv.y)
-	_bitmap_arm.visible = true
-	_fist_local = shoulder+aim*(fist-pv).length()*stretch
-	_fist_side = side
-	_live_fists[side] = _fist_local
+## Move the shoulder toward contact before extending the forearm. The two
+## rigid segments keep the same length at guard, contact and recovery.
+func _update_player_rig() -> void:
+	_bitmap.visible = false
+	_player_arms.visible = true
+	var motion := punch_visual
+	var reach := float(motion.get("reach",0.0))
+	var side := -1.0 if motion.get("hand","R")=="L" else 1.0
+	var dual:bool=motion.get("dual",false)
+	# Scale remains uniform, even if a procedural torso animation requested squash.
+	scale=Vector2.ONE*P("scale",1.0)
+	var shift := side*reach if not dual else 0.0
+	rotation = P("lean")*0.60 - shift*0.055
+	if reach>0.0:
+		var from := to_global(PlayerArms.shoulder(side if not dual else 0.0))
+		var delta := punch_target-from
+		var distance := delta.length()
+		var range_world := PlayerArms.REACH*scale.x*(0.92 if dual else 1.0)
+		var lean_in := maxf(0.0,distance-range_world)
+		position += delta.normalized()*lean_in*smoothstep(0.0,1.0,reach)
+	# Keep the rear silhouette legible without masking the opposing boxer's footwork.
+	_player_arms.torso_alpha=1.0
+	_player_arms.set_pose(motion,to_local(punch_target),bitmap_state,combat_time,shift)
+	for sd in [-1.0,1.0]:
+		if _player_arms.arms.has(sd):
+			var a:Dictionary=_player_arms.arms[sd]
+			if a.active or fire>0.01:_live_fists[sd]=a.fist
 
 func _set_super_pose(size: float, reach: float) -> void:
 	if _super_atlas == null: return
@@ -374,38 +376,6 @@ func _set_super_pose(size: float, reach: float) -> void:
 	if rel<0 and style in ["uppercut","double","hammer"]:
 		position.y += sin(k*PI)*34.0
 		if style=="hammer": position.y -= 80*smoothstep(0.55,1.0,k)
-
-func _draw_dual_arms(reach: float,size: float) -> void:
-	if _super_torso==null:return
-	_bitmap.texture = _super_torso
-	_bitmap.region_enabled = false
-	_bitmap.flip_h = false
-	var style: String = punch_visual.style
-	position.y -= (200.0 if style=="hammer" else 160.0)*reach
-	var factor := size/HD_CELL
-	var tl := Vector2(-size*0.5,_bitmap_bottom()-size)
-	for side in [-1.0,1.0]:
-		var part: Dictionary = _dual_parts["left" if side<0 else "right"]
-		var sp: Sprite2D = _bitmap_arm if side<0 else _bitmap_arm2
-		var pv: Vector2 = part.pivot
-		var fp: Vector2 = part.fist
-		var axis := (fp-pv).normalized()
-		var ortho := axis.orthogonal()
-		var shoulder := tl+pv*factor
-		var rest := (fp-pv)*factor
-		var goal := to_local(punch_target+Vector2(side*39.0,0))-shoulder
-		var want := PunchMotion.path(rest,goal,reach,style,side)
-		var aim := want.normalized()
-		if aim.length_squared()<.01:aim=Vector2.UP
-		var perp := aim.orthogonal()
-		var stretch := clampf(want.length()/(fp-pv).length(),factor*.65,factor*4.4)
-		var width := factor*(1.0-.17*reach)
-		var bx := aim*(axis.x*stretch)+perp*(ortho.x*width)
-		var by := aim*(axis.y*stretch)+perp*(ortho.y*width)
-		sp.texture=part.arm
-		sp.transform=Transform2D(bx,by,shoulder-bx*pv.x-by*pv.y)
-		sp.visible=true
-		_live_fists[side]=shoulder+aim*(fp-pv).length()*stretch
 
 func _paint_bitmap_fx(ci: CanvasItem) -> void:
 	if bitmap_texture == null: return

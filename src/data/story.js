@@ -1330,7 +1330,7 @@ export const PROLOGUE = [
   {
     "who": "rocco",
     "mood": "focus",
-    "text": "La Fédération a ouvert un grand tournoi. Le contrat du vainqueur permettrait de racheter le bâtiment. Mais seuls les champions peuvent y prétendre."
+    "text": "La Fédération ouvre un grand tournoi. Le prix permettrait de racheter le bâtiment. Seuls les champions peuvent y prétendre."
   },
   {
     "who": "nino",
@@ -1340,7 +1340,7 @@ export const PROLOGUE = [
   {
     "who": "rocco",
     "mood": "focus",
-    "text": "Une chose encore. Un ancien ami signe les contrats avec un sifflet gravé. Je ne le crois pas capable d’offrir quoi que ce soit sans contrepartie."
+    "text": "Un ancien ami signe ses contrats avec un sifflet gravé. Je ne le crois pas capable de donner quoi que ce soit sans contrepartie."
   },
   {
     "who": "nino",
