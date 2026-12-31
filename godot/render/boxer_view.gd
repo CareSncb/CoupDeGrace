@@ -69,6 +69,19 @@ var bitmap_state := "guard"
 var _bitmap: Sprite2D
 var _bitmap_fx: Part
 var _bitmap_arm: Sprite2D
+var _bitmap_arm2: Sprite2D
+var _stance: StanceRig
+var _stance_frames: Array = []
+var _super_atlas: Texture2D
+var _super_torso: Texture2D
+var _dual_parts := {}
+var _live_fists := {}
+var _motion := {}
+var combat_frame := 0
+var combat_duration := 1
+var combat_hand := "R"
+var combat_family := "jab"
+var combat_time := 0.0
 var _hd_atlas: Texture2D
 var _punch_parts := {}
 var punch_visual := {}
@@ -80,17 +93,31 @@ const HD_CELL := 320.0
 func enable_bitmap(id: String) -> void:
 	bitmap_id = id
 	bitmap_texture = ArcadeSprite.texture_for(id)
+	if id != "player" and not RetroStyle.pixelated:
+		var all: Dictionary = GameData.load_json("res://data/stance_anchors.json")
+		_stance_frames = all.get(id,[])
 	if id == "player" and not RetroStyle.pixelated and ResourceLoader.exists("res://assets/hd/player.webp"):
 		_hd_atlas = load("res://assets/hd/player.webp")
 		var anchors: Dictionary = GameData.load_json("res://assets/hd/punch_anchors.json")
 		for kind in ["high","body"]:
 			if anchors.has(kind) and ResourceLoader.exists("res://assets/hd/punch_%s_arm.webp" % kind):
 				_punch_parts[kind] = {"body":load("res://assets/hd/punch_%s_torso.webp" % kind),"arm":load("res://assets/hd/punch_%s_arm.webp" % kind),"pivot":Vector2(anchors[kind].pivot[0],anchors[kind].pivot[1]),"fist":Vector2(anchors[kind].fist[0],anchors[kind].fist[1])}
+		if ResourceLoader.exists("res://assets/hd/super_poses.webp"):
+			_super_atlas = load("res://assets/hd/super_poses.webp")
+			_super_torso = load("res://assets/hd/super_dual_torso.webp")
+			var sd: Dictionary = GameData.load_json("res://assets/hd/super_anchors.json")
+			for key in ["left","right"]:
+				var a: Dictionary = sd[key]
+				_dual_parts[key] = {"arm":load("res://assets/hd/super_%s_arm.webp" % key),"pivot":Vector2(a.pivot[0],a.pivot[1]),"fist":Vector2(a.fist[0],a.fist[1])}
 	if _bitmap != null: _bitmap.texture = bitmap_texture
 
 
 func _ready() -> void:
 	_legs_p = _part(self, _paint_legs)
+	_stance = StanceRig.new()
+	_stance.configure(bitmap_id,look)
+	_stance.visible = false
+	add_child(_stance)
 	_body = Node2D.new()
 	add_child(_body)
 	_torso_p = _part(_body, _paint_torso)
@@ -117,6 +144,11 @@ func _ready() -> void:
 	_bitmap_arm.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_bitmap_arm.visible = false
 	add_child(_bitmap_arm)
+	_bitmap_arm2 = Sprite2D.new()
+	_bitmap_arm2.centered = false
+	_bitmap_arm2.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bitmap_arm2.visible = false
+	add_child(_bitmap_arm2)
 	_bitmap_fx = _part(self, _paint_bitmap_fx)
 	_bitmap_fx.visible = false
 	move_child(_fx_p, get_child_count() - 1)
@@ -193,8 +225,12 @@ func _process(_dt: float) -> void:
 		var goal := to_local(punch_target)
 		var g: Dictionary = pose.gL if hand == "L" else pose.gR
 		var reach: float = punch_visual.reach
-		var v := Vector2(g.x, g.y).lerp(goal, reach)
+		var v := PunchMotion.path(Vector2(g.x,g.y),goal,reach,String(punch_visual.get("style","jab")),-1.0 if hand=="L" else 1.0)
 		g.x = v.x; g.y = v.y
+		if punch_visual.get("dual",false):
+			var other: Dictionary = pose.gR if hand=="L" else pose.gL
+			var vv := PunchMotion.path(Vector2(other.x,other.y),goal+Vector2(45 if hand=="L" else -45,0),reach,String(punch_visual.style),1.0 if hand=="L" else -1.0)
+			other.x=vv.x;other.y=vv.y
 		var active_sd := -1.0 if hand == "L" else 1.0
 		_body.move_child(_arm_p[active_sd], _body.get_child_count()-1)
 		_body.move_child(_glove_p[active_sd], _body.get_child_count()-1)
@@ -233,6 +269,9 @@ func _bitmap_bottom() -> float:
 
 func _update_bitmap() -> bool:
 	var use_bitmap := bitmap_texture != null and RetroStyle.enabled
+	_stance.visible = use_bitmap and view=="front" and not _stance_frames.is_empty() and not RetroStyle.pixelated
+	_live_fists.clear()
+	_bitmap_arm2.visible = false
 	_bitmap.visible = use_bitmap
 	_bitmap_fx.visible = use_bitmap
 	_bitmap_arm.visible = false
@@ -255,10 +294,20 @@ func _update_bitmap() -> bool:
 	position = Vector2(P("sx") + P("x") * (0.98 if view == "back" else 0.72), P("sy") + P("y") * (1.0 if terminal else 0.62))
 	rotation = P("lean") * (1.5 if terminal else 0.34) + P("rot")
 	if terminal: scale.y *= clampf(P("squash", 1.0), 0.52, 1.05)
+	if _stance.visible:
+		_motion = OpponentMotion.sample(bitmap_state,combat_frame,combat_duration,combat_hand,combat_time,combat_family,L("shoulders"))
+		position += Vector2(_motion.shift)
+		rotation += float(_motion.turn)
+		scale *= Vector2(_motion.stretch)
+		_stance.update_stance(_stance_frames[clampi(n,0,_stance_frames.size()-1)],size,_bitmap_bottom(),_bitmap.flip_h,pose,bitmap_state,combat_frame,combat_duration,combat_time,position,scale)
 	if hd and not punch_visual.is_empty():
 		var reach: float = punch_visual.reach
 		var kind := "high" if punch_visual.high else "body"
-		if reach > 0.035 and _punch_parts.has(kind): _draw_live_arm(kind,reach,size)
+		if punch_visual.get("super",false):
+			_set_super_pose(size,reach)
+		if punch_visual.get("dual",false) and _dual_parts.size()==2 and reach>0.04:
+			_draw_dual_arms(reach,size)
+		elif reach > 0.035 and _punch_parts.has(kind): _draw_live_arm(kind,reach,size)
 	_bitmap_fx.queue_redraw()
 	_fx_p.visible = frost > 0.01 or shock > 0.01 or cuff > 0.01
 	if _fx_p.visible: _fx_p.queue_redraw()
@@ -281,13 +330,18 @@ func _draw_live_arm(kind: String, reach: float, size: float) -> void:
 	var side := -1.0 if left else 1.0
 	var shoulder := tl + Vector2(HD_CELL-pv.x if left else pv.x,pv.y) * factor
 	# A compact forward shoulder lunge, visual only; keep hit logic untouched.
-	position.y -= (88.0 if kind == "high" else 58.0) * reach
+	var style: String = punch_visual.get("style","jab")
+	var power: bool = punch_visual.get("super",false)
+	position.y -= (132.0 if kind=="high" else 95.0)*reach + (55.0*reach if power else 0.0)
+	if power:
+		position.x += sin(reach*PI)*side*(35.0 if style=="hook" else 12.0)
+		rotation += side*sin(reach*PI)*(-0.15 if style=="hook" else 0.025)
 	var start := Vector2(axis.x*side,axis.y) * (fist-pv).length() * factor
-	var desired := start.lerp(to_local(punch_target)-shoulder,reach)
+	var desired := PunchMotion.path(start,to_local(punch_target)-shoulder,reach,style,side)
 	var aim := desired.normalized()
 	if aim.length_squared() < 0.01: aim = Vector2.UP
 	var perpendicular := aim.orthogonal()*side
-	var stretch := clampf(desired.length() / (fist-pv).length(),factor*0.65,factor*3.1)
+	var stretch := clampf(desired.length() / (fist-pv).length(),factor*0.65,factor*4.4)
 	var width := factor*(1.0-0.18*reach)
 	var bx := aim*(axis.x*stretch)+perpendicular*(ortho.x*width)
 	var by := aim*(axis.y*stretch)+perpendicular*(ortho.y*width)
@@ -296,6 +350,62 @@ func _draw_live_arm(kind: String, reach: float, size: float) -> void:
 	_bitmap_arm.visible = true
 	_fist_local = shoulder+aim*(fist-pv).length()*stretch
 	_fist_side = side
+	_live_fists[side] = _fist_local
+
+func _set_super_pose(size: float, reach: float) -> void:
+	if _super_atlas == null: return
+	var style: String = punch_visual.style
+	var rel: int = punch_visual.rel
+	if rel>3 and reach<0.035: return
+	var k := float(punch_visual.charge)
+	var frame_n := 0
+	match style:
+		"hammer":frame_n = 1 if k>0.28 else 0
+		"double":frame_n = 1 if k>0.65 else 0
+		"uppercut":frame_n = 4 if rel<=0 else 5
+		"hook":frame_n = 6 if rel<=0 else 7
+		_:frame_n = 0 if k<0.7 else 4
+	if rel>0 and reach<0.12: frame_n = 4 if style=="uppercut" else 0
+	_bitmap.texture = _super_atlas
+	_bitmap.region_enabled = true
+	_bitmap.region_rect = Rect2(frame_n%4*HD_CELL,int(frame_n/4)*HD_CELL,HD_CELL,HD_CELL)
+	_bitmap.flip_h = punch_visual.hand=="L" and style not in ["hammer","double"]
+	_bitmap.scale=Vector2.ONE*(size/HD_CELL)
+	if rel<0 and style in ["uppercut","double","hammer"]:
+		position.y += sin(k*PI)*34.0
+		if style=="hammer": position.y -= 80*smoothstep(0.55,1.0,k)
+
+func _draw_dual_arms(reach: float,size: float) -> void:
+	if _super_torso==null:return
+	_bitmap.texture = _super_torso
+	_bitmap.region_enabled = false
+	_bitmap.flip_h = false
+	var style: String = punch_visual.style
+	position.y -= (200.0 if style=="hammer" else 160.0)*reach
+	var factor := size/HD_CELL
+	var tl := Vector2(-size*0.5,_bitmap_bottom()-size)
+	for side in [-1.0,1.0]:
+		var part: Dictionary = _dual_parts["left" if side<0 else "right"]
+		var sp: Sprite2D = _bitmap_arm if side<0 else _bitmap_arm2
+		var pv: Vector2 = part.pivot
+		var fp: Vector2 = part.fist
+		var axis := (fp-pv).normalized()
+		var ortho := axis.orthogonal()
+		var shoulder := tl+pv*factor
+		var rest := (fp-pv)*factor
+		var goal := to_local(punch_target+Vector2(side*39.0,0))-shoulder
+		var want := PunchMotion.path(rest,goal,reach,style,side)
+		var aim := want.normalized()
+		if aim.length_squared()<.01:aim=Vector2.UP
+		var perp := aim.orthogonal()
+		var stretch := clampf(want.length()/(fp-pv).length(),factor*.65,factor*4.4)
+		var width := factor*(1.0-.17*reach)
+		var bx := aim*(axis.x*stretch)+perp*(ortho.x*width)
+		var by := aim*(axis.y*stretch)+perp*(ortho.y*width)
+		sp.texture=part.arm
+		sp.transform=Transform2D(bx,by,shoulder-bx*pv.x-by*pv.y)
+		sp.visible=true
+		_live_fists[side]=shoulder+aim*(fp-pv).length()*stretch
 
 func _paint_bitmap_fx(ci: CanvasItem) -> void:
 	if bitmap_texture == null: return
@@ -311,9 +421,28 @@ func _paint_bitmap_fx(ci: CanvasItem) -> void:
 			var r := 35.0 + 14.0 * float(glow.amount)
 			ci.draw_circle(at, r * 1.3, Color(col.r, col.g, col.b, 0.20 * float(glow.amount)))
 			ci.draw_arc(at, r, 0, TAU, 28, Color(col.r, col.g, col.b, 0.72 * float(glow.amount)), 4.0, false)
+	if punch_visual.get("super",false):
+		var power := maxf(float(punch_visual.get("charge",0))*0.6,float(punch_visual.reach))
+		var effect: String = punch_visual.fx
+		for sd in [-1.0,1.0]:
+			var at := Vector2(_live_fists.get(sd,tl+ArcadeSprite.glove_pos(n,sd)*size))
+			var is_active := _live_fists.has(sd)
+			if not is_active and not punch_visual.get("dual",false) and (float(punch_visual.reach)>0.05):continue
+			match effect:
+				"glace":ElementFx.ice_glove(ci,at,43.0,_fire_t,power,sd,true)
+				"foudre":ElementFx.zap_glove(ci,at,43.0,_fire_t,power,sd,true)
+				"lumiere":
+					for j in 3:ci.draw_arc(at,35.0+j*11.0+sin(_fire_t*14+j)*5,0,TAU,32,Color(1.0,.79,.24,.68*power/(j+1)),4,true)
+				_:Flame.sparks(ci,at,45.0,_fire_t,power,sd)
+			if is_active and float(punch_visual.reach)>.25:
+				var col := Color("#a2efff") if effect=="glace" else (Color("#d4c8ff") if effect=="foudre" else Color("#ffb75a"))
+				var behind := Vector2(sd*65,100)
+				for j in 3:
+					var v := behind*float(j+1)*.52
+					ci.draw_line(at+v,at+v*1.8,Color(col,.26*power),5-j,true)
 	if fire > 0.01:
 		for sd in [-1.0, 1.0]:
-			var at := _fist_local if sd == _fist_side else tl + ArcadeSprite.glove_pos(n, sd) * size
+			var at := Vector2(_live_fists.get(sd,tl + ArcadeSprite.glove_pos(n, sd) * size))
 			match element:
 				"glace": ElementFx.ice_glove(ci, at, 36.0, _fire_t, fire, sd, true)
 				"foudre": ElementFx.zap_glove(ci, at, 36.0, _fire_t, fire, sd, true)
