@@ -469,6 +469,7 @@ func _update_views(dt: float) -> void:
 	opp_view.combat_duration = m.opp.dur
 	opp_view.combat_hand = String(m.opp.move.get("hand","R")) if m.opp.move!=null else "R"
 	opp_view.combat_family = String(m.opp.move.get("anim","jab")) if m.opp.move!=null else "jab"
+	opp_view.combat_move=String(m.opp.move.get("id","")) if m.opp.move!=null else ""
 	opp_view.combat_time = anim_o.time
 	if m.phase == "over" and m.result.winner == "opp": opp_view.bitmap_frame = ArcadeSprite.victory_frame(opp_id)
 	opp_view.glow = to.get("glow")

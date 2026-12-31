@@ -79,11 +79,22 @@ static func attack_frames(id: String, mv: Dictionary) -> Vector2i:
 static func victory_frame(id: String) -> Dictionary:
 	return frame(15 if int(atlas_info(id).get("rows", 3)) == 4 else 7)
 
+static func _special_cel(id: String, n: int, hand: String, extra: int) -> Dictionary:
+	var f := frame(n, _mirror(id,n,hand))
+	if extra>=0:
+		f.extra=extra
+		# Additional cels are painted with the right fist on the screen left.
+		f.flip=hand=="L"
+	return f
+
 static func opponent_frame(o: OpponentAI, memo: Dictionary) -> Dictionary:
 	var mv = o.move
 	var hand: String = mv.get("hand", "L") if mv != null else "L"
 	var t := float(o.f) / maxf(1.0, o.dur)
 	var id: String = o.def.id
+	var prof := OpponentMotion.profile(id)
+	var signature: bool=mv!=null and mv.get("id","")==prof.get("signature","-")
+	var extra: bool=signature and prof.get("extra",false) and not RetroStyle.pixelated
 	var attack := attack_frames(id, mv if mv != null else {})
 	var wind := attack.x
 	var strike := attack.y
@@ -91,17 +102,17 @@ static func opponent_frame(o: OpponentAI, memo: Dictionary) -> Dictionary:
 		"telegraph", "feint":
 			if t < 0.12: return frame(0)
 			if mv != null and mv.has("thrown") and t >= 1.0 - float(mv.thrown.flight) / float(mv.telegraph):
-				return frame(strike, _mirror(id, strike, hand))
-			return frame(wind, _mirror(id, wind, hand))
-		"active": return frame(strike, _mirror(id, strike, hand))
+				return _special_cel(id,strike,hand,1 if extra else -1)
+			if signature and wind==12 and t<.24:
+				var early := 4 if mv.get("anim","")=="hook" else (6 if mv.get("anim","") in ["body","uppercut","charge","overhead","dive"] else 2)
+				return frame(early,_mirror(id,early,hand))
+			return _special_cel(id,wind,hand,0 if extra and (wind!=12 or t>=.84) else -1)
+		"active": return _special_cel(id,strike,hand,1 if extra else -1)
 		"recover":
 			if o.crashed: return frame(11)
-			if o.f < maxi(2,roundi(o.dur*.12)): return frame(strike, _mirror(id, strike, hand))
-			# Re-fold the striking arm through its wind-up pose; the final guard
-			# is reached only when vulnerability closes.
-			if t < .34: return frame(wind, _mirror(id, wind, hand))
-			if t < .72: return frame(10)
-			return frame(1 if o.guard_zone()=="low" else 0)
+			if o.f < clampi(roundi(o.dur*.07),1,3): return _special_cel(id,strike,hand,1 if extra else -1)
+			if t < .26: return _special_cel(id,wind,hand,0 if extra else -1)
+			return frame(10)
 		"hit":
 			return frame(10 if t > 0.72 else (8 if memo.get("hitHigh", true) else 9), float(memo.get("hitDir", 1.0)) < 0.0)
 		"stunned", "down", "ko": return frame(11)

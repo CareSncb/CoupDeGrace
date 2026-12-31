@@ -82,6 +82,10 @@ var combat_frame := 0
 var combat_duration := 1
 var combat_hand := "R"
 var combat_family := "jab"
+var combat_move := ""
+var _cast_profile: Dictionary = {}
+var _extra_atlas: Texture2D
+var _extra_frames: Array = []
 var combat_time := 0.0
 var _hd_atlas: Texture2D
 var _punch_parts := {}
@@ -97,6 +101,10 @@ func enable_bitmap(id: String) -> void:
 	if id != "player" and not RetroStyle.pixelated:
 		var all: Dictionary = GameData.load_json("res://data/stance_anchors.json")
 		_stance_frames = all.get(id,[])
+		_cast_profile=OpponentMotion.profile(id)
+		_extra_frames=_cast_profile.get("extra_anchors",[])
+		var extra_path := "res://assets/sprites_extra/%s.png" % id
+		if ResourceLoader.exists(extra_path): _extra_atlas=load(extra_path)
 	if id == "player" and not RetroStyle.pixelated and ResourceLoader.exists("res://assets/hd/player.webp"):
 		_hd_atlas = load("res://assets/hd/player.webp")
 		var anchors: Dictionary = GameData.load_json("res://assets/hd/punch_anchors.json")
@@ -292,6 +300,11 @@ func _update_bitmap() -> bool:
 	_bitmap.texture = _hd_atlas if hd else bitmap_texture
 	_bitmap.region_enabled = true
 	_bitmap.region_rect = Rect2((n % 4) * cell, int(n / 4) * cell, cell, cell)
+	var extra_n := int(bitmap_frame.get("extra",-1))
+	if extra_n>=0 and _extra_atlas!=null and extra_n<_extra_frames.size():
+		_bitmap.texture=_extra_atlas
+		_bitmap.region_rect=Rect2(extra_n*cell,0,cell,cell)
+	else:extra_n=-1
 	_bitmap.flip_h = bool(bitmap_frame.get("flip", false))
 	var size := _bitmap_size()
 	_bitmap.scale = Vector2.ONE * (size / cell)
@@ -301,11 +314,11 @@ func _update_bitmap() -> bool:
 	rotation = P("lean") * (1.5 if terminal else 0.34) + P("rot")
 	if terminal: scale.y *= clampf(P("squash", 1.0), 0.52, 1.05)
 	if _stance.visible:
-		_motion = OpponentMotion.sample(bitmap_state,combat_frame,combat_duration,combat_hand,combat_time,combat_family,L("shoulders"))
+		_motion = OpponentMotion.sample(bitmap_state,combat_frame,combat_duration,combat_hand,combat_time,combat_family,L("shoulders"),bitmap_id,combat_move)
 		position += Vector2(_motion.shift)
 		rotation += float(_motion.turn)
 		scale *= Vector2(_motion.stretch)
-		var joins: Array = _stance_frames[clampi(n,0,_stance_frames.size()-1)]
+		var joins: Array = _extra_frames[extra_n] if extra_n>=0 else _stance_frames[clampi(n,0,_stance_frames.size()-1)]
 		var guard: Array = _stance_frames[0]
 		var mid := Vector2((float(joins[0].x)+float(joins[1].x))*.5,(float(joins[0].y)+float(joins[1].y))*.5)
 		var base := Vector2((float(guard[0].x)+float(guard[1].x))*.5,(float(guard[0].y)+float(guard[1].y))*.5)
@@ -316,7 +329,22 @@ func _update_bitmap() -> bool:
 			reg.y=clampf(reg.y,-32,32)
 			_bitmap.position+=reg
 		else:reg=Vector2.ZERO
-		_stance.update_stance(joins,size,_bitmap_bottom(),_bitmap.flip_h,pose,bitmap_state,combat_frame,combat_duration,combat_time,position,scale,reg,guard)
+		var skip := 0
+		if n in [12,13] and extra_n<0:
+			var limbs: Array = _cast_profile.get("kick_limb",[])
+			if limbs.size()==2:
+				var painted := int(limbs[n-12])
+				if _bitmap.flip_h:painted=-painted
+				skip=1 if painted<0 else (2 if painted>0 else 0)
+			if bitmap_id=="amaru" and n==13:skip=3
+		_stance.update_stance(joins,size,_bitmap_bottom(),_bitmap.flip_h,pose,bitmap_state,combat_frame,combat_duration,combat_time,position,scale,reg,guard,skip,float(_motion.lift),float(_motion.slide))
+		if bitmap_state in ["down","ko"] and combat_frame>=21 and absf(P("rot"))<.01 and P("y")>65.0:
+			var bottom_y:=-INF
+			for d in _stance.leg_data:
+				bottom_y=maxf(bottom_y,to_global(Vector2(d.foot)).y)
+			# The resting foot plane must not cross the canvas. A cinematic rotation
+			# stays untouched when a player finisher is still playing.
+			position.y+=minf(0.0,StanceRig.FLOOR-8.0-bottom_y)*smoothstep(21.0,29.0,float(combat_frame))
 	if hd and _player_arms.enabled and bitmap_state in ["idle","guard","block","punch","super","recoil","dodge","duck","slip","hit"]:
 		_update_player_rig()
 	elif hd and not punch_visual.is_empty() and punch_visual.get("super",false):
@@ -339,6 +367,13 @@ func _update_player_rig() -> void:
 	scale=Vector2.ONE*P("scale",1.0)
 	var shift := side*reach if not dual else 0.0
 	rotation = P("lean")*0.60 - shift*0.055
+	if motion.get("super",false):
+		var charge:=float(motion.get("charge",0.0))
+		match String(motion.get("style","jab")):
+			"hammer","double":position.y+=sin(charge*PI)*22.0-reach*18.0
+			"uppercut":position.y+=charge*20.0-reach*14.0
+			"hook":rotation-=side*(charge*.045+reach*.04)
+			"body":position.y+=reach*15.0
 	if reach>0.0:
 		var from := to_global(PlayerArms.shoulder(side if not dual else 0.0))
 		var delta := punch_target-from
@@ -380,17 +415,43 @@ func _set_super_pose(size: float, reach: float) -> void:
 func _paint_bitmap_fx(ci: CanvasItem) -> void:
 	if bitmap_texture == null: return
 	var size := _bitmap_size()
-	var tl := Vector2(-size / 2.0, _bitmap_bottom() - size)
+	var tl := _bitmap.position-Vector2.ONE*size*.5
 	var n: int = int(bitmap_frame.get("frame", 0))
-	if glow != null:
+	if glow != null and bitmap_state not in ["active","recover"]:
 		for sd in [-1.0, 1.0]:
 			if glow.side != 0 and glow.side != sd: continue
 			var at := tl + ArcadeSprite.glove_pos(n, sd) * size
-			if glow.get("foot", false): at.y = tl.y + size * 0.73
+			if glow.get("foot", false):
+				at.y = tl.y + size * 0.73
+			elif n==12 and combat_family=="overhead":at=tl+Vector2(.5+sd*.22,.20)*size
 			var col: Color = glow.color
-			var r := 35.0 + 14.0 * float(glow.amount)
-			ci.draw_circle(at, r * 1.3, Color(col.r, col.g, col.b, 0.20 * float(glow.amount)))
-			ci.draw_arc(at, r, 0, TAU, 28, Color(col.r, col.g, col.b, 0.72 * float(glow.amount)), 4.0, false)
+			var r := 24.0 + 10.0 * float(glow.amount)
+			if view=="front":
+				# Small directional flash (no false circular hit indicator). Keep the
+				# original red/white/steel cue, and do not obscure the anticipation pose.
+				var p:=tl+Vector2(.5+sd*.44,.44 if not glow.get("foot",false) else .76)*size
+				var a:=.70*float(glow.amount)
+				ci.draw_line(p+Vector2(sd*12,-r*.52),p,Color(col,a),3.0,true)
+				ci.draw_line(p,p+Vector2(sd*12,r*.52),Color(col,a),3.0,true)
+			else:
+				ci.draw_circle(at, r * 1.3, Color(col.r, col.g, col.b, 0.20 * float(glow.amount)))
+				ci.draw_arc(at, r, 0, TAU, 28, Color(col.r, col.g, col.b, 0.52 * float(glow.amount)), 3.0, false)
+	if view=="front" and bitmap_state=="active" and combat_move==_cast_profile.get("signature","-"):
+		var u:=clampf(float(combat_frame)/maxf(1.0,combat_duration-1),0,1)
+		var strength:=1.0-smoothstep(.15,.94,u)
+		var col:=Color(_cast_profile.get("accent","#f3d9b2"))
+		var sd:=-1.0 if combat_hand=="R" else 1.0
+		var at:=tl+Vector2(.5-sd*.12,.51)*size
+		var mode:=String(_cast_profile.get("mode",""))
+		var orient:=Vector2(sd*.8,-.4)
+		if combat_family in ["uppercut","dive"]:orient=Vector2(sd*.25,1)
+		elif combat_family in ["overhead","body","charge"]:orient=Vector2(sd*.35,-1)
+		elif combat_family in ["kick","highkick"]:at.y=tl.y+size*.7
+		for i in 3:
+			var start:=at+orient*(48.0+i*16.0)+orient.orthogonal()*(i-1)*23
+			ci.draw_line(start,start+orient*(38.0+i*10.0),Color(col,.44*strength),3.0-i*.55,true)
+		if mode in ["pulse","charge","bolt","flare","crystal","freeze","avalanche","ghost","hover"]:
+			ci.draw_arc(at,48.0+30*u,-.2,PI*1.35,20,Color(col,.33*strength),3.0,true)
 	if punch_visual.get("super",false):
 		var power := maxf(float(punch_visual.get("charge",0))*0.6,float(punch_visual.reach))
 		var effect: String = punch_visual.fx
