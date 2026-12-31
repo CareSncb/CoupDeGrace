@@ -215,6 +215,7 @@ func _panel(r: Rect2, on: bool, col := Color(0.16, 0.1, 0.22, 0.95), edge := GOL
 
 ## An opponent's head (for the daily card and the tour).
 static func opp_head(ci: CanvasItem, id: String, c: Vector2, s: float, time: float) -> void:
+	if ArcadeSprite.draw_portrait(ci, id, c, 210.0 * s): return
 	var def := GameData.opponent(id)
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(id).get("jaw", "square")

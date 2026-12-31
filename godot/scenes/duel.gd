@@ -89,6 +89,7 @@ func _ready() -> void:
 	ring.set_circuit("argent", Color("#3a7bd5"))
 	add_child(ring)
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	add_child(layer)
 	ui = _Ui.new()
 	ui.scene = self

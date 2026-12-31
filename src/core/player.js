@@ -6,7 +6,7 @@
 export class Player {
   /** @param {object} tuning see data/tuning.js */
   constructor(tuning) {
-    this.t = tuning;
+    this.t = tuning; this.rhythmMode = false;
     this.health = tuning.player.health;
     this.meter = 0;
     /** The super punch equipped (1-based index in tuning.super.levels). */
@@ -93,6 +93,14 @@ export class Player {
     }
   }
 
+  /** Earliest attack cancel after a confirmed evade; soap still lengthens the slide. */
+  attackCancelFrame() {
+    const T = this.t;
+    if (this.state === 'dodge') return (this.rhythmMode && this.riposte > 0 ? Math.min(T.dodge.punchCancelFrom, T.counter.quickDodge) : T.dodge.punchCancelFrom) + (T.soapOn ? T.soap.slide : 0);
+    if (this.state === 'duck') return this.rhythmMode && this.riposte > 0 ? Math.min(T.duck.invulnTo, T.counter.quickDuck) : T.duck.invulnTo;
+    return this.state === 'slip' ? this.dur : 0;
+  }
+
   /** @returns {boolean} whether the buffered action can start now */
   canStart(a) {
     const T = this.t, s = this.state, f = this.f;
@@ -105,8 +113,8 @@ export class Player {
       if (!attack) return true; // a dodge always cancels the recovery, landed or not
       return this.landed && f >= rec + T.punch.chainFrom;
     }
-    if (s === 'dodge') return f >= (attack ? T.dodge.punchCancelFrom : T.dodge.chainFrom) + (T.soapOn ? T.soap.slide : 0);
-    if (s === 'duck') return f >= (attack ? T.duck.invulnTo : T.duck.chainFrom);
+    if (s === 'dodge') return f >= (attack ? this.attackCancelFrame() : T.dodge.chainFrom + (T.soapOn ? T.soap.slide : 0));
+    if (s === 'duck') return f >= (attack ? this.attackCancelFrame() : T.duck.chainFrom);
     if (s === 'recoil') return !attack && f >= T.punch.recoilDodgeFrom;
     return false;
   }
@@ -120,15 +128,17 @@ export class Player {
     } else if (a.type === 'super') {
       const level = Math.max(1, Math.min(this.superLevel, T.super.levels.length));
       const L = T.super.levels[level - 1];
-      this.meter -= T.meter.perCharge;
+      this.meter -= T.meter.perCharge; if (this.rhythmMode) this.riposte = 0;
       this.setState('super', (L.startup ?? T.super.startup) + (L.hits - 1) * (L.spacing ?? T.super.spacing) + T.super.active + T.super.recovery);
       this.punch = { hand: 'R', high: a.high, super: true, level }; this.landed = false;
       events.push({ type: 'super', high: a.high, level, id: L.id, name: L.name });
     } else if (a.type === 'dodge') {
+      if (this.rhythmMode) this.riposte = 0;
       this.setState('dodge', T.dodge.total + (T.soapOn ? T.soap.slide : 0)); this.dodgeDir = a.dir;
       events.push({ type: 'move', kind: 'dodge' + a.dir });
       if (T.soapOn) this.soapDodge(a.dir, events);
     } else if (a.type === 'duck') {
+      if (this.rhythmMode) this.riposte = 0;
       this.setState('duck', T.duck.total);
       events.push({ type: 'move', kind: 'duck' });
     }

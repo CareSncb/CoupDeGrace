@@ -201,6 +201,16 @@ static func cel(ci: CanvasItem, poly: PackedVector2Array, p: Dictionary, line_w:
 	var bb := bounds(poly)
 	var size := maxf(bb.size.x, bb.size.y)
 	ci.draw_colored_polygon(poly, p.base)
+	if RetroStyle.pixelated:
+		# Broad stepped highlight, mid shadow and a narrow deep band survive downsampling.
+		var mid := Geometry2D.clip_polygons(poly, translated(poly, KEY * size * 0.24 * depth))
+		fill_all(ci, mid, p.shade)
+		var core := Geometry2D.clip_polygons(poly, translated(poly, KEY * size * 0.075 * depth))
+		fill_all(ci, core, p.deep)
+		if depth > 0.3 and size > 22:
+			fill_all(ci, Geometry2D.clip_polygons(poly, translated(poly, -KEY * size * 0.10)), p.light)
+		outline(ci, poly, INK, maxf(3.0, line_w) if line_w > 0.0 else 0.0)
+		return
 	var k := size * 0.2 * depth
 	# hard shadow: the part of the shape not covered by itself shifted toward the light
 	var shadow := Geometry2D.clip_polygons(poly, translated(poly, KEY * k))

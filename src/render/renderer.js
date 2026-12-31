@@ -2,7 +2,9 @@ import { drawBoxer, drawGloveLights } from './rig.js';
 import { Animator, opponentTarget, playerTarget } from './animator.js';
 import { Arena } from './arena.js';
 import { Fx } from './fx.js';
+import { drawRetroArena } from './retro.js';
 import { PLAYER_LOOK } from '../data/player-look.js';
+import { preloadBoxerAtlases, drawSpriteBoxer, opponentSpriteFrame, playerSpriteFrame, opponentVictoryFrame } from './sprite-boxer.js';
 
 const CHILLED_LOOK = { ...PLAYER_LOOK, gloves: '#bfefff', gloveTrim: '#ffffff' };
 
@@ -18,16 +20,17 @@ export const STAGE = {
  */
 export class Renderer {
   /** @param {CanvasRenderingContext2D} ctx */
-  constructor(ctx) {
-    this.ctx = ctx; this.time = 0;
+  constructor(ctx, retro = true) {
+    this.ctx = ctx; this.time = 0; this.retro = retro;
+    if (retro) preloadBoxerAtlases();
     this.arena = new Arena(); this.fx = new Fx();
-    this.oppAnim = new Animator('front', true); this.playerAnim = new Animator('back');
+    this.oppAnim = new Animator('front', false); this.playerAnim = new Animator('back');
     // the player is drawn opaque off-screen, then laid on the scene as a see-through silhouette
     this.layer = document.createElement('canvas'); this.layer.width = 1280; this.layer.height = 720;
     this.lctx = this.layer.getContext('2d');
     this.zoom = 1; this.zoomTarget = 1; this.glow = null; this.alpha = 1; this.darkness = 0;
     /** Last blow taken by the opponent: drives a held reaction pose. */
-    this.react = null;
+    this.react = null; this.hitSerial = 0; this.playerHit = null;
   }
 
   /** Feeds combat events to effects and body reactions. */
@@ -41,7 +44,7 @@ export class Renderer {
         const power = e.super ? 1 : e.counter ? 0.8 : 0.35;
         fx.impact(pt.x + oa.s.x.v + dir * -18 + oa.s.headX.v * (e.high ? 1 : 0), pt.y, power, e.super ? '#ff5fd2' : e.counter ? '#7ef9ff' : '#ffe27a');
         const k = 0.7 + power;
-        this.react = { dir, high: e.high, power, t: 0 };
+        this.react = { dir, high: e.high, power, t: 0, serial: ++this.hitSerial };
         if (e.high) {
           oa.impulse('headX', dir * 520 * k); oa.impulse('headRot', dir * 8 * k); oa.impulse('headY', -90 * k);
           oa.impulse('squish', 7 * k);
@@ -56,6 +59,7 @@ export class Renderer {
       } else if (e.type === 'hit' && e.by === 'opp') {
         fx.impact(STAGE.playerHead.x + px, STAGE.playerHead.y, Math.min(1, e.dmg / 18), '#ff7a5a');
         fx.vignette = 0.5 + Math.min(0.5, e.dmg / 30);
+        this.playerHit = { dir: e.hand === 'L' ? -1 : 1, kind: ['body','kick'].includes(match.def.moves[e.move]?.anim) ? 'body' : match.def.moves[e.move]?.anim === 'uppercut' ? 'jaw' : 'head', serial: ++this.hitSerial };
         pa.flash = 1; pa.impulse('y', 900); pa.impulse('headY', 400); pa.impulse('lean', (e.hand === 'L' ? -1 : 1) * 2.5);
         this.arena.cheer(0.12);
         if (match.def.moves[e.move]?.quake) fx.shake(0.9);
@@ -82,7 +86,7 @@ export class Renderer {
   /** @param {number} dt seconds of real time @param {import('../core/match.js').Match} m */
   update(dt, m) {
     this.time += dt;
-    const scaled = dt * m.timeScale * (m.freeze > 0 ? 0.15 : 1);
+    const scaled = m.freeze > 0 ? 0 : dt * m.timeScale;
     this.arena.update(dt); this.fx.update(dt);
     this.zoom += (1 - this.zoom) * Math.min(1, dt * 4);
     const ot = opponentTarget(m.opp, this.time, this.playerAnim.s.x.v);
@@ -94,14 +98,15 @@ export class Renderer {
       const r = this.react; r.t += scaled;
       const w = r.t < 0.12 ? 1 : Math.max(0, 1 - (r.t - 0.12) / 0.18);
       const P = ot.target, a = w * (0.6 + r.power * 0.6);
-      if (r.high) { P.headX += r.dir * 48 * a; P.headRot += r.dir * 0.42 * a; P.headY -= 10 * a; P.squish += 0.22 * a; P.lean += r.dir * 0.1 * a; P.x += r.dir * 22 * a; }
-      else { P.crouch += 40 * a; P.squash -= 0.1 * a; P.headY += 22 * a; P.squish -= 0.12 * a; P.y += 14 * a; }
+      if (r.high) { P.gLx += 66*a; P.gRx -= 66*a; P.gLy -= 40*a; P.gRy -= 30*a; P.headX += r.dir * 48 * a; P.headRot += r.dir * 0.42 * a; P.headY -= 10 * a; P.squish += 0.22 * a; P.lean += r.dir * 0.1 * a; P.x += r.dir * 22 * a; }
+      else { P.gLx -= 28*a; P.gRx += 28*a; P.gLy += 105*a; P.gRy += 105*a; P.crouch += 40 * a; P.squash -= 0.1 * a; P.headY += 22 * a; P.squish -= 0.12 * a; P.y += 14 * a; }
+      if (ot.arcade && m.opp.state === 'hit') ot.arcade.id += ':' + r.serial;
       if (w === 0) this.react = null;
     }
-    this.oppAnim.update(scaled, ot.target);
-    const pt = playerTarget(m.player, m.t, this.time, m.phase);
+    this.oppAnim.update(scaled, ot.target, this.retro ? ot.arcade : null);
+    const pt = playerTarget(m.player, m.t, this.time, m.phase, this.playerHit);
     this.playerAnim.face = pt.face;
-    this.playerAnim.update(scaled, pt.target);
+    this.playerAnim.update(scaled, pt.target, this.retro ? pt.arcade : null);
   }
 
   /** Draws the scene (not the HUD). */
@@ -110,12 +115,15 @@ export class Renderer {
     const camX = -this.playerAnim.s.x.v * 0.08;
     ctx.save();
     ctx.translate(640 + shake.x, 330 + shake.y); ctx.scale(this.zoom, this.zoom); ctx.translate(-640, -330);
-    this.arena.draw(ctx, this.time, camX);
+    if (this.retro) drawRetroArena(ctx, this.time, this.arena.excite, m.def.circuit, camX);
+    else this.arena.draw(ctx, this.time, camX);
     ctx.translate(camX, 0);
     const op = this.oppAnim.pose();
     this.arena.shadow(ctx, STAGE.opp.x + op.x, STAGE.opp.y + 160, 150);
     const oo = { view: 'front', sx: STAGE.opp.x, sy: STAGE.opp.y, scale: STAGE.opp.scale, glow: this.glow, alpha: this.alpha };
-    drawBoxer(ctx, op, m.def.look, oo);
+    const of=m.phase==='over'&&m.result?.winner==='opp'?opponentVictoryFrame(m.def.id):opponentSpriteFrame(m.opp,this.react);
+    const spr = this.retro && drawSpriteBoxer(ctx,m.def.id,of,op,{...oo,state:m.opp.state});
+    if(!spr)drawBoxer(ctx, op, m.def.look, oo);
     if (this.darkness > 0.01) {
       // the hall goes dark; only the glowing gloves remain
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(3,2,10,${0.93 * this.darkness})`; ctx.fillRect(0, 0, 1280, 720); ctx.restore();
@@ -126,9 +134,10 @@ export class Renderer {
     l.setTransform(1, 0, 0, 1, 0, 0); l.clearRect(0, 0, 1280, 720);
     l.setTransform(ctx.getTransform());
     const look = m.player.chill > 0 ? CHILLED_LOOK : PLAYER_LOOK; // frosted gloves while chilled
-    drawBoxer(l, pp, look, { view: 'back', sx: STAGE.player.x, sy: STAGE.player.y, scale: STAGE.player.scale });
+    const po={view:'back',sx:STAGE.player.x,sy:STAGE.player.y,scale:STAGE.player.scale,state:m.player.state};
+    if(!this.retro||!drawSpriteBoxer(l,'player',playerSpriteFrame(m.player,m.t,m.phase,this.playerHit),pp,po))drawBoxer(l,pp,look,po);
     ctx.restore();
-    ctx.save(); ctx.globalAlpha = 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
+    ctx.save(); ctx.globalAlpha = this.retro ? 0.96 : 0.62; ctx.drawImage(this.layer, 0, 0); ctx.restore();
     ctx.save(); ctx.translate(shake.x, shake.y);
     this.fx.draw(ctx);
     ctx.restore();

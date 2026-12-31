@@ -17,7 +17,7 @@ var _time := 0.0
 
 
 func add(kind: String, pos: Vector2, dir: float = 1.0) -> void:
-	var life: float = {"light": 0.14, "strong": 0.22, "counter": 0.38, "critical": 0.5, "blocked": 0.2, "whiff": 0.18, "hurt": 0.24}.get(kind, 0.2)
+	var life: float = {"light": 0.14, "strong": 0.22, "counter": 0.38, "critical": 0.26, "blocked": 0.2, "whiff": 0.18, "hurt": 0.24}.get(kind, 0.2)
 	items.append({"kind": kind, "pos": pos, "t": 0.0, "life": life, "dir": dir, "rot": randf() * TAU})
 
 
@@ -54,10 +54,10 @@ func _draw() -> void:
 			"light", "hurt", "strong":
 				var big := 1.0 if it.kind == "light" else 1.6
 				var col := Color.WHITE if it.kind == "light" else (Color("#ff4d3d") if it.kind == "hurt" else Color("#ffb02e"))
-				var s := star(c, 70 * big * pop, 30 * big * pop, 7, it.rot)
+				var s := star(c, 43 * big * pop, 16 * big * pop, 7, it.rot)
 				draw_colored_polygon(s, Color(col, 1.0 - u * 0.6))
 				Vec.outline(self, s, Color(INK, 1.0 - u), 5)
-				draw_colored_polygon(star(c, 34 * big * pop, 16 * big * pop, 7, it.rot + 0.2), Color(1, 1, 0.9, 1.0 - u))
+				draw_colored_polygon(star(c, 21 * big * pop, 9 * big * pop, 7, it.rot + 0.2), Color(1, 1, 0.9, 1.0 - u))
 				if it.kind != "light": _lines(c, 9, 90 * big, 150 * big, u, Color(1, 0.95, 0.8, 1.0 - u), 6)
 			"counter":
 				_ring(c, 60 + u * 260, 14 * (1.0 - u), Color(1, 0.85, 0.3, 1.0 - u))
@@ -67,12 +67,11 @@ func _draw() -> void:
 				Vec.outline(self, s, Color(INK, 1.0 - u), 6)
 				draw_colored_polygon(star(c, 64 * pop, 28 * pop, 8, it.rot + 0.2), Color(1, 1, 0.92, 1.0 - u))
 			"critical":
-				_ring(c, 80 + u * 420, 20 * (1.0 - u), Color(1, 1, 1, 1.0 - u))
-				_ring(c, 40 + u * 260, 12 * (1.0 - u), Color(1, 0.8, 0.25, 1.0 - u))
-				_lines(c, 18, 140, 420, u, Color(1, 1, 0.85, 1.0 - u), 10)
-				var s := star(c, 190 * pop, 70 * pop, 9, it.rot)
-				draw_colored_polygon(s, Color("#fff2b0", 1.0 - u * 0.4))
-				Vec.outline(self, s, Color(INK, 1.0 - u), 7)
+				# A brief spark and outward trails rather than an opaque flash covering the punch.
+				_ring(c, 42 + u * 165, 5 * (1.0 - u), Color(1, 0.85, 0.35, 0.72*(1.0 - u)))
+				_lines(c, 10, 64, 190, u, Color(1, 1, 0.85, 0.72*(1.0 - u)), 4)
+				var s := star(c, 54 * pop, 17 * pop, 7, it.rot)
+				draw_colored_polygon(s, Color("#fff2b0", .85*(1.0-u)))
 			"blocked":
 				for k in 3:
 					var r := 60.0 + k * 22.0 + u * 40.0

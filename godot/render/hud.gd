@@ -10,11 +10,11 @@ extends Control
 ## Pop-up words and the cinematic letterbox sit on top of everything.
 
 const SKEW := 22.0
-const P_BAR := Rect2(196, 62, 640, 46)
-const O_BAR := Rect2(1084, 62, 640, 46)
-const P_MED := Vector2(122, 96)
-const O_MED := Vector2(1798, 96)
-const MED_R := 68.0
+const P_BAR := Rect2(174, 87, 590, 34)
+const O_BAR := Rect2(1156, 87, 590, 34)
+const P_MED := Vector2(105, 101)
+const O_MED := Vector2(1815, 101)
+const MED_R := 53.0
 
 var m: Match
 var opp_view: BoxerView
@@ -42,11 +42,11 @@ var _veil: BoxerView.Part
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = ModernUI.regular()
 	_bold = FontVariation.new()
-	_bold.base_font = _font
-	_bold.variation_embolden = 0.9
-	_bold.variation_transform = Transform2D(Vector2(1, 0), Vector2(-0.18, 1), Vector2.ZERO)  # sporty italic
+	_bold.base_font = ModernUI.display()
+	_bold.variation_embolden = 0.15
+	_bold.variation_transform = Transform2D.IDENTITY  # sporty italic
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(1920, 1080)
 	for side in ["p", "o"]:
@@ -58,8 +58,8 @@ func _ready() -> void:
 		add_child(holder)
 		var face := BoxerView.Part.new()
 		face.paint = _paint_portrait.bind(side)
-		face.position = Vector2(0, 20)
-		face.scale = Vector2.ONE * 0.92
+		face.position = Vector2.ZERO
+		face.scale = Vector2.ONE
 		holder.add_child(face)
 		_portraits[side] = face
 	_over = BoxerView.Part.new()
@@ -178,72 +178,51 @@ func _vgrad(poly: PackedVector2Array, top: Color, bottom: Color, ci: CanvasItem 
 
 func _health_bar(side: String, base: Rect2, v: float, hi: Color, lo: Color, flip: bool) -> void:
 	var b: Dictionary = bars[side]
-	var r := Rect2(base.position + _shake_of(b), base.size)
-	var low := v < 0.3 and v > 0.0
-	var beat := pow(maxf(0.0, sin(time * (7.0 if v < 0.15 else 5.0))), 6.0) if low else 0.0
-	# bevelled metal frame in the circuit colour, a dark well inside
-	var outer := r.grow(5)
-	if low: draw_colored_polygon(_slant(outer.grow(4 + beat * 6), SKEW + 2), Color(1, 0.15, 0.1, 0.25 + beat * 0.4))
-	_vgrad(_slant(outer, SKEW + 2), accent.lightened(0.55), accent.darkened(0.55))
-	_vgrad(_slant(r, SKEW), Color(0.04, 0.02, 0.07), Color(0.16, 0.1, 0.2))
+	var r := Rect2(base.position + _shake_of(b)*0.45,base.size)
+	ModernUI.panel(self,r,Color("#08131e"),Color("#415364"),8)
 	var inner := r.grow(-5)
-	var sk := SKEW * inner.size.y / r.size.y
-	# heal glow, damage trail, then the health itself
-	if b.heal > 0.0 and v > b.healFrom: draw_colored_polygon(_strip(inner, b.healFrom, v, flip, sk), Color(0.55, 1.0, 0.6, b.heal * 0.8))
-	if b.trail > v: _vgrad(_strip(inner, v, b.trail, flip, sk), Color(1.0, 0.85, 0.75), Color(0.95, 0.2, 0.15))
-	if v > 0.0:
-		var c_hi := hi
-		var c_lo := lo
-		if low:
-			c_hi = Color("#ff8a6a").lerp(Color.WHITE, beat * 0.5)
-			c_lo = Color("#c0141a")
-		var fill := _strip(inner, 0.0, v, flip, sk)
-		_vgrad(fill, c_hi, c_lo)
-		# glossy upper band and a darker lower lip
-		var gloss := Rect2(inner.position, Vector2(inner.size.x, inner.size.y * 0.38))
-		draw_colored_polygon(_strip(gloss, 0.0, v, flip, sk * 0.38), Color(1, 1, 1, 0.28))
-		var lip := Rect2(inner.position + Vector2(0, inner.size.y * 0.8), Vector2(inner.size.x, inner.size.y * 0.2))
-		draw_colored_polygon(_strip(lip, 0.0, v, flip, sk * 0.2), Color(0, 0, 0, 0.18))
-		# a light sweep every few seconds
-		var sweep := fmod(time * 0.45 + (0.5 if flip else 0.0), 2.2) - 0.2
-		if sweep > 0.0 and sweep < v:
-			draw_colored_polygon(_strip(inner, sweep - 0.05, minf(v, sweep), flip, sk), Color(1, 1, 1, 0.35))
-		# the bright leading edge
-		draw_colored_polygon(_strip(inner, v - 0.006, v, flip, sk), Color(1, 1, 1, 0.75))
-		if b.flash > 0.0: draw_colored_polygon(fill, Color(1, 1, 1, b.flash * 0.75))
-	# ticks every tenth
-	for k in range(1, 10):
-		var x := inner.position.x + inner.size.x * k / 10.0
-		draw_line(Vector2(x + sk, inner.position.y), Vector2(x, inner.end.y), Color(0, 0, 0, 0.35), 2.5 if k == 5 else 1.5)
-	Vec.outline(self, _slant(outer, SKEW + 2), Color(0.06, 0.03, 0.09), 3)
+	var width := inner.size.x * clampf(v,0,1)
+	var trail := inner.size.x * clampf(float(b.trail),0,1)
+	if trail > width:
+		draw_rect(Rect2(inner.end.x-trail if flip else inner.position.x,inner.position.y,trail,inner.size.y),Color("#f4b39b"))
+	if width > 0.0:
+		var col := hi if v > 0.27 else Color("#ff534d")
+		var rfill := Rect2(inner.end.x-width if flip else inner.position.x,inner.position.y,width,inner.size.y)
+		ModernUI.bg(self,col.lightened(0.12),lo if v > 0.27 else Color("#b72235"),rfill)
+		if b.flash > 0.0: draw_rect(rfill,Color(1,1,1,float(b.flash)*0.55))
+	for i in range(1,10):
+		var at := inner.position.x+inner.size.x*i/10.0
+		draw_line(Vector2(at,inner.position.y+2),Vector2(at,inner.end.y-2),Color(0,0,0,0.18),2.0,true)
 
 
-func _name_plate(text: String, x: float, right: bool) -> void:
-	var w := 300.0
-	var r := Rect2(x - w if right else x, 116, w, 40)
-	var poly := _slant(r, 14)
-	_vgrad(poly, Color(0.12, 0.07, 0.16, 0.92), Color(0.05, 0.02, 0.08, 0.92))
-	draw_line(poly[3], poly[2], accent, 3)
-	var tx := r.end.x - 18 if right else r.position.x + 22
-	_text(text, Vector2(tx, 146), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT, 0)
+
+func _name_plate(label: String, x: float, right: bool) -> void:
+	var r := Rect2(1156 if right else 174,39,590,44)
+	var value := m.opp.health/float(m.opp.def.health) if right else m.player.health/float(m.t.player.health)
+	var tag := "%d%%" % roundi(clampf(value,0,1)*100)
+	var cr := ModernUI.RED if right else ModernUI.BLUE
+	var name_r := Rect2(r.position.x+98 if right else r.position.x, r.position.y, r.size.x-98,r.size.y)
+	ModernUI.text(self,label.to_upper(),name_r,37,Color.WHITE,HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT)
+	ModernUI.text(self,tag,Rect2(r.position.x if right else r.end.x-94,r.position.y,94,r.size.y),30,cr,HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-## Knockdowns this round: three pips, the third is a technical KO.
+
 func _kd_pips(n: int, x: float, right: bool) -> void:
+	var label := "CHUTES"
+	ModernUI.text(self,label,Rect2(x-120 if not right else x+62,130,110,30),21,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT,false)
 	for i in 3:
-		var c := Vector2(x + (-i if right else i) * 26.0, 136)
-		var d := PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, 0), c + Vector2(0, 10), c + Vector2(-10, 0)])
-		draw_colored_polygon(d, Color("#ff3b30") if i < n else Color(0.1, 0.05, 0.12, 0.85))
-		Vec.outline(self, d, Color(1, 1, 1, 0.8) if i < n else Color(1, 1, 1, 0.3), 2)
+		var c := Vector2(x+(-i if right else i)*27.0,145)
+		draw_circle(c,9.0,Color("#ff6654") if i < n else Color("#425360"),true,-1.0,true)
+		draw_arc(c,9.0,0,TAU,24,Color("#a8b7c3"),1.5,true)
 
 
-## The opponent's weak spot, under his name: a star per exploit; the last one floors him.
+
 func _weak_stars(n: int, of: int, right: float) -> void:
-	var plate := _slant(Rect2(right - 300, 162, 300, 34), 12)
+	var plate := _slant(Rect2(right - 300, 194, 300, 40), 12)
 	_vgrad(plate, Color(0.12, 0.07, 0.16, 0.85), Color(0.05, 0.02, 0.08, 0.85))
-	_text("POINT FAIBLE", Vector2(right - 280, 186), 17, Color("#ffd84a"), HORIZONTAL_ALIGNMENT_LEFT, 0)
+	_text("POINT FAIBLE", Vector2(right - 280, 221), 17, Color("#ffd84a"), HORIZONTAL_ALIGNMENT_LEFT, 0)
 	for i in of:
-		var c := Vector2(right - 92 + i * 32, 179)
+		var c := Vector2(right - 92 + i * 32, 215)
 		var on := i < n
 		var pulse := 1.0 + (0.25 * sin(time * 10.0) if on and i == n - 1 else 0.0) + weak_flash * 0.4
 		var st := Fx.star(c, 13 * pulse, 5.5 * pulse, 5, -PI / 2)
@@ -259,103 +238,62 @@ func _weak_stars(n: int, of: int, right: float) -> void:
 
 func _paint_medallion_back(holder: Node2D, side: String) -> void:
 	var b: Dictionary = bars[side]
-	var col := Color("#16b59a") if side == "p" else accent
-	var pts := Vec.ellipse(Vector2.ZERO, Vector2(MED_R, MED_R), 0.0, 48)
-	_vgrad(pts, col.lightened(0.25), col.darkened(0.6), holder)
-	# radial lines behind the face
-	for k in 12:
-		var a := k * TAU / 12.0 + time * 0.15
-		holder.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(cos(a - 0.12), sin(a - 0.12)) * 90, Vector2(cos(a + 0.12), sin(a + 0.12)) * 90]), Color(1, 1, 1, 0.07))
-	if b.flash > 0.0: holder.draw_colored_polygon(pts, Color(1, 0.2, 0.15, b.flash * 0.45))
+	var col := ModernUI.BLUE if side == "p" else ModernUI.RED
+	holder.draw_circle(Vector2.ZERO,MED_R,Color("#152b37"),true,-1.0,true)
+	holder.draw_circle(Vector2.ZERO,MED_R-5,col.darkened(0.65),true,-1.0,true)
+	if b.flash > 0.0: holder.draw_circle(Vector2.ZERO,MED_R,Color(1,0.2,0.15,float(b.flash)*0.45),true,-1.0,true)
+
 
 
 func _paint_portrait(ci: CanvasItem, side: String) -> void:
 	var v: BoxerView = pl_view if side == "p" else opp_view
 	if v == null or v.pose.is_empty() or v.look.is_empty(): return
-	var pose := {"face": v.pose.get("face", {}), "time": v.pose.get("time", 0.0), "flash": v.pose.get("flash", 0.0), "jaw": v.pose.get("jaw", 0.0)}
-	Head.draw(ci, pose, v.look, v._skin, v._hair, false)
+	if side == "o" and v.bitmap_texture != null:
+		ci.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var n := 8 if v.bitmap_state == "hit" else (11 if v.bitmap_state in ["stunned","down","ko"] else 0)
+		ci.draw_texture_rect_region(v.bitmap_texture,Rect2(-MED_R,-MED_R,MED_R*2,MED_R*2),Rect2(n%4*144+26,int(n/4)*144+4,92,92))
+		return
+	var face_pose := {"face":v.pose.get("face",{}),"time":v.pose.get("time",0.0),"flash":v.pose.get("flash",0.0),"jaw":v.pose.get("jaw",0.0)}
+	ci.draw_set_transform(Vector2(0,8),0.0,Vector2.ONE*0.92)
+	Head.draw(ci,face_pose,v.look,v._skin,v._hair,false)
+	ci.draw_set_transform(Vector2.ZERO)
+
 
 
 func _paint_over(ci: CanvasItem) -> void:
 	if m == null: return
-	for side in ["p", "o"]:
-		var c: Vector2 = (P_MED if side == "p" else O_MED) + _shake_of(bars[side])
-		ci.draw_arc(c, MED_R + 3, 0, TAU, 64, accent.darkened(0.3), 8, true)
-		ci.draw_arc(c, MED_R + 3, PI * 1.1, PI * 1.9, 32, accent.lightened(0.5), 3, true)
-		ci.draw_arc(c, MED_R + 7.5, 0, TAU, 64, Color(0.06, 0.03, 0.09), 3, true)
-		ci.draw_arc(c, MED_R - 1, 0, TAU, 64, Color(0.06, 0.03, 0.09), 2.5, true)
-		var v := m.player.health / float(m.t.player.health) if side == "p" else m.opp.health / float(m.opp.def.health)
-		if v < 0.3 and v > 0.0:
-			var beat := pow(maxf(0.0, sin(time * 5.0)), 6.0)
-			ci.draw_arc(c, MED_R + 12 + beat * 8, 0, TAU, 64, Color(1, 0.2, 0.15, 0.5 * beat), 5, true)
+	for side in ["p","o"]:
+		var c: Vector2 = (P_MED if side=="p" else O_MED)+_shake_of(bars[side])
+		var col := ModernUI.BLUE if side=="p" else ModernUI.RED
+		ci.draw_arc(c,MED_R+2,0,TAU,64,col,4.0,true)
+		ci.draw_arc(c,MED_R+7,0,TAU,64,Color("#0c1722"),3.0,true)
 
 
-# ---------------------------------------------------------------- Coup de grace
 
 func _gauge() -> void:
 	var p := m.player
-	var full_at: float = float(m.t.meter.perCharge) * float(m.t.meter.charges)
-	var fill := clampf(p.meter / full_at, 0.0, 1.0)
-	var lit := fill >= 1.0
-	var origin: Vector2 = gauge_at + Vector2(sin(time * 80.0), 0) * float(gauge.loss) * 6.0
-	# backing plate
-	var plate := _slant(Rect2(origin, Vector2(500, 104)), 24)
-	_vgrad(plate, Color(0.1, 0.06, 0.14, 0.88), Color(0.03, 0.01, 0.05, 0.88))
-	Vec.outline(self, plate, Color(1, 0.55, 0.15, 0.5 + 0.4 * sin(time * 8.0)) if lit else Color(1, 0.85, 0.3, 0.35), 3)
-	_text("COUP DE GRÂCE", origin + Vector2(30, 34), 26, Color("#ffd23a"), HORIZONTAL_ALIGNMENT_LEFT, 6)
-	var el := String(p.element)
-	var el_col: Color = {"glace": Color("#7fe3ff"), "foudre": Color("#fff14a")}.get(el, Color("#ff9a3a"))
+	var charges := int(m.t.meter.charges)
+	var per := float(m.t.meter.perCharge)
+	var fill := clampf(p.meter/(per*charges),0,1)
+	var lit := fill >= 0.999
+	var origin := gauge_at
+	var r := Rect2(origin,Vector2(420,93))
+	var element_color: Color = {"glace":Color("#8de8ff"),"foudre":Color("#ffe164")}.get(String(p.element),ModernUI.GOLD)
+	ModernUI.panel(self,r,Color("#101e2aef"),element_color if lit else Color("#506271"),17,2)
+	ModernUI.text(self,"COUP DE GRÂCE",Rect2(origin+Vector2(18,9),Vector2(248,34)),29,element_color)
+	var status := "PRÊT !" if p.charges() > 0 else "%d%%" % roundi(fill*100)
+	ModernUI.text(self,status,Rect2(origin+Vector2(266,9),Vector2(136,34)),28,Color.WHITE,HORIZONTAL_ALIGNMENT_RIGHT)
+	var w := (384.0-(charges-1)*7.0)/maxi(1,charges)
+	for i in charges:
+		var br := Rect2(origin+Vector2(18+i*(w+7.0),53),Vector2(w,23))
+		ModernUI.panel(self,br,Color("#314150"),Color.TRANSPARENT,5)
+		var prog := clampf((p.meter-i*per)/per,0,1)
+		if prog>0:
+			ModernUI.panel(self,Rect2(br.position,Vector2(maxf(2,w*prog),br.size.y)),element_color.lerp(Color.WHITE,0.28 if lit else 0.0),Color.TRANSPARENT,5)
 	if lit:
-		var lit_txt: String = {"glace": "GANTS DE GLACE !", "foudre": "GANTS-ÉCLAIRS !"}.get(el, "GANTS EN FEU !")
-		_text(lit_txt, origin + Vector2(410, 34), 18, el_col.lerp(Color.WHITE, 0.5 + 0.5 * sin(time * 10.0)), HORIZONTAL_ALIGNMENT_RIGHT, 5)
-	# the arrow: a shaft and a head pointing at the key, filled from the tail with liquid gold
-	var y0 := origin.y + 70.0
-	var x0 := origin.x + 34.0
-	var x1 := origin.x + 404.0
-	var arrow := PackedVector2Array([Vector2(x0, y0 - 11), Vector2(x1 - 50, y0 - 11), Vector2(x1 - 54, y0 - 26), Vector2(x1, y0),
-		Vector2(x1 - 54, y0 + 26), Vector2(x1 - 50, y0 + 11), Vector2(x0, y0 + 11), Vector2(x0 + 12, y0)])
-	if lit:
-		# the whole arrow burns, freezes or crackles
-		for k in 6:
-			var fx := lerpf(x0 + 20, x1 - 30, k / 5.0)
-			match el:
-				"glace": ElementFx.ice_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, false)
-				"foudre": ElementFx.zap_glove(self, Vector2(fx, y0 + 2), 12.0, time, 0.8, 1.0, true)
-				_: Flame.draw(self, Vector2(fx, y0 + 2), 11.0 + 2.0 * sin(k * 2.1), time, 0.6, k * 1.7)
-	_vgrad(arrow, Color(0.02, 0.01, 0.04), Color(0.14, 0.09, 0.16))
-	if fill > 0.0:
-		var xf := lerpf(x0, x1, fill)
-		var cut := PackedVector2Array([Vector2(x0 - 20, y0 - 40), Vector2(xf, y0 - 40), Vector2(xf, y0 + 40), Vector2(x0 - 20, y0 + 40)])
-		if not lit and fill > 0.05:
-			cut = PackedVector2Array([Vector2(x0 - 20, y0 - 40)])
-			for k in 9:
-				cut.append(Vector2(xf + sin(time * 9.0 + k * 1.1) * 4.0, lerpf(y0 - 40, y0 + 40, k / 8.0)))
-			cut.append(Vector2(x0 - 20, y0 + 40))
-		for part in Geometry2D.intersect_polygons(arrow, cut):
-			if lit and el == "glace":
-				_vgrad(part, Color("#e8fbff"), Color("#2f8fd0"))
-				draw_colored_polygon(part, Color(1, 1, 1, 0.12 + 0.12 * sin(time * 12.0)))
-			elif lit and el == "foudre":
-				_vgrad(part, Color("#fffbd0"), Color("#d8a400"))
-				draw_colored_polygon(part, Color(1, 1, 1, 0.12 + 0.2 * absf(sin(time * 23.0))))
-			elif lit:
-				_vgrad(part, Color("#ffd23a"), Color("#e8321e"))
-				draw_colored_polygon(part, Color(1, 1, 0.85, 0.15 + 0.15 * sin(time * 12.0)))
-			else:
-				_vgrad(part, Color("#fff3a8"), Color("#8a5a10"))
-				if gauge.gain > 0.0: draw_colored_polygon(part, Color(1, 1, 1, gauge.gain * 0.5))
-	if gauge.loss > 0.0: draw_colored_polygon(arrow, Color(1, 0.15, 0.1, gauge.loss * 0.4))
-	Vec.outline(self, arrow, Color(1, 0.95, 0.8, 0.95) if lit else Color(1, 1, 1, 0.45), 3.0 if lit else 2.5)
-	if lit:
-		var g := fmod(time * 1.2, 1.5)
-		if g < 1.0:
-			var gx := lerpf(x0, x1, g)
-			for part in Geometry2D.intersect_polygons(arrow, PackedVector2Array([Vector2(gx - 18, y0 - 30), Vector2(gx, y0 - 30), Vector2(gx - 12, y0 + 30), Vector2(gx - 30, y0 + 30)])):
-				draw_colored_polygon(part, Color(1, 1, 1, 0.6))
-		Flame.sparks(self, Vector2(x1 - 20, y0), 20.0, time, 1.0)
-	# the key, alive when the arrow is lit (touch: the GRÂCE button glows instead)
-	var kc: Vector2 = origin + Vector2(450, 68)
-	if not GameData.touch_ui(): _key(kc, lit)
+		var a := 0.24+0.20*sin(time*8.0)
+		draw_rect(r.grow(3),Color(element_color,a),false,3)
+
 
 
 func _key(kc: Vector2, lit: bool) -> void:
@@ -370,16 +308,20 @@ func _key(kc: Vector2, lit: bool) -> void:
 func _draw() -> void:
 	if m == null: return
 	if letterbox < 0.98:
+		ModernUI.panel(self,Rect2(30,26,770,158),Color("#101e2aeb"),Color("#50606e"),18,2)
+		ModernUI.panel(self,Rect2(1120,26,770,158),Color("#101e2aeb"),Color("#50606e"),18,2)
+		draw_rect(Rect2(48,28,143,4),ModernUI.BLUE)
+		draw_rect(Rect2(1729,28,143,4),ModernUI.RED)
 		var hp := m.player.health / float(m.t.player.health)
 		var ho := m.opp.health / float(m.opp.def.health)
-		_health_bar("p", P_BAR, hp, Color("#9ff7d6"), Color("#0d9a78"), false)
-		_health_bar("o", O_BAR, ho, Color("#ffe08a"), Color("#e0710e"), true)
+		_health_bar("p", P_BAR, hp, Color("#43e2c6"), Color("#13a78e"), false)
+		_health_bar("o", O_BAR, ho, Color("#ff9d72"), Color("#e34442"), true)
 		_name_plate("NINO" if GameData.story_fight and player_name == "TOI" else player_name, 214, false)
 		var nick: String = m.opp.def.get("nickname", m.opp.def.name)
 		_name_plate(nick.to_upper(), 1706, true)
-		_kd_pips(int(m.round_kd.player), 544, false)
-		_kd_pips(int(m.round_kd.opp), 1376, true)
-		if m.opp.def.has("weakSpot"): _weak_stars(m.opp.weak_hits, int(m.t.weakSpot.knockdownAt), 1706)
+		_kd_pips(int(m.round_kd.player), 682, false)
+		_kd_pips(int(m.round_kd.opp), 1242, true)
+		if m.opp.def.has("weakSpot"): _weak_stars(m.opp.weak_hits, int(m.t.weakSpot.knockdownAt), 1870)
 		_clock()
 		_gauge()
 		_statuses()
@@ -399,6 +341,7 @@ func _draw() -> void:
 ## free it), his frost and his rage.
 func _attack_hint() -> String:
 	var o := m.opp
+	if m.phase == "fight" and o.state == "recover" and m.player.riposte > 0: return "RIPOSTE !"
 	if m.phase != "fight" or o.move == null or o.state not in ["telegraph", "feint"]: return ""
 	if o.state == "feint" and m.def.get("feintsSilent", false): return ""
 	if o.move.get("blockable", false): return "GARDE"
@@ -413,17 +356,19 @@ func _attack_hint() -> String:
 func _statuses() -> void:
 	var signal_text := _attack_hint()
 	if not signal_text.is_empty():
-		_text(signal_text, Vector2(1290, 260), 32, Color.WHITE)
+		var tip_r := Rect2(1260,248,430,54)
+		ModernUI.panel(self,tip_r,Color("#111d2bd9"),ModernUI.BLUE if signal_text=="RIPOSTE !" else Color("#5e7484"),12)
+		ModernUI.text(self,signal_text,tip_r.grow(-8),30,ModernUI.BLUE if signal_text=="RIPOSTE !" else Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
 	var p := m.player
 	if p.stamina < float(m.t.stamina.max):
 		var ratio := p.stamina / float(m.t.stamina.max)
-		draw_rect(Rect2(214, 166, 204, 12), Color.BLACK)
-		draw_rect(Rect2(216, 168, 200 * ratio, 8), Color("#ffe28a"))
-		_text("ESSOUFFLÉ" if p.winded else "ENDURANCE", Vector2(430, 180), 18, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 4)
+		draw_rect(Rect2(174, 157, 212, 10), Color.BLACK)
+		draw_rect(Rect2(176, 159, 208 * ratio, 6), Color("#ffe28a"))
+		_text("ESSOUFFLÉ" if p.winded else "ENDURANCE", Vector2(400, 168), 18, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 4)
 	if p.lock > 0:
 		lock_max = maxi(lock_max, p.lock)
 		# under the health bar, or under the gauge when the touch layout moved it up there
-		var top := P_BAR.position.y + 104.0 if gauge_at.y > 500.0 else gauge_at.y + 116.0
+		var top := 201.0 if gauge_at.y > 500.0 else gauge_at.y + 108.0
 		var r := Rect2(Vector2(P_BAR.position.x - 20.0, top), Vector2(430, 64))
 		var pl := _slant(r, 16)
 		var pulse := 0.5 + 0.5 * sin(time * 9.0)
@@ -444,16 +389,16 @@ func _statuses() -> void:
 	else:
 		lock_max = 1
 	var o := m.opp
-	var x := O_BAR.end.x - 300
+	var x := 1570.0
 	if o.frost > 0:
-		var r2 := Rect2(Vector2(x, O_BAR.position.y + 148), Vector2(300, 46))
+		var r2 := Rect2(Vector2(x, 320.0), Vector2(300, 46))
 		var pl2 := _slant(r2, 14)
 		_vgrad(pl2, Color(0.75, 0.95, 1.0, 0.92), Color(0.2, 0.55, 0.8, 0.92))
 		Vec.outline(self, pl2, Color(1, 1, 1, 0.8), 3)
 		_text("GELÉ : RALENTI", r2.position + Vector2(150, 31), 20, Color("#0d3550"), HORIZONTAL_ALIGNMENT_CENTER, 0)
 		x -= 320
 	if o.raged:
-		var r3 := Rect2(Vector2(x, O_BAR.position.y + 148), Vector2(220, 46))
+		var r3 := Rect2(Vector2(x, 320.0), Vector2(220, 46))
 		var pl3 := _slant(r3, 14)
 		_vgrad(pl3, Color(1.0, 0.35, 0.2, 0.92), Color(0.5, 0.05, 0.05, 0.92))
 		Vec.outline(self, pl3, Color(1, 0.8, 0.3, 0.5 + 0.5 * sin(time * 12.0)), 3)
@@ -463,7 +408,7 @@ func _statuses() -> void:
 ## While the opponent is on the floor: tap to win back health, with what is left to win.
 func _heal_prompt() -> void:
 	var done := heal >= 1.0
-	var c := Vector2(520, 250)
+	var c := Vector2(500, 372)
 	var pulse := 1.0 + (0.0 if done else 0.08 * absf(sin(time * 9.0)))
 	var r := Rect2(c - Vector2(250, 44) * pulse, Vector2(500, 88) * pulse)
 	var poly := _slant(r, 18)
@@ -520,18 +465,17 @@ func _trophy_banner(q: Dictionary) -> void:
 
 
 func _clock() -> void:
-	var c := Vector2(960, 84)
-	var total: float = float(m.t.match.roundSeconds) * 60.0
-	var left := clampf(m.time_left / total, 0.0, 1.0)
-	var last := m.time_left < 600 and m.phase == "fight"
-	draw_circle(c, 70, Color(0.06, 0.03, 0.09, 0.92), true, -1.0, true)
-	draw_arc(c, 62, -PI / 2, -PI / 2 + TAU * left, 64, Color("#ff5a4a") if last else accent, 7, true)
-	draw_arc(c, 62, -PI / 2 + TAU * left, -PI / 2 + TAU, 64, Color(1, 1, 1, 0.12), 7, true)
-	draw_arc(c, 71, 0, TAU, 64, accent.darkened(0.3), 3, true)
-	var secs := int(ceil(m.time_left / 60.0))
-	var pulse := 1.0 + (0.08 * sin(time * 12.0) if last else 0.0)
-	_text("%d:%02d" % [secs / 60, secs % 60], c + Vector2(0, 10), int(36 * pulse), Color("#ff8a6a") if last else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 6, false)
-	_text("ROUND %d" % m.round, c + Vector2(0, 40), 16, accent.lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER, 4)
+	var r := Rect2(822,26,276,160)
+	ModernUI.panel(self,r,Color("#0d1824f2"),Color("#667887"),18)
+	var secs := maxi(0,ceili(m.time_left/60.0))
+	var last := m.time_left<600 and m.phase=="fight"
+	ModernUI.text(self,"ROUND %d" % m.round,Rect2(839,37,242,32),25,ModernUI.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+	ModernUI.text(self,"%d:%02d" % [secs/60,secs%60],Rect2(838,70,244,72),66,ModernUI.RED if last else Color.WHITE,HORIZONTAL_ALIGNMENT_CENTER)
+	var fill := clampf(m.time_left/(float(m.t.match.roundSeconds)*60.0),0,1)
+	var br := Rect2(846,157,228,9)
+	ModernUI.panel(self,br,Color("#374855"),Color.TRANSPARENT,4)
+	if fill>0.0: ModernUI.panel(self,Rect2(br.position,Vector2(br.size.x*fill,br.size.y)),ModernUI.RED if last else ModernUI.GOLD,Color.TRANSPARENT,4)
+
 
 
 func _paint_veil(ci: CanvasItem) -> void:

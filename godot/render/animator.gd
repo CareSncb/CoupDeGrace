@@ -38,6 +38,44 @@ var face := {"eyes": "open", "lid": 0.25, "brow": 0.0, "browIn": 0.0, "mouth": "
 var blink := 0.0
 var next_blink := 2.0
 var jaw_v := 0.0
+# The pose clock is keyed to the 60 Hz simulation, never the number of draw calls.
+var _arcade_key := ""
+
+## Set a key pose immediately, including when hit-stop makes dt zero. The first
+## frame of an impact cannot be blended away by a spring or a 30 Hz pose hold.
+func _arcade_update(dt: float, tgt: Dictionary) -> bool:
+	if not RetroStyle.enabled or not tgt.has("arcade"): return false
+	var a: Dictionary = tgt.arcade
+	if not a.get("direct", false):
+		_arcade_key = ""
+		return false
+	var frame: int = a.frame
+	var bucket := frame if a.get("exact", false) or not RetroStyle.pixelated else int(frame / 2) * 2
+	var key := "%s:%s:%d" % [tgt.id, "exact" if a.get("exact", false) else "held", bucket]
+	if key == _arcade_key: return true
+	_arcade_key = key
+	var new_clip: bool = clip != String(tgt.id)
+	clip = tgt.id
+	blend_t = 0.0
+	blend_dur = 0.0
+	for c in CHANNELS:
+		var ch: Array = s[c]
+		var goal := float(tgt.pose[c])
+		# Controlled finite velocity for a crisp, short smear, not a lingering ghost.
+		ch[1] = clampf((goal - float(ch[0])) * 60.0, -4500.0, 4500.0) if c in ["gLx", "gLy", "gRx", "gRy"] else 0.0
+		ch[0] = goal
+	# New facial expression is presented on the same frame as the body; even at dt=0.
+	if new_clip or a.get("exact", false):
+		var want: Dictionary = MOODS.get(tgt.get("mood", "confident"), MOODS.confident).duplicate()
+		want.merge(tgt.get("face", {}), true)
+		face.merge({"sweat": 0.0, "blush": 0.0, "pupil": 1.0, "stars": false, "browIn": 0.0}, true)
+		face.merge(want, true)
+	else:
+		_update_face(dt, tgt)
+	return true
+
+static func arcade_frame(state: String, frame: int, exact: bool = false) -> Dictionary:
+	return {"frame": frame, "exact": exact, "direct": state not in ["idle", "guard", "intro", "victory", "taunt", "stunned"]}
 
 
 func _init(v: String) -> void:
@@ -72,6 +110,7 @@ func current() -> Dictionary:
 func update(dt: float, tgt: Dictionary) -> void:
 	time += dt
 	flash = maxf(0.0, flash - dt * 3.0)
+	if _arcade_update(dt, tgt): return
 	if tgt.id != clip:
 		from = current()
 		clip = tgt.id
@@ -311,6 +350,8 @@ static func _guard_front(zone: String, style: Dictionary = {}) -> Dictionary:
 	b.crouch += float(style.get("crouch", 0.0))
 	if zone != "low": b = with(b, Styles.GUARDS.get(style.get("guard", "high"), {}))
 	if zone == "low": return with(b, {"gLx": 74.0, "gLy": -110.0, "gRx": -74.0, "gRy": -110.0, "crouch": 8.0})
+	if zone == "all": return with(b, {"gLx": 31.0, "gLy": -244.0, "gRx": -31.0, "gRy": -244.0, "crouch": 14.0, "gLz": 1.12, "gRz": 1.12})
+	if zone == "none": return with(b, {"gLx": 108.0, "gLy": -105.0, "gRx": -108.0, "gRy": -105.0, "gLz": 0.9, "gRz": 0.9, "sh": -8.0})
 	return b
 
 
@@ -375,10 +416,10 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		"telegraph", "feint":
 			id = "wind:" + String(mv.id) + (":f" if o.state == "feint" else "")
 			var start := _guard_front("high", style)
-			var rel := 1.0 if o.state == "feint" else 1.0 - minf(0.22, 5.0 / maxf(1.0, o.dur))
+			var rel := 1.0 if o.state == "feint" else 1.0 - minf(0.18, 3.0 / maxf(1.0, o.dur))
 			var keys := [
 				{"u": rel * 0.14, "p": resolve(F.settle, side, lead), "e": "inout"},
-				{"u": rel * 0.62, "p": resolve(F.cock, side, lead), "e": "out3"},
+				{"u": rel * 0.48, "p": resolve(F.cock, side, lead), "e": "out3"},
 				{"u": rel, "p": resolve(with(F.cock, {"sh": float(F.cock.get("sh", 0.0)) + 4.0}), side, lead), "e": "inout"},
 			]
 			if rel < 1.0: keys.append({"u": 1.0, "p": resolve(F.contact, side, lead), "e": "in"})
@@ -417,8 +458,9 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		"active":
 			id = "strike:" + String(mv.id)
 			P = sample([{"u": 1.0, "p": resolve(F.follow, side, lead), "e": "out"}], t, with(_guard_front("high", style), resolve(F.contact, side, lead)))
-			if mv.get("anim") in ["charge", "dive"] or mv.get("airborne", false):
-				pass
+			if mv.get("airborne", false):
+				P.y += 12.0
+				P.squash = minf(P.squash, 0.88)
 			mood = "shout"
 			if def.get("stoic", false): mood = "focus"
 			if mv.get("cue", "white") != "none": glow = {"side": side, "color": _cue_color(mv.cue), "amount": 1.0, "foot": mv.anim in ["kick", "highkick"]}
@@ -426,8 +468,19 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		"recover":
 			id = "recover"
 			var follow := with(with(_guard_front("high", style), resolve(F.contact, side, lead)), resolve(F.follow, side, lead)) if mv != null else _guard_front("high", style)
-			P = sample([{"u": 0.3, "p": resolve(F.sag, side, lead), "e": "out"}, {"u": 0.75, "p": resolve(F.sag, side, lead), "e": "hold"}, {"u": 1.0, "p": _guard_front("high", style), "e": "back"}], t, follow)
+			# The entire counter window must look open: no early return to a closed guard.
+			var open_pose := with(_guard_front("none", style), resolve(F.sag, side, lead))
+			open_pose.gLz = minf(open_pose.gLz, 1.1)
+			open_pose.gRz = minf(open_pose.gRz, 1.1)
+			open_pose.gLx = maxf(open_pose.gLx, 84.0)
+			open_pose.gRx = minf(open_pose.gRx, -84.0)
+			open_pose.gLy = maxf(open_pose.gLy, -155.0)
+			open_pose.gRy = maxf(open_pose.gRy, -155.0)
+			P = lerp_pose(follow, open_pose, curve("out3", clampf(float(o.f + 1) / 3.0, 0.0, 1.0)))
 			_alive(P, time, 0.5, style)
+			if o.f >= 2:
+				P.gLy = maxf(P.gLy, -155.0)
+				P.gRy = maxf(P.gRy, -155.0)
 			var last = memo.get("last")
 			mood = "panic" if last == "dodged" else ("smug" if last == "landed" else "tired")
 			blend = 0.05
@@ -450,7 +503,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		"hit":
 			id = "hit:" + str(memo.get("hitN", 0))
 			var dir: float = memo.get("hitDir", 1.0)
-			# Super Punch-Out style: the head whips round, the guard flies open, the body is thrown
+			# A sharp reaction: the head whips round, the guard flies open, the body is thrown
 			# back (or folds over a body blow), held a beat, then he pulls himself back together
 			var big: float = 1.5 if memo.get("hitBig", false) else 1.0
 			var snap: Dictionary
@@ -462,8 +515,9 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 				snap = {"crouch": 62.0 * big, "squash": 0.88, "headY": 34.0 * big, "y": 22.0, "lean": dir * 0.05, "x": dir * 14.0,
 					"twist": dir * 0.2, "gLx": 40.0, "gLy": -60.0, "gRx": -40.0, "gRy": -60.0, "gLz": 1.15, "gRz": 1.15, "jaw": 1.0}
 			var g := _guard_front("high", style)
-			P = sample([{"u": 0.14, "p": snap, "e": "snap"}, {"u": 0.55, "p": {}, "e": "hold"},
-				{"u": 1.0, "p": with(g, {"crouch": 14.0, "lean": dir * 0.03}), "e": "back"}], t, g)
+			var struck := with(g, snap)
+			# Impact immediately, hold the silhouette, then stagger back with an exposed guard.
+			P = lerp_pose(struck, _guard_front("none", style), curve("out", clampf((t - 0.46) / 0.54, 0.0, 1.0)))
 			mood = "pain"
 			blend = 0.02
 		"stunned":
@@ -531,7 +585,7 @@ static func opponent_target(o: OpponentAI, time: float, player_x: float, memo: D
 		_:
 			P = _guard_front("high", style)
 	var fo := {"look": gaze, "damage": 1.0 - hr}
-	return {"id": id, "pose": P, "blend": blend, "mood": mood, "face": fo, "glow": glow, "alpha": alpha}
+	return {"id": id, "pose": P, "blend": blend, "mood": mood, "face": fo, "glow": glow, "alpha": alpha, "arcade": arcade_frame(o.state, o.f, o.state in ["active", "hit", "block", "cover", "parry"] or (o.state == "telegraph" and o.f >= o.dur - 3))}
 
 
 static func _cue_color(cue: String) -> Color:
@@ -595,6 +649,14 @@ static func super_kind(id: String, blow: int, hits: int) -> String:
 	return "upper" if blow == 0 else ("hook" if blow % 2 else "jab")
 
 
+## Reach the defensive silhouette when the logical invulnerability starts and hold it
+## to the last protected frame (not an arbitrary fraction of the clip).
+static func defense_envelope(frame: int, duration: int, start: int, end: int) -> float:
+	if frame < start: return curve("out3", float(frame) / maxf(1.0, start))
+	if frame <= end: return 1.0
+	return 1.0 - curve("inout", float(frame - end) / maxf(1.0, duration - end))
+
+
 static func _guard_back() -> Dictionary:
 	return base_pose("back")
 
@@ -607,7 +669,7 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 	match p.state:
 		"idle", "block":
 			if p.state == "block":
-				P = with(P, {"gLx": -30.0, "gLy": -350.0, "gRx": 30.0, "gRy": -350.0, "gLz": 1.15, "gRz": 1.15, "crouch": 12.0, "y": 10.0, "headY": 8.0})
+				P = lerp_pose(P, with(P, {"gLx": -30.0, "gLy": -350.0, "gRx": 30.0, "gRy": -350.0, "gLz": 1.15, "gRz": 1.15, "crouch": 12.0, "y": 10.0, "headY": 8.0}), curve("out3", clampf(float(f) / maxf(1.0, T.block.startup), 0.0, 1.0)))
 				blend = 0.04
 			_alive(P, time, 0.8 if p.state == "idle" else 0.3, {"sway": 0.8, "bounce": 5.0, "bounceRate": 1.6})
 		"punch", "super":
@@ -622,16 +684,22 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 			var blow := 0
 			var local_f := f
 			if sup:
+				var sp: int = int(SL.get("spacing", T.super.spacing))
+				var hits: int = int(SL.hits)
 				var k := f - su
 				if k >= 0:
-					var sp: int = int(SL.get("spacing", T.super.spacing))
-					var hits: int = int(SL.hits)
 					blow = mini(hits - 1, int(k / sp))
-					local_f = su + (k - blow * sp)
-					hand = "R" if blow % 2 == 0 else "L"
-					side = -1.0 if hand == "L" else 1.0
-					kind = super_kind(String(SL.id), blow, hits)
-					K = PUNCHES[kind]
+					var since := k - blow * sp
+					# Prepare the next hand in the latter half of the inter-blow gap.
+					var prep := mini(su, maxi(1, sp - ac))
+					if blow < hits - 1 and since >= sp - prep:
+						blow += 1
+						local_f = su - (sp - since)
+					else: local_f = su + since
+				hand = "R" if blow % 2 == 0 else "L"
+				side = -1.0 if hand == "L" else 1.0
+				kind = super_kind(String(SL.id), blow, hits)
+				K = PUNCHES[kind]
 			id = "%s:%s:%s:%d" % [p.state, kind, hand, blow]
 			var start := _guard_back()
 			var cock := resolve(K.cock, side, hand)
@@ -645,13 +713,13 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 				P = sample([{"u": 1.0, "p": resolve(K.follow, side, hand), "e": "out"}], float(local_f - su) / maxf(1, ac), with(start, contact))
 			else:
 				var rest := maxf(1.0, (p.dur if not sup else su + ac + int(T.super.recovery)) - su - ac)
-				P = sample([{"u": 0.35, "p": with(contact, resolve(K.follow, side, hand)), "e": "hold"}, {"u": 1.0, "p": start, "e": "back"}], clampf(float(local_f - su - ac) / rest, 0.0, 1.0), with(start, contact))
+				P = sample([{"u": 0.18, "p": with(contact, resolve(K.follow, side, hand)), "e": "out"}, {"u": 1.0, "p": start, "e": "out3"}], clampf(float(local_f - su - ac) / rest, 0.0, 1.0), with(with(start, contact), resolve(K.follow, side, hand)))
 			blend = 0.02
 		"dodge":
 			var sd := -1.0 if p.dodge_dir == "L" else 1.0
 			var u := float(f) / maxf(1, p.dur)
-			P = sample([{"u": 0.2, "p": {"x": sd * 230.0, "lean": sd * 0.26, "headX": sd * 26.0, "y": 14.0, "hip": sd * 20.0, "gLx": -74.0 + sd * 30.0, "gRx": 74.0 + sd * 30.0}, "e": "snap"},
-				{"u": 0.62, "p": {}, "e": "hold"}, {"u": 1.0, "p": _guard_back(), "e": "back"}], u, _guard_back())
+			var evade := defense_envelope(f, p.dur, int(T.dodge.invulnFrom), int(T.dodge.invulnTo))
+			P = lerp_pose(_guard_back(), with(_guard_back(), {"x": sd * 245.0, "lean": sd * 0.30, "headX": sd * 28.0, "y": 25.0, "hip": sd * 30.0, "crouch": 18.0, "gLx": -74.0 + sd * 32.0, "gRx": 74.0 + sd * 32.0, "gLy": -320.0, "gRy": -320.0}), evade)
 			blend = 0.02
 			if T.get("soapOn", false):
 				# on soap the dodge keeps going: further, arms out like a tightrope walker, and a slow,
@@ -676,9 +744,8 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 				"gRx": 74.0 + 150.0 * go + 70.0 * cos(w + 2.0) * go, "gRy": -300.0 - 120.0 * go + 90.0 * sin(w + 2.0) * go})
 			blend = 0.03
 		"duck":
-			var u := float(f) / maxf(1, p.dur)
-			P = sample([{"u": 0.2, "p": {"y": 150.0, "crouch": 26.0, "gLx": -44.0, "gLy": -330.0, "gRx": 44.0, "gRy": -330.0, "headY": 10.0, "squash": 0.95}, "e": "snap"},
-				{"u": 0.66, "p": {}, "e": "hold"}, {"u": 1.0, "p": _guard_back(), "e": "back"}], u, _guard_back())
+			var evade := defense_envelope(f, p.dur, int(T.duck.invulnFrom), int(T.duck.invulnTo))
+			P = lerp_pose(_guard_back(), with(_guard_back(), {"y": 165.0, "crouch": 42.0, "gLx": -44.0, "gLy": -330.0, "gRx": 44.0, "gRy": -330.0, "headY": 18.0, "squash": 0.92}), evade)
 			blend = 0.02
 		"hit":
 			var kind: String = memo.get("pHit", "head")
@@ -688,10 +755,11 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 				"body": P = with(P, {"crouch": 34.0, "y": 30.0, "squash": 0.94, "gLx": -50.0, "gLy": -230.0, "gRx": 50.0, "gRy": -230.0, "headY": 16.0, "x": dir * 20.0})
 				"jaw": P = with(P, {"y": -20.0, "headY": -26.0, "headRot": dir * 0.12, "lean": dir * 0.06, "gLx": -120.0, "gLy": -260.0, "gRx": 120.0, "gRy": -260.0})
 				_: P = with(P, {"headX": dir * 34.0, "headRot": dir * 0.3, "lean": dir * 0.1, "x": dir * 40.0, "y": 16.0, "gLx": -110.0, "gLy": -270.0, "gRx": 110.0, "gRy": -270.0})
+			P = lerp_pose(P, _guard_back(), curve("out", clampf((float(f) / maxf(1.0, p.dur) - 0.44) / 0.56, 0.0, 1.0)))
 			blend = 0.02
 		"recoil":
 			var u := float(f) / maxf(1, p.dur)
-			P = sample([{"u": 0.15, "p": {"gLx": -100.0, "gLy": -260.0, "gRx": 100.0, "gRy": -260.0, "y": 18.0, "lean": 0.04}, "e": "snap"}, {"u": 1.0, "p": _guard_back(), "e": "inout"}], u, _guard_back())
+			P = lerp_pose(with(_guard_back(), {"gLx": -118.0, "gLy": -240.0, "gRx": 118.0, "gRy": -240.0, "y": 26.0, "lean": 0.07, "headY": 10.0}), _guard_back(), curve("inout", u))
 			P.x += sin(f * 1.3) * 10.0 * (1.0 - u)
 			blend = 0.02
 		"down", "ko":
@@ -704,6 +772,11 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 		"victory":
 			P = with(P, {"gLx": -90.0, "gLy": -450.0 + sin(time * 8.0) * 12.0, "gRx": 90.0, "gRy": -450.0 + cos(time * 8.0) * 12.0})
 			P.y = -absf(sin(time * 6.0)) * 14.0
+	if p.winded and p.state == "idle":
+		P.gLy += 48.0
+		P.gRy += 48.0
+		P.crouch += 18.0
+		P.sh -= 9.0
 	if phase == "count" and p.state != "down" and p.state != "ko":
 		# the opponent is on the floor: step aside so he stays in view, guard lowered
 		P.x = -300.0
@@ -727,4 +800,4 @@ static func player_target(p: Player, T: Dictionary, time: float, phase: String, 
 		P.headX = float(P.get("headX", 0.0)) + sd * 16.0 * k
 		P.headRot = float(P.get("headRot", 0.0)) + sd * 0.06 * k
 		if memo.get("lockShake", 0.0) > 0.0: P[g + "x"] += sin(time * 70.0) * 26.0 * float(memo.lockShake)
-	return {"id": id, "pose": P, "blend": blend, "mood": "focus", "face": {}}
+	return {"id": id, "pose": P, "blend": blend, "mood": "focus", "face": {}, "arcade": arcade_frame(p.state, p.f, p.state in ["punch", "super", "dodge", "duck", "block", "hit", "recoil"])}

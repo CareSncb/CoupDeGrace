@@ -48,6 +48,7 @@ func _ready() -> void:
 	anim = BoxAnimator.new("front")
 	_refresh_look()
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	add_child(layer)
 	name_edit = LineEdit.new()
 	name_edit.position = Vector2(110, 168)

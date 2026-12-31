@@ -31,3 +31,4 @@ pointing/emulate_touch_from_mouse=false
 [autoload]
 
 Sound="*res://render/sound.gd"
+RetroDisplay="*res://render/retro_display.gd"

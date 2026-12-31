@@ -45,7 +45,7 @@ static func front_target(p: Player, T: Dictionary, time: float, phase: String, m
 			var side := 1.0 if hand == "L" else -1.0
 			var F: Dictionary = A.STRIKES[anim]
 			id = "%s:%s:%s:%d" % [p.state, anim, hand, blow]
-			var ac := int(T.punch.active)
+			var ac := int(T.super.active if sup else T.punch.active)
 			if local_f < su:
 				# the wind-up: settle, cock, a held beat, then the blow lands on the impact frame
 				var u := float(local_f) / float(su)
@@ -56,7 +56,7 @@ static func front_target(p: Player, T: Dictionary, time: float, phase: String, m
 				glow = {"side": side, "color": Color("#ff3b30") if sup else Color.WHITE, "amount": u}
 				mood = "angry"
 			elif local_f < su + ac:
-				P = A.with(g, A.resolve(A.with(F.contact, F.follow), side, hand))
+				P = A.sample([{"u": 1.0, "p": A.resolve(F.follow, side, hand), "e": "out"}], float(local_f - su) / maxf(1.0, ac), A.with(g, A.resolve(F.contact, side, hand)))
 				mood = "angry"
 			else:
 				var rest := maxf(1.0, float(p.dur - su - ac)) if not sup else 20.0
@@ -66,15 +66,11 @@ static func front_target(p: Player, T: Dictionary, time: float, phase: String, m
 		"dodge":
 			# his left is our right
 			var sd := 1.0 if p.dodge_dir == "L" else -1.0
-			var u := float(f) / maxf(1.0, float(p.dur))
-			P = A.sample([{"u": 0.2, "p": {"x": sd * 210.0, "lean": sd * 0.22, "headX": sd * 30.0, "hip": sd * 16.0, "crouch": 14.0}, "e": "snap"},
-				{"u": 0.62, "p": {}, "e": "hold"}, {"u": 1.0, "p": g, "e": "back"}], u, g)
+			P = A.lerp_pose(g, A.with(g, {"x": sd * 210.0, "lean": sd * 0.26, "headX": sd * 30.0, "hip": sd * 16.0, "crouch": 18.0}), A.defense_envelope(f, p.dur, int(T.dodge.invulnFrom), int(T.dodge.invulnTo)))
 			mood = "focus"
 			blend = 0.02
 		"duck":
-			var u := float(f) / maxf(1.0, float(p.dur))
-			P = A.sample([{"u": 0.2, "p": {"crouch": 90.0, "y": 70.0, "squash": 0.9, "headY": 20.0, "gLy": -150.0, "gRy": -150.0}, "e": "snap"},
-				{"u": 0.66, "p": {}, "e": "hold"}, {"u": 1.0, "p": g, "e": "back"}], u, g)
+			P = A.lerp_pose(g, A.with(g, {"crouch": 90.0, "y": 70.0, "squash": 0.9, "headY": 20.0, "gLy": -150.0, "gRy": -150.0}), A.defense_envelope(f, p.dur, int(T.duck.invulnFrom), int(T.duck.invulnTo)))
 			mood = "focus"
 			blend = 0.02
 		"recoil":
@@ -102,7 +98,7 @@ static func front_target(p: Player, T: Dictionary, time: float, phase: String, m
 				P = A.with(A._guard_front("low"), {"lean": sin(time * 2.6) * 0.12, "headRot": sin(time * 2.6 + 0.6) * 0.2, "x": sin(time * 2.6) * 18.0, "crouch": 30.0, "headY": 12.0})
 				mood = "dizzy"
 			else:
-				P = A.sample([{"u": 0.14, "p": snap, "e": "snap"}, {"u": 0.55, "p": {}, "e": "hold"}, {"u": 1.0, "p": A.with(g, {"crouch": 14.0}), "e": "back"}], u, g)
+				P = A.sample([{"u": 0.0, "p": snap, "e": "snap"}, {"u": 0.55, "p": {}, "e": "hold"}, {"u": 1.0, "p": A.with(g, {"crouch": 14.0}), "e": "back"}], u, g)
 				mood = "pain"
 			blend = 0.02
 		"down", "ko":
@@ -121,7 +117,7 @@ static func front_target(p: Player, T: Dictionary, time: float, phase: String, m
 	if phase == "count" and p.state != "down" and p.state != "ko":
 		# the other boxer is on the floor: steps aside, guard lowered
 		P = A.with(P, {"x": 300.0, "y": float(P.get("y", 0.0)) + 20.0, "gLy": -200.0, "gRy": -200.0})
-	return {"id": id, "pose": P, "blend": blend, "mood": mood, "face": {"look": 0.0, "damage": 1.0 - hr}, "glow": glow, "alpha": 1.0}
+	return {"id": id, "pose": P, "blend": blend, "mood": mood, "face": {"look": 0.0, "damage": 1.0 - hr}, "glow": glow, "alpha": 1.0, "arcade": A.arcade_frame(p.state, p.f, p.state in ["punch", "super", "dodge", "duck", "block", "hit", "recoil"])}
 
 
 ## The opponents' strike drawn for blow i of a super, by super id.

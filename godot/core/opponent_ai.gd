@@ -23,6 +23,8 @@ var weak_hits := 0      # weak-spot exploits since his last weak-spot knockdown
 var crashed := false    # in the opening after a missed charge
 
 var queue: Array = []
+var pattern_cursor := 0
+var clean_evade := false
 ## Patterns since the last special one, and the moves thrown this fight (id -> true); see next_step().
 var since_special := 0
 var thrown := {}
@@ -53,6 +55,7 @@ func _init(definition: Dictionary, random: Rng, difficulty: Dictionary) -> void:
 func reset_for_round() -> void:
 	queue = []; move = null; hits_in_row = 0
 	pending_riposte = false; recover_frames = 0; say = null
+	pattern_cursor = 0; since_special = 0; clean_evade = false
 	dark = 0; dark_total = 0; parry_open = 0
 	set_state("guard", 40)
 
@@ -158,31 +161,43 @@ func is_special(p: Dictionary) -> bool:
 ## Runs the next pattern step. Every diff.specialEvery patterns at most, the pick is a special one,
 ## preferring a special the player has not seen yet this fight.
 func next_step(events: Array) -> void:
+	var previous_phase := phase
 	update_phase()
+	if diff.get("learnable", false) and previous_phase != phase:
+		pattern_cursor = 0; since_special = 0; queue = []
 	if not raged and float(diff.get("rageAt", 0.0)) > 0.0 and health < float(def.health) * float(diff.rageAt):
 		raged = true; events.append({"type": "rage"})
 	if queue.is_empty():
-		var usable: Array = []
-		for p in def.phases[phase].patterns:
-			if condition(p.get("if")): usable.append(p)
-		var pool := usable
-		if since_special >= int(diff.get("specialEvery", 3)) - 1:
-			var special: Array = []
-			var fresh: Array = []
-			for p in usable:
-				if not is_special(p): continue
-				special.append(p)
-				for s in p.steps:
-					if s.has("move") and not thrown.has(s.move): fresh.append(p); break
-			if not fresh.is_empty(): pool = fresh
-			elif not special.is_empty(): pool = special
-		var pick: Dictionary = rng.weighted(pool)
-		since_special = 0 if is_special(pick) else since_special + 1
-		queue = (pick.steps as Array).duplicate()
+		var patterns: Array = def.phases[phase].patterns
+		if diff.get("learnable", false):
+			var chosen: Dictionary = patterns[0]
+			for n in patterns.size():
+				var i := (pattern_cursor + n) % patterns.size()
+				if condition(patterns[i].get("if")):
+					chosen = patterns[i]; pattern_cursor = (i + 1) % patterns.size(); break
+			queue = (chosen.steps as Array).duplicate()
+		else:
+			var usable: Array = []
+			for p in patterns:
+				if condition(p.get("if")): usable.append(p)
+			var pool := usable
+			if since_special >= int(diff.get("specialEvery", 3)) - 1:
+				var special: Array = []
+				var fresh: Array = []
+				for p in usable:
+					if not is_special(p): continue
+					special.append(p)
+					for s in p.steps:
+						if s.has("move") and not thrown.has(s.move): fresh.append(p); break
+				if not fresh.is_empty(): pool = fresh
+				elif not special.is_empty(): pool = special
+			var pick: Dictionary = rng.weighted(pool)
+			since_special = 0 if is_special(pick) else since_special + 1
+			queue = (pick.steps as Array).duplicate()
 	var step: Dictionary = queue.pop_front()
 	say = null; healing = 0.0; follow_ups = 0
 	if step.has("wait"):
-		var j: int = int(def.phases[phase].get("jitter", 0))
+		var j: int = 0 if diff.get("learnable", false) else int(def.phases[phase].get("jitter", 0))
 		set_state("guard", frames(float(step.wait) + (rng.range_int(-j, j) if j else 0)))
 	elif step.get("move"):
 		var fm: Dictionary = def.moves.get(step.move, {})
@@ -215,7 +230,7 @@ func next_step(events: Array) -> void:
 		var d: Array = (memory.lastDodges as Array).slice(-3)
 		var l := d.count("L")
 		var fav: String
-		if d.is_empty(): fav = "L" if rng.next() < 0.5 else "R"
+		if d.is_empty(): fav = "L" if diff.get("learnable", false) or rng.next() < 0.5 else "R"
 		else: fav = "L" if l * 2 >= d.size() else "R"
 		start_move(step.predict[fav], events)
 		say = step.get("say", {}).get(fav) if step.get("say") is Dictionary else null
@@ -263,7 +278,7 @@ func punish_habit(m: Dictionary) -> Dictionary:
 ## After an attack, the hard levels may throw one more straight away (difficulty.followUp).
 func follow_up(events: Array) -> bool:
 	var F: float = float(diff.get("followUp", 0.0))
-	if F <= 0.0 or follow_ups >= 1 or not queue.is_empty() or rng.next() >= F: return false
+	if F <= 0.0 or clean_evade or follow_ups >= 1 or not queue.is_empty() or rng.next() >= F: return false
 	var ids: Array = phase_moves().filter(func(id): return id != move.id and not def.moves[id].get("chain"))
 	if ids.is_empty(): return false
 	follow_ups += 1
@@ -281,7 +296,7 @@ func min_tell() -> int:
 func start_move(id: String, events: Array) -> void:
 	assert(def.moves.has(id), "Unknown move %s for %s" % [id, def.id])
 	var m: Dictionary = def.moves[id]
-	move = m; hits_in_row = 0; thrown[id] = true
+	move = m; hits_in_row = 0; clean_evade = false; thrown[id] = true
 	recover_frames = jround(float(m.recovery) * float(diff.recoveryMult))
 	var j: float = float(diff.get("tellJitter", 0.0))  # hard levels: no two wind-ups alike
 	var tell := float(m.telegraph) * (1.0 + (rng.next() * 2.0 - 1.0) * j) if j > 0.0 else float(m.telegraph)
@@ -413,6 +428,7 @@ func armor_break(events: Array) -> void:
 
 
 func knock_down() -> void:
+	pattern_cursor = 0; since_special = 0
 	crashed = false; dark = 0; knockdowns += 1; queue = []; move = null; say = null; set_state("down")
 
 

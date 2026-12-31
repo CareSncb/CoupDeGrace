@@ -113,6 +113,7 @@ func _text(s: String, pos: Vector2, size_px: int, col: Color, outline := 0, bold
 
 
 func _head(id: String, c: Vector2, s: float, dark: bool) -> void:
+	if ArcadeSprite.draw_portrait(self, id, c, 220.0 * s, dark): return
 	var def := GameData.opponent(id)
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(id).get("jaw", "square")

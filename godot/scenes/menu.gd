@@ -85,6 +85,7 @@ func _max_scroll() -> float:
 
 
 func _paint_face(ci: CanvasItem, id: String) -> void:
+	if ArcadeSprite.draw_portrait(ci, id, Vector2.ZERO, 154.0): return
 	var def := GameData.opponent(id)
 	var look: Dictionary = def.look.duplicate(true)
 	look["jaw"] = Styles.of(id).get("jaw", "square")
@@ -171,14 +172,14 @@ func _unhandled_input(e: InputEvent) -> void:
 func _text(s: String, pos: Vector2, size_px: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER, outline := 6, bold := true) -> void:
 	var w := 1400.0
 	var x := pos.x - w / 2 if align == HORIZONTAL_ALIGNMENT_CENTER else (pos.x - w if align == HORIZONTAL_ALIGNMENT_RIGHT else pos.x)
-	var f: Font = _bold if bold else _font
+	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else (_bold if bold else _font)
 	if outline > 0: draw_string_outline(f, Vector2(x, pos.y), s, align, w, size_px, outline, Color(0.06, 0.03, 0.09))
 	draw_string(f, Vector2(x, pos.y), s, align, w, size_px, col)
 
 
 ## The largest size up to size_px at which s fits in width w.
 func _fit(s: String, size_px: int, w: float, bold := true) -> int:
-	var f: Font = _bold if bold else _font
+	var f: Font = RetroStyle.font() if RetroStyle.enabled and size_px >= 24 else (_bold if bold else _font)
 	var tw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
 	return size_px if tw <= w else maxi(10, int(size_px * w / tw))
 

@@ -22,7 +22,7 @@ export class Match {
     this.elemRng = new Rng(seed + 1299709); // the lightning's shocks
     this.soapRng = new Rng(seed + 15485863); // the soap ring: whether he falls
     this.gag = null; this.gagAt = -1; this.roundFrames = 0;
-    this.player = new Player(tuning);
+    this.player = new Player(tuning); this.player.rhythmMode = true;
     this.player.superLevel = superLevel;
     this.player.element = element;
     this.opp = new Opponent(opponent, this.rng, difficulty);
@@ -33,7 +33,7 @@ export class Match {
     this.events = [];
     this.roundKD = { player: 0, opp: 0 };
     this.down = null; this.result = null; this.frame = 0;
-    this.pendingSeconds = 0;
+    this.pendingSeconds = 0; this.comboClock = 0;
     this.stats = {
       thrown: 0, landed: 0, blocked: 0, counters: 0, supers: 0, dodges: 0, perfectDodges: 0,
       taken: 0, guarded: 0, ripostes: 0, combo: 0, maxCombo: 0, kdInflicted: 0, kdSuffered: 0, damageDealt: 0, frames: 0,
@@ -118,6 +118,7 @@ export class Match {
   fightStep() {
     const p = this.player, o = this.opp, ev = this.events;
     this.stats.frames++;
+    if (this.comboClock > 0 && --this.comboClock === 0) this.stats.combo = 0;
     if (--this.timeLeft <= 0) { this.endRound(); return; }
     this.roundFrames++;
     if (this.maybeGag() && this.phase !== 'fight') return;
@@ -157,17 +158,17 @@ export class Match {
       // thrown into a parry stance: turned aside, and the answer comes at once
       p.setState('recoil', T.punch.blockedRecoil);
       if (!['duck', 'dodge'].includes(p.buffer?.type)) p.buffer = null;
-      s.combo = 0;
+      s.combo = 0; p.riposte = 0;
       o.parried(ev);
       this.freeze = T.hitstop.counter;
       return;
     }
     const r = resolvePunchOnOpponent(pu, v);
-    if (r.result === 'whiff') { ev.push({ type: 'whiff' }); return; }
+    if (r.result === 'whiff') { s.combo = 0; p.riposte = 0; ev.push({ type: 'whiff' }); return; }
     if (r.result === 'blocked') {
       p.setState('recoil', T.punch.blockedRecoil);
       if (!['duck', 'dodge'].includes(p.buffer?.type)) p.buffer = null;
-      s.blocked++; s.combo = 0;
+      s.blocked++; s.combo = 0; p.riposte = 0;
       o.onPunched('blocked', ev);
       ev.push({ type: 'blocked', by: 'opp', hand: pu.hand, high: pu.high, super: pu.super });
       this.freeze = T.hitstop.blocked;
@@ -188,11 +189,11 @@ export class Match {
     o.health -= dmg; p.landed = true;
     if (!pu.super && !pu.tired) p.addMeter(counter ? T.meter.onCounter : T.meter.onHit);
     if (weak) p.addMeter(T.weakSpot.meter);
-    s.landed++; s.damageDealt += dmg; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
+    s.landed++; s.damageDealt += dmg; this.comboClock = T.counter.comboGap; s.combo++; s.maxCombo = Math.max(s.maxCombo, s.combo);
     if (counter) s.counters++;
     if (riposte) s.ripostes++;
     ev.push({ type: 'hit', by: 'player', dmg, counter, riposte, armor: !!v.armor && !pu.super, super: pu.super, level: pu.level, blow: pu.blow, high: pu.high, hand: pu.hand, combo: s.combo, weak, fire });
-    this.freeze = pu.super ? T.hitstop.super : counter || weak ? T.hitstop.counter : T.hitstop.hit;
+    this.freeze = pu.super ? Math.min(T.hitstop.super, (pu.blow ?? 0) < lvl.hits - 1 ? 4 : 8) : counter || weak ? T.hitstop.counter : T.hitstop.hit;
     if (o.health <= 0) { o.health = 0; this.knockdown('opp', { super: !!pu.super, counter, finish: lvl?.finish ?? (pu.super ? 'spin' : el?.finish ?? '') }); return; }
     if (weak) {
       // the third exploit floors him at once; he gets up with no more health than he had
@@ -223,12 +224,25 @@ export class Match {
     if (r.result === 'avoided' && dw < Infinity && (defense !== 'duck' || this.diff.dodgeWindow) && p.f - from > dw) {
       r.result = 'hit'; r.mult = 1; ev.push({ type: 'early' }); // dodged too soon: he followed
     }
+    // A previous opening cannot be carried across another incoming attack.
+    p.riposte = 0;
+    s.combo = 0;
     if (r.result === 'avoided') {
-      const perfect = defense !== 'duck' && p.f - T.dodge.invulnFrom <= T.dodge.perfectWithin;
-      if (perfect) p.riposte = T.counter.riposteFrames;
+      const perfect = p.state !== 'slip' && p.f - from <= T.dodge.perfectWithin;
+      // Preserve authored multi-hit strings: only the last blow grants the fast punish.
+      o.cleanEvade = perfect && !m.chain;
+      if (o.cleanEvade) p.riposte = T.counter.riposteFrames;
       if (m.whiffOpen) { o.recoverFrames = m.whiffOpen; o.crashed = true; ev.push({ type: 'crash', say: m.whiffSay }); }
       p.addMeter(perfect ? T.meter.onPerfectDodge : T.meter.onDodge);
       if (perfect) { o.recoverFrames += T.counter.perfectDodgeOpening; s.perfectDodges++; }
+      // Leave enough time for a legal counter from the actual defensive animation.
+      // An authored next strike still takes precedence; a perfect evade also suppresses
+      // an unscripted hard-mode follow-up.
+      if (!m.chain) {
+        const toPunch = Math.max(0, p.attackCancelFrame() - p.f);
+        const guaranteed = Math.max(0, toPunch + T.punch.startup + (this.diff.punishWindow ?? 13) - m.active);
+        o.recoverFrames = Math.max(o.recoverFrames, guaranteed);
+      }
       if (T.soapOn) {
         // the soap ring: his whiff slides him past you, sometimes onto his backside
         const fall = this.soapRng.next() < T.soap.oppFall;
@@ -271,7 +285,7 @@ export class Match {
   /** @param {{super?:boolean, counter?:boolean}} cause the blow that floored him */
   knockdown(who, cause = {}) {
     const T = this.t, ev = this.events;
-    this.phase = 'count'; this.pf = 0;
+    this.phase = 'count'; this.pf = 0; this.stats.combo = 0; this.comboClock = 0; this.player.riposte = 0;
     this.freeze = T.hitstop.knockdown; this.slow = T.slowmo.knockdownFrames;
     this.roundKD[who]++;
     const tko = this.roundKD[who] >= T.match.tkoKnockdowns;
@@ -353,6 +367,7 @@ export class Match {
   }
 
   startRound(n) {
+    this.stats.combo = 0; this.comboClock = 0;
     this.round = n; this.timeLeft = this.t.match.roundSeconds * 60;
     this.roundKD = { player: 0, opp: 0 };
     this.player.resetState();
